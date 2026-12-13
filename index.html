@@ -1054,6 +1054,7 @@ a.ev{text-decoration:none;color:inherit}
 .tip input{width:60px;font:800 22px/1 var(--f-head);text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .tip>span{font:800 22px/1 var(--f-head)}
 .tip .btn{flex:1;width:auto;min-width:0}
+.msg .tip{gap:6px;margin-top:8px}.msg .tip input{width:44px;font-size:18px;padding:8px 2px}.msg .tip .btn{white-space:nowrap;padding:10px 12px;border-radius:8px}
 .vote{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .vote .pill{flex-direction:column;gap:2px;border-radius:12px}
 .vote .pill span{font-weight:500;font-size:13px;color:var(--mute)}
@@ -2361,6 +2362,7 @@ function stkSheet(s_){
     ${s_.neu ? `<p class="stk-new">${v === 1 ? 'Neuer Sticker!' : 'Sticker verstärkt'}</p>` : ''}
     <div class="stk-big${s_.neu ? ' pop' : ''}">${stkHTML(x, true)}</div>
     <h3>${x.n}</h3><p class="sub" style="text-align:center;margin:-6px 0 12px">${x.k ? CLUBS[x.k].n + ' · ' : ''}Albumseite ${x.pg.n}</p>${info}
+    ${x.n === 'Sportplatz am Hang' && S.sk && S.sk.st === 'shared' ? `<p class="eyebrow" style="margin-top:14px">Deine Spieltagskarte · ${autoTier(S.sk.n)[2]}</p>${skCard(S.sk.n)}<p class="note">Jeder geteilte Spieltag wird eine Karte. Applaus macht sie wertvoller: ab 10 Silber, ab 25 Gold.</p>` : ''}
     ${x.g ? '' : `<div class="gbtns" style="justify-content:center">${ortBtn(x.n, 'Steckbrief: Anfahrt, Parken, Kiosk')}</div>`}
     ${s_.neu && S.lastPl ? `<p class="note">Dazu ${S.lastPl.n} Spieler-Sticker${S.lastPl.neu ? `, ${S.lastPl.neu} davon neu` : ''}. <button class="lnk" style="color:var(--you);font-weight:700" data-act="alb-spieler">Ansehen</button></p>` : ''}</div>`;
 }
@@ -2449,8 +2451,6 @@ function stickerAlbum(){
       <div class="bar"><i style="width:${Math.round(got / all.length * 100)}%"></i></div>
       <div class="elf-tot"><div><span>Silber</span><b>${nT('silber')}</b><span>ab 5 Besuchen</span></div><div><span>Gold</span><b>${nT('gold')}</b><span>ab 20 Besuchen</span></div><div><span>Glitzer</span><b>${glz.filter(vis).length}</b><span>von ${glz.length}</span></div></div>
       <p class="note">Sticker gibt es nur vor Ort: Wer eincheckt, klebt den Platz ein. Kaufen oder tauschen geht nicht, deshalb ist jedes Album echt.</p></section>
-    ${S.sk && S.sk.st === 'shared' ? `<section class="card pad"><p class="eyebrow">Deine Spieltagskarten</p><h2 class="sec-t">1 Karte · ${autoTier(S.sk.n)[2]}</h2>${skCard(S.sk.n)}
-      <p class="note">Jeder geteilte Spieltag wird eine Karte. Applaus macht sie wertvoller: ab 10 Silber, ab 25 Gold.</p></section>` : ''}
     <div class="sportbar" role="group" aria-label="Albumseite wählen">${ALB.map(x => `<button class="chip" data-act="alb-pg" data-id="${x.id}" aria-pressed="${S.albPage === x.id}">${x.g ? ic('star',14) : ''}${x.n} ${x.st.filter(vis).length}/${x.st.length}</button>`).join('')}<button class="chip" data-act="alb-pg" data-id="spieler" aria-pressed="${S.albPage === 'spieler'}">${ic('shield',14)}Vereine ${PL_CLUBS.filter(clubSeen).length}/${PL_CLUBS.length}</button></div>
     ${pg ? `<section class="card pad"><h2 class="sec-t">${pg.n}</h2><p class="sub">${pg.d}</p>
       ${pg.sp ? `<div class="ad" style="margin-top:12px"><span class="logo">H</span><div><small>PRÄSENTIERT VON ${pg.sp.toUpperCase()}</small><p>Wer alle fünf Plätze schafft, holt sich die Belohnung am Ausschank.</p></div></div>` : ''}
@@ -2865,8 +2865,8 @@ function skCard(n){
 function autoDraft(){
   if (S.sk) return '';
   return `<section class="card pad auto-d"><p class="eyebrow">Fertig für dich · ${SKD.when}</p><h2 class="sec-t">Dein Spieltag ist fertig</h2>
-    <p class="sub">Die App hat ihn aus deinem Check-in und den Zahlen vom Platz gebaut. Du musst nur noch teilen.</p>
-    ${skCard(0)}
+    <p class="sub">Die App hat ihn aus deinem Check-in und den Zahlen vom Platz gebaut. Du musst nur noch teilen. Die Spieltagskarte landet im Album beim Sportplatz am Hang.</p>
+    ${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg + ' · ' + SKD.zu + ' Zuschauer'])}
     <div class="auto-get">${[['star','Karte fürs Album'],['bus','Zählt für deine Fan-Tour'],['thumb','10 Applaus: Silber · 25: Gold']].map(([i, t]) => `<span>${ic(i,15)}${t}</span>`).join('')}</div>
     <button class="chip" data-act="sk-don" aria-pressed="${S.skDon}" style="margin-top:10px">${ic(S.skDon ? 'check' : 'plus',15)} Spendenaufruf anhängen</button>
     ${S.skDon ? donBox() : ''}
@@ -2877,9 +2877,9 @@ function autoPost(){
   const A = S.sk; if (!A || A.st !== 'shared') return '';
   const nx = AUTO_T.slice().reverse().find(t => t[0] > A.n);
   return `<article class="card"><div class="act-h pad">${av('du',48)}<div class="who"><b>${PEOPLE.du.n}</b><small class="hl">${PEOPLE.du.h}</small><span>${ic('ball',14)} Gerade eben · Sportplatz am Hang</span></div></div>
-    <div class="pad">${A.txt ? `<p class="post-txt">${esc(A.txt)}</p>` : ''}${skCard(A.n)}
+    <div class="pad">${A.txt ? `<p class="post-txt">${esc(A.txt)}</p>` : ''}${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg + ' · ' + SKD.zu + ' Zuschauer'])}
       ${A.don ? donBox() : ''}
-      <p class="sub auto-lv">${nx ? `Noch ${nx[0] - A.n} Applaus bis ${nx[2]}` : 'Gold! Die Karte glänzt jetzt in deinem Album.'}</p></div>
+      <p class="sub auto-lv">${nx ? `Noch ${nx[0] - A.n} Applaus bis ${nx[2]}` : 'Gold! Die Karte glänzt jetzt in deinem Album.'} <a href="#album" data-act="sk-alb" style="color:var(--you);font-weight:600">Karte ansehen</a></p></div>
     <div class="kudos pad">${A.likers.length ? `<span class="avs">${A.likers.slice(-3).map(k => av(k,24)).join('')}</span>` : ''}<span>${A.n} Applaus</span></div></article>`;
 }
 // ponytail: Applaus ist simuliert (Freunde klatschen nacheinander), echte Reaktionen kommen mit dem Server
@@ -2958,16 +2958,19 @@ function kGive(who, n){
   if (current() === 'spiel') keepRender();
 }
 const donMsg = ([, who, n, k, pc, time]) => `<div class="msg don">${av(who,32)}<div class="bub"><div class="mh"><b>${who === 'du' ? 'Du' : PEOPLE[who].n}</b><span class="here">Spende</span></div><p>${n} € für „${KASSE_P[k].t}“</p><small>${time} · ${KASSE_P[k].u} ist jetzt zu ${Math.round(pc * 100)} % voll</small></div>${kasseViz(KASSE_P[k].v, pc, 40)}</div>`;
+function tipMsg(){
+  const s_ = sp(), t_ = getTipM(s_.mid);
+  const tip = t_ ? `<p class="note">Dein Tipp: <b>${t_[0]}:${t_[1]}</b>${S.randT[s_.mid] ? ' (gewürfelt)' : ''}. 58 % der Fans tippen auf einen Heimsieg.</p>`
+    : `<div class="tip"><input id="tip-h" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[0]}" aria-label="${CLUBS[s_.h].s}"><span>:</span><input id="tip-g" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[1]}" aria-label="${CLUBS[s_.g].s}"><button class="ib" data-act="tip-rand" aria-label="Zufallstipp würfeln" title="Zufallstipp">${ic('dice')}</button><button class="btn" data-act="tip-save">Tipp abgeben</button></div>`;
+  return `<div class="msg club">${crest('svf',32)}<div class="bub"><div class="mh"><b>SV Frankenhöhe 1920</b><span class="here">Spieltagstipp</span></div><p><b>Wie geht es aus?</b></p>${tip}<a href="#liga" data-act="liga-tipps" style="display:inline-block;margin-top:8px;color:var(--you);font-weight:600;font-size:13px;text-decoration:none">Alle Tipps des Spieltags</a></div></div>`;
+}
 const chatCard = () => `<section class="card pad"><p class="eyebrow">Platz-Chat · ${S.chat.length + 307} Nachrichten</p>
       <div class="seg s3" role="tablist" aria-label="Chat filtern" style="margin-top:8px">${[['alle','Alle'],['heim', CLUBS[sp().h].ab + '-Fans'],['gast', CLUBS[sp().g].ab + '-Fans']].map(([k, l]) => `<button role="tab" aria-selected="${S.chatF === k}" data-act="chat-f" data-k="${k}">${l}</button>`).join('')}</div>
-      <div class="chat">${S.sponAt.chat && S.chatF !== 'gast' ? sponMsg() : ''}${S.chat.filter(chatOk).map(msg).join('')}</div>
+      <div class="chat">${tipMsg()}${S.sponAt.chat && S.chatF !== 'gast' ? sponMsg() : ''}${S.chat.filter(chatOk).map(msg).join('')}</div>
       <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="Nachricht an alle am Platz" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
       <p class="sub" style="margin-top:8px">Gästefans schreiben mit und tragen ihr Wappen am Namen. Beleidigungen kannst du lange drücken und melden: Nach zwei Meldungen blendet der Verein die Nachricht aus und sperrt den Absender für den Spieltag.</p></section>`;
 function spielScreen(){
   const m = matchState(), ci = checkedIn();
-  const s_ = sp(), t_ = getTipM(s_.mid);
-  const tip = t_ ? `<p class="note">Dein Tipp: <b>${t_[0]}:${t_[1]}</b>${S.randT[s_.mid] ? ' (gewürfelt)' : ''}. 58 % der Fans tippen auf einen Heimsieg.</p>`
-    : `<div class="tip"><input id="tip-h" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[0]}" aria-label="${CLUBS[s_.h].s}"><span>:</span><input id="tip-g" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[1]}" aria-label="${CLUBS[s_.g].s}"><button class="ib" data-act="tip-rand" aria-label="Zufallstipp würfeln" title="Zufallstipp">${ic('dice')}</button><button class="btn" data-act="tip-save">Tipp abgeben</button></div>`;
   const total = sdsList().reduce((s, p) => s + p[2], 0) + (S.vote != null ? 1 : 0);
   const vote = !ci ? `<p class="note">Abstimmen können nur Fans, die am Platz eingecheckt sind.</p>`
     : S.vote == null ? `<div class="vote">${sdsList().map((p,i) => `<button class="pill" data-act="vote" data-i="${i}"><b>${p[0]}</b><span>${p[1]}</span></button>`).join('')}</div>`
@@ -2980,7 +2983,6 @@ function spielScreen(){
       <p class="eyebrow" style="margin-top:16px">Fan-Duell · Check-ins heute</p>
       ${duelBar(fansSvf(), 41, sp().h, sp().g)}
       <p class="sub" style="margin-top:8px">Saison: ${CLUBS[sp().h].s} 1.284, ${CLUBS[sp().g].s} 1.102 Check-ins.</p></section>
-    ${t_ ? '' : `<section class="card pad"><p class="eyebrow">Spieltagstipp</p><h2 class="sec-t">Wie geht es aus?</h2>${tip}<a href="#liga" data-act="liga-tipps" style="display:inline-block;margin-top:10px;color:var(--you);font-weight:600;font-size:13.5px;text-decoration:none">Alle Tipps des Spieltags</a></section>`}
     ${S.sdsOn && S.vote == null ? `<section class="card pad"><p class="eyebrow">Spieler des Spiels</p><h2 class="sec-t">Wer war heute der Beste?</h2>
       <p class="sub">Gestartet vom Verein. Der Sieger kommt auf die Spieltagsgrafik.</p>${vote}</section>` : ''}
     ${S.reports.some(r => r.ok) ? tickerCard() : ''}
@@ -4918,6 +4920,7 @@ document.addEventListener('click', e => {
   if (a === 'alb-spieler'){ S.sheet = null; S.albPage = 'spieler'; S.albTeam = S.lastPl.club; if (current() === 'album') render(); else location.hash = 'album'; return; }
   if (a === 'alb-pg'){ S.albPage = b.dataset.id; render(); return; }
   if (a === 'stk'){ S.sheet = {t:'stk', id:b.dataset.id}; render(); return; }
+  if (a === 'sk-alb'){ e.preventDefault(); S.albTab = 'sticker'; location.hash = '#album'; setTimeout(() => { S.sheet = {t:'stk', id:'kreis0'}; render(); }, 60); return; }
   if (a === 'kudo'){ const id = b.dataset.id; S.kudos[id] = !S.kudos[id]; S.pop = S.kudos[id] ? id : null; render(); S.pop = null; if (S.kudos[id]) navigator.vibrate?.(8); }
   else if (a === 'comment'){ S.sheet = {t:'comments', id:b.dataset.id || 'x'}; render(); setTimeout(() => document.getElementById('cm-in')?.focus(), 280); }
   else if (a === 'follow'){ S.follow[b.dataset.id] = !S.follow[b.dataset.id]; render(); }
@@ -5367,5 +5370,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=0eab7503c8'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=67d7b00f0f'));</script>
 </body></html>
