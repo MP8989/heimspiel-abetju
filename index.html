@@ -1054,6 +1054,8 @@ a.ev{text-decoration:none;color:inherit}
 .tip input{width:60px;font:800 22px/1 var(--f-head);text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .tip>span{font:800 22px/1 var(--f-head)}
 .tip .btn{flex:1;width:auto;min-width:0}
+.gm-r{display:flex;align-items:center;gap:8px;width:100%;padding:10px 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.gm-r b{font:800 16px/1 var(--f-head)}.gm-r span{color:var(--mute);font-size:13px;margin-left:4px}.gm-t{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.gm-t b{width:30px;font-variant-numeric:tabular-nums}.gm-t span{margin-left:auto;font-weight:700}.gm-p{margin-top:10px;padding:10px 6px;border-radius:10px;background:repeating-linear-gradient(0deg,#2F8A46 0 22px,#2A7D3F 22px 44px)}.gm-pn{margin:0 0 6px;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}.gm-l{display:flex;justify-content:space-around;gap:4px;margin:8px 0}.gm-s{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:rgba(255,255,255,.7);font-family:inherit;font-weight:600;font-size:11.5px;line-height:1.1;cursor:pointer;min-width:0;max-width:76px;padding:0}.gm-s i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.28);color:#fff;font-style:normal;font-weight:800;font-size:12px}.gm-s.got{color:#fff}.gm-s.got i{background:var(--c1);box-shadow:0 0 0 2px #fff}
+.adm-h{display:flex;align-items:center;justify-content:space-between;gap:8px}.adm-h .eyebrow{margin:0}.adm-cog{color:var(--mute);margin:-8px -8px -8px 0}.sheet>.card{box-shadow:none;border:0;padding:0;background:none}
 .msg .tip{gap:6px;margin-top:8px}.msg .tip input{width:44px;font-size:18px;padding:8px 2px}.msg .tip .btn{white-space:nowrap;padding:10px 12px;border-radius:8px}
 .vote{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .vote .pill{flex-direction:column;gap:2px;border-radius:12px}
@@ -2362,9 +2364,30 @@ function stkSheet(s_){
     ${s_.neu ? `<p class="stk-new">${v === 1 ? 'Neuer Sticker!' : 'Sticker verstärkt'}</p>` : ''}
     <div class="stk-big${s_.neu ? ' pop' : ''}">${stkHTML(x, true)}</div>
     <h3>${x.n}</h3><p class="sub" style="text-align:center;margin:-6px 0 12px">${x.k ? CLUBS[x.k].n + ' · ' : ''}Albumseite ${x.pg.n}</p>${info}
+    ${(gs => gs.length ? `<p class="eyebrow" style="margin-top:14px">Hier live gesehen · ${gs.length} ${gs.length === 1 ? 'Spiel' : 'Spiele'}</p>${gs.map(gmRow).join('')}` : '')(x.g ? [] : GM.filter(g => g.v === x.n))}
     ${x.n === 'Sportplatz am Hang' && S.sk && S.sk.st === 'shared' ? `<p class="eyebrow" style="margin-top:14px">Deine Spieltagskarte · ${autoTier(S.sk.n)[2]}</p>${skCard(S.sk.n)}<p class="note">Jeder geteilte Spieltag wird eine Karte. Applaus macht sie wertvoller: ab 10 Silber, ab 25 Gold.</p>` : ''}
     ${x.g ? '' : `<div class="gbtns" style="justify-content:center">${ortBtn(x.n, 'Steckbrief: Anfahrt, Parken, Kiosk')}</div>`}
     ${s_.neu && S.lastPl ? `<p class="note">Dazu ${S.lastPl.n} Spieler-Sticker${S.lastPl.neu ? `, ${S.lastPl.neu} davon neu` : ''}. <button class="lnk" style="color:var(--you);font-weight:700" data-act="alb-spieler">Ansehen</button></p>` : ''}</div>`;
+}
+// Live gesehene Spiele (Demo): Ergebnis, Tore [Minute, Seite, Spieler], Aufstellung = Stammelf aus AUFST
+const GM = [
+  {id:'g14', h:'svf', g:'tsk', s:[3,1], d:'Sa, 28. Nov.', lg:'Kreisklasse · 14. Spieltag', v:'Sportplatz am Hang', zu:412, goals:[[12,'h','wenzel'],[34,'g','kraemer'],[58,'h','brandl'],[81,'h','wenzel']]},
+  {id:'g12', h:'asv', g:'svf', s:[1,1], d:'So, 15. Nov.', lg:'Kreisklasse · 12. Spieltag', v:'Waldstadion', zu:290, goals:[[23,'h','arslan'],[77,'g','pohl']]},
+  {id:'g10', h:'tsk', g:'svf', s:[0,2], d:'So, 1. Nov.', lg:'Kreisklasse · 10. Spieltag', v:'Am Kiefernwald', zu:180, goals:[[40,'g','brandl'],[88,'g','wenzel']]}];
+const clubXI = c => AUFST[TM.find(m => m.h === c || m.g === c).id][c];
+const gmRow = g => `<button class="gm-r" data-act="gm" data-id="${g.id}">${crest(g.h,22)}<b>${g.s[0]}:${g.s[1]}</b>${crest(g.g,22)}<span>${CLUBS[g.h].ab} – ${CLUBS[g.g].ab} · ${g.d}</span></button>`;
+function gmSheet(s_){
+  const g = GM.find(x => x.id === s_.id); let a = 0, b = 0;
+  const tore = g.goals.map(([min, side, id]) => { side === 'h' ? a++ : b++; const x = PLD[id];
+    return `<div class="gm-t"><b>${min}'</b>${crest(x.club,20)}<button class="lnk" data-act="pstk" data-id="${id}">${x.n}</button><span>${a}:${b}</span></div>`; }).join('');
+  const xi = c => { const pl = clubXI(c).map(i => PLD[i]);
+    return `<div class="gm-p" style="--c1:${CLUBS[c].c1}"><p class="gm-pn">${crest(c,18)} ${CLUBS[c].s}</p>${['ST','MF','ABW','TW'].map(p => `<div class="gm-l">${pl.filter(x => x.pos === p).map(x => `<button class="gm-s${plGot(x) ? ' got' : ''}" data-act="pstk" data-id="${x.id}" aria-label="${x.n}, Nr. ${x.nr}${plGot(x) ? ', im Album' : ', fehlt im Album'}"><i>${x.nr}</i>${esc(x.n.split(' ').slice(-1)[0])}</button>`).join('')}</div>`).join('')}</div>`; };
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spielbericht"><div class="grab"></div><h3>Spielbericht</h3>
+    ${scoreline([g.h, g.s[0], g.s[1], g.g, `${g.d} · ${g.lg} · ${g.v} · ${g.zu} Zuschauer`])}
+    <p class="eyebrow" style="margin-top:16px">Tore</p>${tore || '<p class="note">Keine Tore.</p>'}
+    <p class="eyebrow" style="margin-top:16px">Aufstellung</p><p class="sub">Farbig: Spieler, die du schon im Album hast. Tippe auf einen Spieler, um seinen Sticker zu öffnen.</p>
+    ${xi(g.h)}${xi(g.g)}
+    <div class="gbtns" style="justify-content:center"><button class="btn sm ghost" data-act="stk" data-id="${Object.values(STK).find(x => !x.g && x.n === g.v).id}">Zurück zum Stadion</button></div></div>`;
 }
 const PL_SIL = x => `<svg class="sil" viewBox="0 0 60 80" aria-hidden="true"><circle cx="30" cy="25" r="12" fill="#EBC7A4"/><path d="M6 80c0-17 10-28 24-28s24 11 24 28z" fill="${CLUBS[x.club].c2}"/><text x="30" y="73" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="16" fill="${CLUBS[x.club].c1}">${x.nr}</text></svg>`;
 const ptier = x => x.seen >= 10 ? 'gold' : x.seen >= 5 ? 'silber' : '';
@@ -2513,6 +2536,8 @@ function sheetHTML(){
   if (s.t === 'stk') return stkSheet(s);
   if (s.t === 'duel') return duelSheet(s);
   if (s.t === 'pstk') return pstkSheet(s);
+  if (s.t === 'gm') return gmSheet(s);
+  if (s.t === 'adm') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="grab"></div>${ADM[s.k]()}</div>`;
   if (s.t === 'pokal') return pokalSheet(s);
   if (s.t === 'rollen') return rollenSheet(s);
   if (s.t === 'spl') return splSheet();
@@ -2934,9 +2959,9 @@ function kasseViz(v, pc, s = 96){
 }
 const kpc = k => Math.min(1, S.kHave[k] / KASSE_P[k].goal);
 function kasseCard(){
-  if (!S.kasse) return '';
+  if (!S.kasse) return S.role === 'admin' ? `<section class="card pad">${admHead('Spendenaktion', 'kasse')}<p class="note">Beim Spiel wird gerade nicht gesammelt. Nur Admins sehen diese Karte. Aktion wählen über das Zahnrad.</p></section>` : '';
   const k = S.kasse, P = KASSE_P[k], pc = kpc(k);
-  return `<section class="card pad" id="kasse"><p class="eyebrow">Spendenaktion · ${CLUBS[sp().h].s}</p><h2 class="sec-t">${P.t}</h2>
+  return `<section class="card pad" id="kasse">${admHead(`Spendenaktion · ${CLUBS[sp().h].s}`, 'kasse')}<h2 class="sec-t">${P.t}</h2>
     <div class="k-row">${kasseViz(P.v, pc)}<div class="k-tx"><b>${eur(S.kHave[k])}</b><span>von ${eur(P.goal)} · ${S.kBy[k]} Fans haben gespendet</span><p class="sub">${P.d}</p></div></div>
     ${pc >= 1 ? `<p class="note">${P.v === 'glas' ? 'Das Glas ist voll!' : 'Ziel erreicht!'} Die Mannschaft sagt Danke. Was jetzt noch kommt, geht in die Vereinskasse.</p>` : ''}
     <div class="amts k-amts">${[2,5,10,20].map(n => `<button data-act="k-give" data-n="${n}">${n} €</button>`).join('')}</div>
@@ -2964,7 +2989,11 @@ function tipMsg(){
     : `<div class="tip"><input id="tip-h" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[0]}" aria-label="${CLUBS[s_.h].s}"><span>:</span><input id="tip-g" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[1]}" aria-label="${CLUBS[s_.g].s}"><button class="ib" data-act="tip-rand" aria-label="Zufallstipp würfeln" title="Zufallstipp">${ic('dice')}</button><button class="btn" data-act="tip-save">Tipp abgeben</button></div>`;
   return `<div class="msg club">${crest('svf',32)}<div class="bub"><div class="mh"><b>SV Frankenhöhe 1920</b><span class="here">Spieltagstipp</span></div><p><b>Wie geht es aus?</b></p>${tip}<a href="#liga" data-act="liga-tipps" style="display:inline-block;margin-top:8px;color:var(--you);font-weight:600;font-size:13px;text-decoration:none">Alle Tipps des Spieltags</a></div></div>`;
 }
-const chatCard = () => `<section class="card pad"><p class="eyebrow">Platz-Chat · ${S.chat.length + 307} Nachrichten</p>
+// Admin-Einstellungen sitzen dort, wo sie wirken: Zahnrad an der Karte öffnet sie als Sheet
+const ADM = {poll:() => pollAdmin(), sds:() => sdsAdmin(), kasse:() => kasseAdmin()};
+const admCog = k => S.role === 'admin' ? `<button class="ib adm-cog" data-act="adm" data-k="${k}" aria-label="Einstellungen (nur Admins)" title="Einstellungen (nur Admins)">${ic('cog',18)}</button>` : '';
+const admHead = (t, k) => `<div class="adm-h"><p class="eyebrow">${t}</p>${admCog(k)}</div>`;
+const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${S.chat.length + 307} Nachrichten`, 'poll')}
       <div class="seg s3" role="tablist" aria-label="Chat filtern" style="margin-top:8px">${[['alle','Alle'],['heim', CLUBS[sp().h].ab + '-Fans'],['gast', CLUBS[sp().g].ab + '-Fans']].map(([k, l]) => `<button role="tab" aria-selected="${S.chatF === k}" data-act="chat-f" data-k="${k}">${l}</button>`).join('')}</div>
       <div class="chat">${tipMsg()}${S.sponAt.chat && S.chatF !== 'gast' ? sponMsg() : ''}${S.chat.filter(chatOk).map(msg).join('')}</div>
       <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="Nachricht an alle am Platz" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
@@ -2983,8 +3012,8 @@ function spielScreen(){
       <p class="eyebrow" style="margin-top:16px">Fan-Duell · Check-ins heute</p>
       ${duelBar(fansSvf(), 41, sp().h, sp().g)}
       <p class="sub" style="margin-top:8px">Saison: ${CLUBS[sp().h].s} 1.284, ${CLUBS[sp().g].s} 1.102 Check-ins.</p></section>
-    ${S.sdsOn && S.vote == null ? `<section class="card pad"><p class="eyebrow">Spieler des Spiels</p><h2 class="sec-t">Wer war heute der Beste?</h2>
-      <p class="sub">Gestartet vom Verein. Der Sieger kommt auf die Spieltagsgrafik.</p>${vote}</section>` : ''}
+    ${(S.sdsOn && S.vote == null) || S.role === 'admin' ? `<section class="card pad">${admHead('Spieler des Spiels', 'sds')}<h2 class="sec-t">Wer war heute der Beste?</h2>
+      ${S.sdsOn ? `<p class="sub">Gestartet vom Verein. Der Sieger kommt auf die Spieltagsgrafik.</p>${S.vote == null ? vote : '<p class="note">Du hast schon abgestimmt.</p>'}` : '<p class="note">Noch nicht gestartet. Nur Admins sehen diese Karte. Starten über das Zahnrad.</p>'}</section>` : ''}
     ${S.reports.some(r => r.ok) ? tickerCard() : ''}
     ${kasseCard()}
     ${big() ? chatCard() : ''}
@@ -3177,7 +3206,8 @@ function vereinScreen(){
   const rank = table.findIndex(t => t[0] === 'svf') + 1, lead = table[0][1];
   return `<div class="stack">
     <section class="card pad"><div class="act-h">${crest('svf',48)}<div class="who"><b>Vereins-Cockpit · SV Frankenhöhe</b><span>Für Vorstand, Ehrenamt und Social-Media-Team</span></div><a class="fol" href="#club">Vereinsseite</a></div></section>
-    ${pollAdmin()}${sdsAdmin()}${cSugAdmin()}${wandCard()}${sponAdmin()}${ticketAdmin()}${kasseAdmin()}${cAutoAdmin()}${pushCard()}${claimAdmin()}${wxAdmin()}${helferAdmin()}
+    <section class="card pad"><p class="note" style="margin:0">${ic('cog',15)} Umfrage, Spieler des Spiels und Spendenaktion stellst du direkt dort ein, wo sie erscheinen: über das Zahnrad im Platz-Chat und an den Karten auf der Spielseite.</p></section>
+    ${cSugAdmin()}${wandCard()}${sponAdmin()}${ticketAdmin()}${cAutoAdmin()}${pushCard()}${claimAdmin()}${wxAdmin()}${helferAdmin()}
     <section class="card pad"><p class="eyebrow">Letztes Heimspiel · gegen TSV Kieferngrund</p>
       <div class="tot"><div><span>Check-ins</span><b>${ci}</b><span>von 412 Zuschauern</span></div><div><span>Zum ersten Mal da</span><b>31</b><span>neue Fans</span></div><div><span>Gutscheine eingelöst</span><b>37</b><span>Brezeln am Stand</span></div><div><span>Platz-Chat</span><b>312</b><span>Nachrichten</span></div></div></section>
     <section class="card pad"><p class="eyebrow">Für die Vereinskasse · November</p>
@@ -4920,6 +4950,8 @@ document.addEventListener('click', e => {
   if (a === 'alb-spieler'){ S.sheet = null; S.albPage = 'spieler'; S.albTeam = S.lastPl.club; if (current() === 'album') render(); else location.hash = 'album'; return; }
   if (a === 'alb-pg'){ S.albPage = b.dataset.id; render(); return; }
   if (a === 'stk'){ S.sheet = {t:'stk', id:b.dataset.id}; render(); return; }
+  if (a === 'gm'){ S.sheet = {t:'gm', id:b.dataset.id}; render(); return; }
+  if (a === 'adm'){ S.sheet = {t:'adm', k:b.dataset.k}; render(); return; }
   if (a === 'sk-alb'){ e.preventDefault(); S.albTab = 'sticker'; location.hash = '#album'; setTimeout(() => { S.sheet = {t:'stk', id:'kreis0'}; render(); }, 60); return; }
   if (a === 'kudo'){ const id = b.dataset.id; S.kudos[id] = !S.kudos[id]; S.pop = S.kudos[id] ? id : null; render(); S.pop = null; if (S.kudos[id]) navigator.vibrate?.(8); }
   else if (a === 'comment'){ S.sheet = {t:'comments', id:b.dataset.id || 'x'}; render(); setTimeout(() => document.getElementById('cm-in')?.focus(), 280); }
@@ -5076,7 +5108,7 @@ document.addEventListener('click', e => {
   else if (a === 'poll-new'){ S.pollForm = true; render(); }
   else if (a === 'poll-go'){ const q = $('#poll-q').value.trim(), o = [0, 1, 2, 3].map(i => $('#poll-o' + i).value.trim()).filter(Boolean);
     if (!q || o.length < 2){ toast('Bitte eine Frage und mindestens zwei Antworten eintragen'); return; }
-    S.polls.push({q, o, v:o.map(() => 0), mine:null, open:true, wand:$('#poll-wand').checked, ticks:0}); S.pollForm = false;
+    S.polls.push({q, o, v:o.map(() => 0), mine:null, open:true, wand:$('#poll-wand').checked, ticks:0}); S.pollForm = false; S.sheet = null;
     S.chat.push(['?', S.polls.length - 1, new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'})]);
     clearInterval(R.pollIv); R.pollIv = setInterval(pollTick, 1200); render(); toast('Umfrage läuft im Platz-Chat'); }
   else if (a === 'poll-end'){ S.polls.slice(-1)[0].open = false; render(); toast('Umfrage beendet. Alle sehen jetzt das Ergebnis.'); }
@@ -5370,5 +5402,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=67d7b00f0f'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=954e61c15c'));</script>
 </body></html>
