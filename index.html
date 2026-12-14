@@ -1086,6 +1086,40 @@ a.ev{text-decoration:none;color:inherit}
 .vr.me .vr-l{font-weight:700}
 .chat{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .msg{display:flex;gap:8px;align-items:flex-end}
+.av.rf,.av.bd{position:relative;overflow:visible}
+.av.pic svg{border-radius:50%}
+.av.rf::before{content:'';position:absolute;inset:calc(var(--s)*-.07 - 4px);border-radius:50%;background:var(--rg);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--s)*.07 - 2px),#000 calc(100% - var(--s)*.07 - 1.5px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - var(--s)*.07 - 2px),#000 calc(100% - var(--s)*.07 - 1.5px))}
+.avb{position:absolute;right:calc(var(--s)*-.08);bottom:calc(var(--s)*-.08);width:max(15px,calc(var(--s)*.36));height:max(15px,calc(var(--s)*.36));border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}
+.avb svg{border-radius:0}
+.avc{position:absolute;left:calc(var(--s)*-.1);bottom:calc(var(--s)*-.12);line-height:0}
+.avc svg{border-radius:0}
+.ave{position:absolute;left:50%;bottom:calc(var(--s)*-.14);transform:translateX(-50%);font:800 max(11px,calc(var(--s)*.15))/1 var(--f-head);background:#F2C230;color:#1D1E21;border-radius:999px;padding:2px 7px;box-shadow:0 0 0 2px var(--card);white-space:nowrap}
+.msg.hl .bub{background:color-mix(in srgb,#F2C230 16%,var(--bg));box-shadow:inset 0 0 0 1px color-mix(in srgb,#C8961B 45%,transparent)}
+.rs-h{display:flex;align-items:center;gap:16px;margin:12px 0 4px}
+.rs-h b{display:block;font-size:15px}.rs-h span{display:block;font-size:13px;color:var(--mute)}
+.rs-sieg{display:flex;gap:8px;align-items:flex-start;background:color-mix(in srgb,#F2C230 18%,var(--card));border-radius:10px;padding:10px 12px;font-size:13.5px;margin:14px 0 0}
+.rs-sieg svg{flex:none;color:#B8860B;margin-top:1px}
+.rs-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 6px}
+.rs-o{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;text-align:center;min-width:0}
+.rs-o[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.rs-o:disabled{cursor:default}.rs-o:disabled>.av{filter:grayscale(1);opacity:.45}
+.rs-o b{font-size:13px;line-height:1.2;margin-top:4px}.rs-o small{font-size:11.5px;color:var(--mute);line-height:1.25;overflow-wrap:anywhere;hyphens:auto}
+.rs-rx{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.rs-rx span{font-size:22px;letter-spacing:4px;white-space:nowrap}.rs-rx small{font-size:12.5px;color:var(--mute);text-align:right}
+.rs-rx.off span{filter:grayscale(1);opacity:.4}
+.rx{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}
+.rx-c,.rx-a{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:2px 8px;font-size:14px;line-height:1.3;cursor:pointer;color:var(--mute)}
+.rx-c{border-color:var(--accent)}
+.rx-a{display:inline-grid;place-items:center;padding:3px 7px}
+.rx-p{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-top:2px}
+.rx-p button{border:0;background:none;font-size:22px;padding:4px 6px;border-radius:8px;cursor:pointer}
+.rx-p button[aria-pressed="true"]{background:var(--soft)}
+.rx-p small{font-size:11.5px;color:var(--mute);margin-left:4px}
+.konf{position:fixed;inset:0;pointer-events:none;z-index:999;overflow:hidden}
+.konf i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:konf linear forwards}
+@keyframes konf{to{top:104%;transform:rotate(600deg) translateX(40px)}}
 .msg .av{border:0}
 .bub{background:var(--bg);border-radius:14px 14px 14px 4px;padding:8px 12px;max-width:80%;min-width:0}
 .bub p{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
@@ -1554,6 +1588,7 @@ const IC = {
   cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 3 8 3 8H3s3-2 3-8M10 21a2 2 0 0 0 4 0"/>',
   trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4a3 3 0 0 0 4 4M16 6h4a3 3 0 0 1-4 4M12 13v4M8 21h8M9.5 17h5v4h-5z"/>',
+  flame:'<path d="M12 3c1 4 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4.3 2.6-5.3.3 2.1 1.3 3.2 2.6 3.7-.9-3.2-.6-6 .3-8.9z"/>',
   crown:'<path d="M3 19h18M4 8l4.5 4L12 5l3.5 7L20 8l-2 9H6z"/>',
   ball:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10zM12 3v4M21 10l-5 0M3 10h5M9.5 14.5L7 19.5M14.5 14.5l2.5 5"/>',
   music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
@@ -1594,7 +1629,7 @@ const PEOPLE = {
   ines:{n:'Ines Wagner', c:'#805AD5', h:'Trainerteam U13 · Fürth'}
 };
 const TITEL = [[1,'Neuling','Willkommen am Platz'],[5,'Zaungast','Dein Titel steht im Platz-Chat neben deinem Namen'],[10,'Stammgast','Eigener Rahmen ums Profilbild'],
-  [25,'Inventar','Dein Name auf der Fan-Tafel im Sportheim'],[50,'Urgestein','Ein Freigetränk je Saison am Stand'],[100,'Vereinslegende','Ehrenplatz beim Saisonabschluss']];
+  [25,'Inventar','Eigene Chat-Reaktionen und dein Name auf der Fan-Tafel'],[50,'Urgestein','Rahmen mit Wappen, Nachrichten im Chat hervorgehoben, ein Freigetränk je Saison'],[100,'Vereinslegende','Goldener Rahmen mit Krone und Ehrenplatz beim Saisonabschluss']];
 const VIS = {lena:58, tobi:31, kai:212, mia:9, jonas:4, flo:27, sven:96};
 const besuche = k => k === 'du' ? 14 + (S.mine ? 1 : 0) : VIS[k] || 1;
 const titel = k => { const v = besuche(k); return TITEL.filter(t => v >= t[0]).pop(); };
@@ -1634,9 +1669,74 @@ function face(k){
     <path d="M32 28.8v4l-1.5.6" stroke="#000" stroke-opacity=".2" stroke-width="1.1" fill="none" stroke-linecap="round"/>
     <path d="M28.3 35.4q3.7 2.9 7.4 0" stroke="#7A3B2E" stroke-width="1.4" fill="none" stroke-linecap="round"/>${glasses}</svg>`;
 }
-const av = (k, s=40) => { const p = PEOPLE[k];
-  if (LOOK[k]) return `<span class="av pic" style="--s:${s}px;background-color:${LOOK[k].bg}" aria-hidden="true">${face(k)}</span>`;
-  return `<span class="av" style="--s:${s}px;background-color:${p.c}" aria-hidden="true">${p.n.split(' ').map(w => w[0]).join('')}</span>`; };
+/* ---------- Rahmen und Abzeichen ums Profilbild ---------- */
+// Dauerhaft über Check-ins (Titel), auf Zeit nach einem Sieg des eigenen Vereins. Kaufen kann man nichts.
+// Letzter Sieg des SV Frankenhöhe: Derby am 14. Spieltag. Gilt bis zum Abpfiff des nächsten Spiels.
+const SIEG = {id:'md14', gg:'tsk', s:[3,1], derby:true, serie:3, dabei:true, meister:false};
+const FANV = {du:'svf', lena:'svf', tobi:'svf', kai:'svf', nina:'svf', mia:'tsk', flo:'asv', sven:'asv', paul:'djk'};
+const fanVon = k => FANV[k] || '';
+const siegAktiv = k => !!SIEG && fanVon(k) === 'svf';
+const RAHMEN = [['keiner','Ohne',0], ['verein','Vereinsfarben',10], ['wappen','Mit Wappen',50], ['gold','Gold',100], ['sieg','Siegesrahmen','sieg'], ['derby','Derby-Rahmen','derby']];
+const ABZ = [['keins','Ohne',0], ['pokal','Pokal mit Ergebnis','sieg'], ['stern','War dabei','dabei'], ['flamme','Siegesserie','serie'], ['krone','Krone',100], ['saison','Saison-Pokal','meister']];
+const ABZ_IC = {pokal:['trophy','#F2C230','#1D1E21'], stern:['star','#1B7A3D','#fff'], flamme:['flame','#E8541E','#fff'], krone:['crown','#C8961B','#fff'], saison:['trophy','#1D1E21','#F2C230']};
+const RING = {verein:c => `linear-gradient(135deg,${c},color-mix(in srgb,${c} 45%,#000))`, wappen:c => `linear-gradient(135deg,${c},color-mix(in srgb,${c} 45%,#000))`,
+  gold:() => 'conic-gradient(#F6D365,#C8961B,#FFF1B8,#B8860B,#F6D365)', sieg:c => `conic-gradient(${c},#F2C230,${c},#F2C230,${c})`, derby:c => `repeating-conic-gradient(${c} 0 22.5deg,#F2C230 0 45deg)`};
+const frei = (k, r) => typeof r === 'number' ? besuche(k) >= r : r === 'sieg' ? siegAktiv(k) : r === 'derby' ? siegAktiv(k) && SIEG.derby
+  : r === 'dabei' ? siegAktiv(k) && SIEG.dabei : r === 'serie' ? siegAktiv(k) && SIEG.serie >= 3 : r === 'meister' ? SIEG.meister : false;
+const sperre = r => typeof r === 'number' ? `Ab ${TITEL.find(t => t[0] === r)[1]}<br>noch ${r - besuche('du')} Besuche`
+  : {sieg:'Nach einem Sieg', derby:'Nach einem Derbysieg', dabei:'Beim Sieg eingecheckt', serie:'Drei Siege in Folge', meister:'Bei Meisterschaft oder Aufstieg'}[r];
+const myLook = () => S.look || (S.look = (() => { const d = {r:'verein', a:'keins', auto:true}; try { return {...d, ...JSON.parse(localStorage.getItem('stp-look') || '{}')}; } catch (e){ return d; } })());
+const lookSave = () => { try { localStorage.setItem('stp-look', JSON.stringify(S.look)); } catch (e){} };
+const look = k => {
+  if (k === 'du'){ const L = myLook(), fr = (A, id) => { const o = A.find(x => x[0] === id); return o && frei('du', o[2]); };
+    let r = fr(RAHMEN, L.r) ? L.r : 'keiner', a = fr(ABZ, L.a) ? L.a : 'keins';
+    if (L.auto && siegAktiv('du')){ r = SIEG.derby ? 'derby' : 'sieg'; if (a === 'keins') a = 'pokal'; }
+    return {r, a}; }
+  const v = besuche(k);
+  if (siegAktiv(k)) return {r:SIEG.derby ? 'derby' : 'sieg', a:v >= 100 ? 'krone' : 'pokal'};
+  return {r:v >= 100 ? 'gold' : v >= 50 ? 'wappen' : 'keiner', a:v >= 100 ? 'krone' : 'keins'};
+};
+const avL = (k, s, x) => { const p = PEOPLE[k], c = (CLUBS[fanVon(k)] || CLUBS.svf).c1, ring = x.r !== 'keiner', bd = x.a !== 'keins';
+  const deko = (x.r === 'wappen' && s >= 28 ? `<i class="avc">${crest(fanVon(k) || 'svf', Math.round(s * .32))}</i>` : '')
+    + (bd && s >= 26 ? `<i class="avb" style="background:${ABZ_IC[x.a][1]};color:${ABZ_IC[x.a][2]}">${ic(ABZ_IC[x.a][0], Math.max(10, Math.round(s * .22)))}</i>` : '')
+    + (x.a === 'pokal' && s >= 64 ? `<b class="ave">${SIEG.s.join(':')}</b>` : '');
+  const cl = ring ? ' rf' : bd ? ' bd' : '', st = `--s:${s}px;` + (ring ? `--rg:${RING[x.r](c)};` : '');
+  if (LOOK[k]) return `<span class="av pic${cl}" style="${st}background-color:${LOOK[k].bg}" aria-hidden="true">${face(k)}${deko}</span>`;
+  return `<span class="av${cl}" style="${st}background-color:${p.c}" aria-hidden="true">${p.n.split(' ').map(w => w[0]).join('')}${deko}</span>`; };
+const av = (k, s=40) => avL(k, s, look(k));
+// Reaktionen im Platz-Chat: drei für alle, drei ab Inventar, zwei nach einem Sieg
+const RX_B = ['👍','👏','⚽'], RX_I = ['🧣','🌭','🏟️'], RX_S = ['🏆','🎉'];
+const rxFrei = () => [...RX_B, ...(besuche('du') >= 25 ? RX_I : []), ...(siegAktiv('du') ? RX_S : [])];
+const rxRow = id => { const R = (S.rx || {})[id] || [], open = S.rxOpen === id;
+  return `<div class="rx">${R.map(e => `<button class="rx-c" data-act="rx" data-id="${id}" data-e="${e}" aria-label="Reaktion ${e} zurücknehmen">${e}</button>`).join('')}<button class="rx-a" data-act="rx-open" data-id="${id}" aria-expanded="${open}" aria-label="Reagieren" title="Reagieren">${ic('plus',14)}</button>${open ? `<div class="rx-p" role="group" aria-label="Reaktion wählen">${rxFrei().map(e => `<button data-act="rx" data-id="${id}" data-e="${e}" aria-pressed="${R.includes(e)}">${e}</button>`).join('')}${besuche('du') < 25 ? '<small>Mehr ab Inventar</small>' : ''}</div>` : ''}</div>`; };
+function rahmenCard(){
+  const L = myLook(), v = besuche('du'), sg = siegAktiv('du'), nx = TITEL.find(t => t[0] > v);
+  const opt = (t, [id, l, r]) => { const ok = frei('du', r);
+    return `<button class="rs-o" data-act="look" data-t="${t}" data-v="${id}" aria-pressed="${L[t] === id}"${ok ? '' : ' disabled'}>${avL('du', 44, t === 'r' ? {r:id, a:'keins'} : {r:'keiner', a:id})}<b>${l}</b><small>${ok ? (typeof r === 'number' ? (r ? TITEL.find(q => q[0] === r)[1] : 'Immer') : 'Bis zum nächsten Abpfiff') : sperre(r)}</small></button>`; };
+  return `<section class="card pad" id="rahmen"><h2 class="sec-t">Rahmen und Symbole</h2>
+    <div class="rs-h">${av('du',64)}<div><b>${titel('du')[1]} · ${v} Besuche</b><span>${nx ? `Nächster Titel: ${nx[1]} in ${nx[0] - v} Besuchen` : 'Höchster Titel erreicht'}</span></div></div>
+    ${sg ? `<p class="rs-sieg">${ic('trophy',16)}<span>${SIEG.derby ? 'Derbysieg' : 'Sieg'} ${SIEG.s.join(':')} gegen ${CLUBS[SIEG.gg].s}. Siegesrahmen, Abzeichen und Sieg-Reaktionen gelten bis zum Abpfiff des nächsten Spiels.</span></p>` : ''}
+    <p class="eyebrow" style="margin-top:16px">Rahmen</p><div class="rs-g">${RAHMEN.map(o => opt('r', o)).join('')}</div>
+    <p class="eyebrow" style="margin-top:12px">Abzeichen</p><div class="rs-g">${ABZ.map(o => opt('a', o)).join('')}</div>
+    <p class="eyebrow" style="margin-top:12px">Reaktionen im Platz-Chat</p>
+    <div class="rs-rx"><span>${RX_B.join(' ')}</span><small>Für alle</small></div>
+    <div class="rs-rx${v >= 25 ? '' : ' off'}"><span>${RX_I.join(' ')}</span><small>${v >= 25 ? 'Inventar' : `Ab Inventar<br>noch ${25 - v} Besuche`}</small></div>
+    <div class="rs-rx${sg ? '' : ' off'}"><span>${RX_S.join(' ')}</span><small>${sg ? 'Bis zum nächsten Abpfiff' : 'Nach einem Sieg'}</small></div>
+    <div class="tg-row"><div><b>Siegesrahmen automatisch zeigen</b><span>Nach einem Sieg deines Vereins ersetzt er bis zum nächsten Abpfiff deinen Rahmen. Nur Fans des Siegers bekommen ihn.</span></div><button class="tg" role="switch" aria-checked="${L.auto}" data-act="look-auto" aria-label="Siegesrahmen automatisch zeigen"><i></i></button></div>
+    <p class="note">Freischalten geht nur über Check-ins am Platz und Siege deines Vereins. Kaufen kann man nichts.</p></section>`;
+}
+function konfetti(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const d = document.createElement('div'), C = ['#1B7A3D','#F2C230','#E8541E','#2B59C3'];
+  d.className = 'konf'; d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = Array.from({length:70}, (_, i) => `<i style="left:${Math.random() * 100}%;background:${C[i % 4]};animation-delay:${(Math.random() * .7).toFixed(2)}s;animation-duration:${(1.6 + Math.random()).toFixed(2)}s"></i>`).join('');
+  document.body.appendChild(d); setTimeout(() => d.remove(), 3500);
+}
+function siegGruss(){
+  if (!siegAktiv('du') || S.role === 'admin') return;
+  try { if (localStorage.getItem('stp-sieg') === SIEG.id) return; localStorage.setItem('stp-sieg', SIEG.id); } catch (e){}
+  konfetti(); toast(`${SIEG.derby ? 'Derbysieg' : 'Sieg'}! ${CLUBS.svf.s} ${SIEG.s.join(':')} gegen ${CLUBS[SIEG.gg].s}. Dein Profilbild trägt den Siegesrahmen bis zum nächsten Abpfiff.`);
+}
 
 const CLUBS = {
   svf:{n:'SV Frankenhöhe 1920', s:'SV Frankenhöhe', ab:'SVF', c1:'#1B7A3D', c2:'#FFFFFF'},
@@ -2959,7 +3059,7 @@ const chatOk = m => S.chatF === 'alle' || (['$', '#', '?'].includes(m[0]) ? S.ch
 const msg = m => m[0] === '$' ? donMsg(m) : m[0] === '#' ? clubMsg(m) : m[0] === '?' ? pollMsg(m) : msgT(m);
 const msgT = ([k, club, here, t, time]) => k === 'du'
   ? `<div class="msg me"><div class="bub"><p>${esc(t)}</p><small>${time}${here ? ' · am Platz' : ''} · ${titel('du')[1]}</small></div></div>`
-  : `<div class="msg">${av(k,32)}<div class="bub"><div class="mh"><b>${PEOPLE[k].n}</b>${crest(club,16)}${titelTag(k)}${here ? '<span class="here">am Platz</span>' : ''}</div><p>${esc(t)}</p><small>${time}</small></div></div>`;
+  : `<div class="msg${besuche(k) >= 50 ? ' hl' : ''}">${av(k,32)}<div class="bub"><div class="mh"><b>${PEOPLE[k].n}</b>${crest(club,16)}${titelTag(k)}${here ? '<span class="here">am Platz</span>' : ''}</div><p>${esc(t)}</p><small>${time}</small>${rxRow(k + time.replace(':', '') + Math.floor(hsh(t) * 1e6))}</div></div>`;
 /* ---------- Spendenaktion beim Spiel ---------- */
 // Der Verein legt fest, wofür gesammelt wird. Jede Spende erscheint im Platz-Chat, Glas oder Sparschwein füllen sich.
 const KASSE_P = {
@@ -4365,7 +4465,7 @@ const SCREENS = {
     const cv = pfCov(), dk = TICKETS.find(t => t.id === 'dk');
     const head = `<section class="card" style="padding-top:0"><div class="cover cv-${cv}"${cv === 'foto' ? ` style="background-image:url(${S.pf.foto})"` : ''}></div>
       <div class="pad">
-        <div class="ph-row"><span class="${besuche('du') >= 10 ? 'ttl-rim' : ''}">${av('du',88)}</span><div class="ph-b">${dk ? `<button class="btn sm dk-btn" data-act="ticket" data-id="dk" style="--c1:${CLUBS[dk.club].c1}">${ic('ticket',16)} Dauerkarte</button>` : ''}<button class="btn ghost sm pf-ed" data-act="pf-open" aria-label="Profil gestalten" title="Profil gestalten">${ic('cog',18)}</button></div></div>
+        <div class="ph-row">${av('du',88)}<div class="ph-b">${dk ? `<button class="btn sm dk-btn" data-act="ticket" data-id="dk" style="--c1:${CLUBS[dk.club].c1}">${ic('ticket',16)} Dauerkarte</button>` : ''}<button class="btn ghost sm pf-ed" data-act="pf-open" aria-label="Profil gestalten" title="Profil gestalten">${ic('cog',18)}</button></div></div>
         <h2 class="pname">${PEOPLE.du.n}</h2>
         <p class="phl">${pl ? `Fan und Spieler des ${CLUBS[pl.club].n} · ${pl.team}${pl.pos ? ', ' + pl.pos : ''}` : PEOPLE.du.h}</p>
         <div class="pst-r" role="tablist" aria-label="Profilbereich: Fan, Spieler oder Trainer">${profStatus()}</div>
@@ -4392,7 +4492,7 @@ const SCREENS = {
     const saisonC = `<section class="card pad"><h2 class="sec-t">Saison 2026</h2>
         <div class="tot"><div><span>Events</span><b>${P.games}</b></div><div><span>Fan-Kilometer</span><b>${km(P.km)}</b></div><div><span>Stadien und Hallen</span><b>${P.grounds}</b></div><div><span>Tore gesehen</span><b>${P.goals}</b></div></div>
         ${more('rank', 'Punkte und Ranking anzeigen')}</section>`;
-    return `<div class="stack" style="${pfStyle()}">${head}${info}${laufTeaser}${erfolge}${liveCard()}
+    return `<div class="stack" style="${pfStyle()}">${head}${info}${laufTeaser}${erfolge}${rahmenCard()}${liveCard()}
       ${saisonC}${S.pfAll.rank ? rankCard() : ''}
       ${rbTeaser()}
       <section class="card pad" id="darstellung"><h2 class="sec-t">Darstellung</h2>${S.pfAll.set ? `
@@ -5144,6 +5244,11 @@ document.addEventListener('click', e => {
     const t = rndTip(), mid = sp().mid; if (mid === 'm1') S.tip = t; else S.tips[mid] = t; S.randT[mid] = true;
     keepRender(); toast(`Gewürfelt: ${t[0]}:${t[1]}. Ändern kannst du ihn in der Fan-Liga unter Tipps.`);
   }
+  else if (a === 'look'){ const L = myLook(), t = b.dataset.t; L[t] = b.dataset.v; lookSave(); keepRender();
+    toast(t === 'r' && L.auto && siegAktiv('du') ? 'Gespeichert. Bis zum nächsten Abpfiff zeigt dein Profilbild noch den Siegesrahmen.' : t === 'r' ? 'Rahmen gespeichert' : 'Abzeichen gespeichert'); }
+  else if (a === 'look-auto'){ const L = myLook(); L.auto = !L.auto; lookSave(); keepRender(); toast(L.auto ? 'Nach Siegen zeigt dein Profilbild den Siegesrahmen' : 'Dein Rahmen bleibt, auch nach Siegen'); }
+  else if (a === 'rx-open'){ S.rxOpen = S.rxOpen === b.dataset.id ? null : b.dataset.id; keepRender(); }
+  else if (a === 'rx'){ const X = S.rx || (S.rx = {}), R = X[b.dataset.id] || (X[b.dataset.id] = []), i = R.indexOf(b.dataset.e); if (i < 0) R.push(b.dataset.e); else R.splice(i, 1); S.rxOpen = null; keepRender(); }
   else if (a === 'autotip'){ S.skTip = !S.skTip; keepRender(); toast(S.skTip ? 'Automatisch tippen ist an. Kein Spiel bleibt ohne Tipp.' : 'Automatisch tippen ist aus'); }
   else if (a === 'tips-save'){
     let n = 0;
@@ -5473,6 +5578,7 @@ document.addEventListener('submit', e => {
 CSUG().filter(x => S.auto[x.k] && !CHAT_ONLY.includes(x.k)).forEach(x => csToChat(x, '14:30')); S.chat.sort((a, b) => (a[0] === '$' ? a[5] : a[0] === '#' ? a[3] : a[4]).localeCompare(a[0] === '$' ? b[5] : b[0] === '#' ? b[3] : b[4]));
 window.addEventListener('hashchange', () => { S.sheet = null; const m = $('#main'); m.classList.add('enter'); render(); window.scrollTo(0,0); setTimeout(() => m.classList.remove('enter'), 320); });
 render();
+setTimeout(siegGruss, 700);
 </script>
 
 <style>#inst{position:fixed;left:12px;right:12px;margin:0 auto;width:fit-content;bottom:calc(84px + env(safe-area-inset-bottom));z-index:999;padding:12px 22px;border:0;border-radius:999px;background:#1B7A3D;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.28)}</style>
@@ -5484,5 +5590,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=d6deea07eb'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=98ce37a86f'));</script>
 </body></html>
