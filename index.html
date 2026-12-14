@@ -1723,7 +1723,7 @@ function rahmenCard(){
     <div class="rs-rx${v >= 25 ? '' : ' off'}"><span>${RX_I.join(' ')}</span><small>${v >= 25 ? 'Inventar' : `Ab Inventar<br>noch ${25 - v} Besuche`}</small></div>
     <div class="rs-rx${sg ? '' : ' off'}"><span>${RX_S.join(' ')}</span><small>${sg ? 'Bis zum nächsten Abpfiff' : 'Nach einem Sieg'}</small></div>
     <div class="tg-row"><div><b>Siegesrahmen automatisch zeigen</b><span>Nach einem Sieg deines Vereins ersetzt er bis zum nächsten Abpfiff deinen Rahmen. Nur Fans des Siegers bekommen ihn.</span></div><button class="tg" role="switch" aria-checked="${L.auto}" data-act="look-auto" aria-label="Siegesrahmen automatisch zeigen"><i></i></button></div>
-    <p class="note">Freischalten geht nur über Check-ins am Platz und Siege deines Vereins. Kaufen kann man nichts.</p></section>`;
+    </section>`;
 }
 function konfetti(){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1735,7 +1735,7 @@ function konfetti(){
 function siegGruss(){
   if (!siegAktiv('du') || S.role === 'admin') return;
   try { if (localStorage.getItem('stp-sieg') === SIEG.id) return; localStorage.setItem('stp-sieg', SIEG.id); } catch (e){}
-  konfetti(); toast(`${SIEG.derby ? 'Derbysieg' : 'Sieg'}! ${CLUBS.svf.s} ${SIEG.s.join(':')} gegen ${CLUBS[SIEG.gg].s}. Dein Profilbild trägt den Siegesrahmen bis zum nächsten Abpfiff.`);
+  konfetti(); toast(`${SIEG.derby ? 'Derbysieg' : 'Sieg'}! ${SIEG.s.join(':')} gegen ${CLUBS[SIEG.gg].s}`);
 }
 
 const CLUBS = {
@@ -2185,7 +2185,7 @@ function eventsScreen(){
 }
 function beitraegeScreen(){
   const own = S.mine ? actCard(S.mine) : '';
-  return `<div class="stack"><p class="sub pad" style="margin-top:4px">Beiträge von Fans, Vereinen und Gruppen, die neuesten zuerst</p>${S.posts.map(textCard).join('')}${own}${POSTS.filter(p => !p.ev && !p.ad).map(postCard).join('')}</div>`;
+  return `<div class="stack"><p class="sub pad" style="margin-top:4px">Die neuesten zuerst</p>${S.posts.map(textCard).join('')}${own}${POSTS.filter(p => !p.ev && !p.ad).map(postCard).join('')}</div>`;
 }
 /* ---------- Gruppen ---------- */
 const GIMG = [['fanblock','Fanblock'],['bus','Auswärtsbus'],['flutlicht','Flutlicht'],['sonntag','Sportplatz'],['halle','Halle'],['feier','Feier'],['regen','Regenspiel']];
@@ -2208,7 +2208,7 @@ const grpPost = p => `<article class="card"><div class="act-h pad">${av(p.who,40
 const findGrp = id => NET.gruppen.find(g => g.id === id) || NET.gruppen[0];
 function gruppeNeuScreen(){
   const people = Object.keys(PEOPLE).filter(k => k !== 'du'), n = people.filter(k => S.gInv[k]).length;
-  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Neue Gruppe</h2><p class="sub">Für deinen Fanblock, eine Tipprunde, den Auswärtsbus oder einfach deine Leute vom Platz.</p>
+  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Neue Gruppe</h2><p class="sub">Für deinen Block, die Tipprunde oder den Auswärtsbus.</p>
     <div class="form" style="margin-top:14px">
       <label for="g-name">Name der Gruppe<input id="g-name" maxlength="60" placeholder="z. B. Block B Frankenhöhe" autocomplete="off"></label>
       <label for="g-desc">Beschreibung<textarea id="g-desc" maxlength="500" placeholder="Worum geht es? Wer soll mitmachen? Wann trefft ihr euch?"></textarea></label>
@@ -2216,7 +2216,7 @@ function gruppeNeuScreen(){
       <div><span style="font:600 12.5px/1 var(--f-body);color:var(--mute)">Titelbild</span><div class="imgsel" role="group" aria-label="Titelbild wählen">${GIMG.map(([k,l]) => `<button class="scn-${k}" data-act="g-img" data-k="${k}" aria-pressed="${S.gImg === k}" aria-label="${l}" title="${l}"></button>`).join('')}</div></div>
       <label for="g-vis">Wer kann beitreten?<select id="g-vis"><option>Öffentlich: alle können beitreten</option><option>Privat: nur mit Einladung</option></select></label>
     </div></section>
-    <section class="card pad"><h2 class="sec-t">Leute einladen</h2><p class="sub">Aus deinem Netzwerk. Später kannst du auch einen Link teilen.</p>
+    <section class="card pad"><h2 class="sec-t">Leute einladen</h2><p class="sub">Aus deinem Netzwerk.</p>
       <div class="inv" style="margin-top:12px">${people.map(k => `<button data-act="g-inv" data-k="${k}" aria-pressed="${!!S.gInv[k]}">${av(k,26)}${PEOPLE[k].n.split(' ')[0]}${S.gInv[k] ? ' ✓' : ''}</button>`).join('')}</div>
       <button class="btn" style="margin-top:16px" data-act="g-create">Gruppe gründen${n ? ` und ${n} ${n === 1 ? 'Person' : 'Leute'} einladen` : ''}</button></section></div>`;
 }
@@ -2233,7 +2233,7 @@ function gruppeScreen(){
     <section class="card pad"><div class="side-h"><h2 class="sec-t">Beiträge</h2></div>
       <div class="gbtns" style="margin-top:4px"><button class="btn sm" data-act="grp-post" data-id="${g.id}" data-t="1">${ic('ticket',16)} Ticket posten</button><button class="btn sm ghost" data-act="grp-post" data-id="${g.id}">Beitrag schreiben</button></div></section>
     ${S.posts.filter(p => p.aud === 'Gruppe ' + g.n).map(textCard).join('')}${GRP_POSTS.filter(p => p.grp === g.id).map(grpPost).join('')}
-    <section class="card pad"><h2 class="sec-t">Fan-Liga dieser Gruppe</h2><p class="sub">Jede Gruppe spielt automatisch ihre eigene Wertung aus Elf und Tipps.</p><button class="btn ghost" data-act="open-liga" data-id="${g.id}" style="margin-top:12px">Zur Tabelle</button></section>
+    <section class="card pad"><h2 class="sec-t">Fan-Liga dieser Gruppe</h2><p class="sub">Eigene Wertung aus Elf und Tipps.</p><button class="btn ghost" data-act="open-liga" data-id="${g.id}" style="margin-top:12px">Zur Tabelle</button></section>
     <section class="card pad"><h2 class="sec-t">Mitglieder</h2>
       ${mem.map(k => `<div class="mem">${av(k,32)}<b>${k === 'du' ? 'Du' : PEOPLE[k].n}</b>${k === 'du' && g.mine ? '<span class="tag">Admin</span>' : ''}</div>`).join('')}
       ${g.invited.map(k => `<div class="mem">${av(k,32)}<b>${PEOPLE[k].n}</b><span>Eingeladen</span></div>`).join('')}
@@ -2257,16 +2257,16 @@ function elfTab(){
     const k = S.elf.pick, pos = k.replace(/\d/g, ''), cur = S.elf.slots[k], used = Object.values(S.elf.slots);
     const list = PL.filter(x => x.pos === pos && (x.sp || 'fussball') === S.sport).sort((a,b) => (b.seen > 0) - (a.seen > 0) || b.pts - a.pts);
     pick = `<section class="card pad" id="pick"><div class="side-h"><h2 class="sec-t">${POS[pos]} besetzen</h2><button class="lnk" data-act="pick-close" style="color:var(--you);font-weight:600;font-size:13px">Schließen</button></div>
-      <p class="sub">Nur Spieler, die du live gesehen hast. Die Zahl zeigt die Punkte dieser Saison.</p>
+      <p class="sub">Nur Spieler, die du live gesehen hast.</p>
       ${cur ? `<div class="pick-a"><button class="btn ghost sm" data-act="pick-cap"${S.elf.cap === cur ? ' disabled' : ''}>${S.elf.cap === cur ? 'Ist Kapitän' : 'Zum Kapitän machen'}</button><button class="btn ghost sm" data-act="pick-rm">Aus der Elf nehmen</button></div>` : ''}
       <div style="margin-top:10px">${list.map(x => { const lock = !x.seen, inTeam = used.includes(x.id);
         return `<div class="pk${lock ? ' locked' : ''}">${jer(x)}<div class="tx"><b>${x.n}</b><span>${CLUBS[x.club].s} · ${lock ? `Noch nicht live gesehen. Check dich bei ${CLUBS[x.club].s} ein.` : `${x.seen}× live gesehen`}</span></div><span class="pts">${x.pts}</span>
           <button class="fol" data-act="pick-pl" data-id="${x.id}"${lock || inTeam ? ' disabled' : ''}>${cur === x.id ? 'Steht' : inTeam ? 'In der Elf' : lock ? 'Gesperrt' : 'Aufstellen'}</button></div>`; }).join('')}</div></section>`;
   }
-  return `<section class="card pad"><h2 class="sec-t">Dein Team für Spieltag 15 · ${sp().team}</h2><p class="sub">Stell deine Mannschaft aus Spielern auf, die du live gesehen hast. Sie sammeln mit jedem Spieltag Punkte.</p>
+  return `<section class="card pad"><h2 class="sec-t">Dein Team für Spieltag 15 · ${sp().team}</h2><p class="sub">Aus Spielern, die du live gesehen hast.</p>
     <div class="chips" style="margin-top:12px" role="group" aria-label="Aufstellung wählen">${Object.keys(sp().forms).map(f => `<button class="chip" data-act="formation" data-f="${f}" aria-pressed="${S.elf.form === f}">${f}</button>`).join('')}</div>
     <div class="pitch ${S.sport}">${rows.map(r => `<div class="prow">${r.map(slot).join('')}</div>`).join('')}</div>
-    ${free ? `<p class="note">Noch ${free} ${free === 1 ? 'Position' : 'Positionen'} frei. Tipp auf ein Plus, um jemanden aufzustellen.</p>` : ''}
+    ${free ? `<p class="note">Noch ${free} ${free === 1 ? 'Position' : 'Positionen'} frei.</p>` : ''}
 </section>
     ${pick}
     <details class="card pad rules-d"><summary>So gibt es Punkte</summary><ul class="rules">
@@ -2320,11 +2320,11 @@ function ligenTab(){
   if (id === 'svf'){
     const [a, b] = GDUEL[g];
     extra = `<section class="card pad"><p class="eyebrow">Gruppen-Duell zum Derby · ${gn}</p><h2 class="sec-t">SV Frankenhöhe Fans gegen ASV Fanclub</h2>
-      <p class="sub">Gezählt wird der Durchschnitt pro Mitglied am Spieltag, damit kleine Gruppen genauso gewinnen können.</p>${duelBar(a, b, 'svf', 'asv')}
-      <p class="note">Endet Sonntag nach Abpfiff. Die Siegergruppe bekommt das Derby-Abzeichen, der Verein gibt eine Runde am Sportheim aus.</p></section>`;
+      <p class="sub">Gezählt wird der Schnitt pro Mitglied.</p>${duelBar(a, b, 'svf', 'asv')}
+      <p class="note">Bis Sonntag, Abpfiff. Die Sieger kriegen eine Runde am Sportheim.</p></section>`;
   } else if (id !== 'kreis'){
     extra = `<section class="card pad"><p class="eyebrow">Gruppen-Duell</p><h2 class="sec-t">Fordert eine andere Gruppe heraus</h2>
-      <p class="sub">Ein Spieltag in einem Spiel eurer Wahl, gezählt wird der Durchschnitt pro Mitglied.</p><button class="btn ghost" data-act="grp-duel" style="margin-top:12px">Gruppe herausfordern</button></section>`;
+      <p class="sub">Ein Spieltag, Schnitt pro Mitglied.</p><button class="btn ghost" data-act="grp-duel" style="margin-top:12px">Gruppe herausfordern</button></section>`;
   }
   return `<section class="card pad"><p class="eyebrow">Spiel</p><div class="gsel" role="group" aria-label="Spiel wählen" style="grid-template-columns:repeat(${big() ? 3 : 2},1fr)">${GAMES.filter(x => big() || x[0] !== 'elf').map(([k,l]) => `<button data-act="game" data-g="${k}" aria-pressed="${g === k}">${l}</button>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Liga</p><div class="chips wrap" role="group" aria-label="Liga wählen">${L.map(([k,l]) => `<button class="chip" data-act="ligal" data-id="${k}" aria-pressed="${id === k}">${esc(l)}</button>`).join('')}</div>
@@ -2332,7 +2332,7 @@ function ligenTab(){
     <p class="sub">${size === 1 ? 'Bisher spielst nur du. Sobald Eingeladene beitreten, spielen sie hier mit.' : `${size.toLocaleString('de-DE')} Mitspieler${g === 'gesamt' ? (big() ? ' · Elf und Tipps zusammen' : ' · alle Tipps zusammen') : ''}`}</p>${tbl}
     ${id === 'freunde' ? '<button class="lnk" data-act="liga-inv" style="color:var(--you);font-weight:600;font-size:13.5px;margin-top:10px">+ Freunde einladen</button>' : ''}</section>
     ${extra}
-    ${big() ? `<section class="card pad"><h2 class="sec-t">Eigene Liga</h2><p class="sub">Jede Gruppe spielt automatisch ihre eigenen Ligen in allen drei Spielen. Gründe eine Gruppe für deinen Block, deinen Stammtisch oder den Auswärtsbus.</p>
+    ${big() ? `<section class="card pad"><h2 class="sec-t">Eigene Liga</h2><p class="sub">Jede Gruppe hat ihre eigene Liga. Gründe eine für deinen Block oder Stammtisch.</p>
       <a class="btn ghost" href="#gruppe-neu" style="text-align:center;text-decoration:none;margin-top:12px">Gruppe als Liga gründen</a></section>` : ''}`;
 }
 function tourTab(){
@@ -2340,7 +2340,7 @@ function tourTab(){
   const st = club ? [['Serie', x.run, `${x.run === 1 ? 'Heimspiel' : 'Heimspiele'} in Folge · Rekord ${x.best}`], ['Mit dir gewinnt', x.pc + ' %', `${x.won} ${x.won === 1 ? 'Sieg' : 'Siege'} in ${x.g} Spielen · ohne dich ${x.ohne} %`],
       ['Besuche', x.vis, x.venue], ['Dein Titel', x.titel, 'nach Besuchen bei Heimspielen']]
     : [['Konzerte gesehen', x.vis, `von ${x.of} bisher`], ['Serie', x.run, x.run ? 'Konzerte in Folge' : 'das letzte verpasst'], ['Fan-Kilometer', km(x.km), 'hin und zurück'], ['Nächstes Konzert', x.next ? cDate(x.next[0])[2] : '–', x.next ? x.next[1] : 'gerade keine Termine']];
-  return `<section class="card pad"><p class="eyebrow">Fan-Tour · ${x.n}</p><p class="sub" style="margin-bottom:4px">Deine Besuche, gezählt aus echten Check-ins am Platz oder beim Konzert.</p><div class="tst">${st.map(([l, v, sub]) => `<div><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('')}</div></section>
+  return `<section class="card pad"><p class="eyebrow">Fan-Tour · ${x.n}</p><p class="sub" style="margin-bottom:4px">Gezählt aus deinen Check-ins.</p><div class="tst">${st.map(([l, v, sub]) => `<div><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('')}</div></section>
     ${k === 'svf' ? platzhirschCard() : ''}`;
 }
 // Tippübersicht: Spieltag mit den Tipps aller Freunde; Tipps anderer erst ab Anpfiff sichtbar
@@ -2365,12 +2365,12 @@ function tvSheet(){
     <div class="lg-md"><button class="icon-b" data-act="tv-md" data-d="-1" aria-label="Spieltag zurück"${md <= 1 ? ' disabled' : ''}>‹</button><div><b>${md}. Spieltag</b><span>${lgDate(k, md)}${md === LG_MD ? ' · aktuell' : ''}</span></div><button class="icon-b" data-act="tv-md" data-d="1" aria-label="Spieltag vor"${md >= LG_MD ? ' disabled' : ''}>›</button></div>
     <div class="tv-w"><table class="tvm"><thead><tr><th>Name</th>${M.map(m => `<th>${crest(m.h,16)}${crest(m.g,16)}<span>${CLUBS[m.h].ab}–${CLUBS[m.g].ab}</span><b>${m.r ? `${m.r[0]}:${m.r[1]}` : (m.tm ? m.tm.l.split(' · ')[1] : lgDate(k, md).split(',')[0])}</b></th>`).join('')}<th>Pkt</th></tr></thead><tbody>
       ${R.map(r => `<tr class="${r.p === 'du' ? 'me' : ''}"><td class="tv-n">${av(r.p,22)}<span>${r.p === 'du' ? 'Du' : first(r.p)}</span>${r.sum === top ? ' ' + ic('trophy',13) : ''}</td>${r.T.map(cell).join('')}<td><b>${past ? r.sum : '–'}</b></td></tr>`).join('')}</tbody></table></div>
-    <p class="note">${past ? `Genaues Ergebnis 10, Tordifferenz 7, Tendenz 5 Punkte.${top > 0 ? ' Der Pokal zeigt den Spieltagssieger.' : ''}` : 'Die Tipps deiner Freunde siehst du ab dem Anpfiff, damit niemand abschreibt.'}</p></div>`;
+    <p class="note">${past ? `Genaues Ergebnis 10, Tordifferenz 7, Tendenz 5 Punkte.` : 'Die Tipps der anderen siehst du ab Anpfiff.'}</p></div>`;
 }
 function tippTab(){
   const n = tmS().filter(m => getTip(m.id)).length;
   return `<section class="card pad"><h2 class="sec-t">${sp().n}: Tipps für Spieltag 15</h2>
-    <p class="sub">Ohne Einsatz. Tippschluss ist der Anpfiff. ${sp().rule} Einen Tipp kannst du als Joker setzen, er zählt doppelt.</p>
+    <p class="sub">Tippschluss ist der Anpfiff. ${sp().rule} Ein Joker zählt doppelt.</p>
     <div style="margin-top:6px">${tmS().map(m => { const t = getTip(m.id) || ['',''];
       return `<div class="tr"><div class="tr-m"><span class="tr-t">${crest(m.h,28)}<b>${CLUBS[m.h].s}</b></span>
         <span class="tr-in"><input id="t-${m.id}-h" type="number" min="0" max="99" inputmode="numeric" value="${t[0]}" aria-label="Tore ${CLUBS[m.h].s}"><i>:</i><input id="t-${m.id}-g" type="number" min="0" max="99" inputmode="numeric" value="${t[1]}" aria-label="Tore ${CLUBS[m.g].s}"></span>
@@ -2417,7 +2417,7 @@ function rideCard(r){
   return `<div class="ride"><div class="ride-h">${av(r.who,44)}<div class="tx"><b>${PEOPLE[r.who].n}</b><span>${r.at} ab ${r.from}</span><span>${esc(PEOPLE[r.who].h)}</span></div><div class="cost">${r.cost} €<small>Spritgeld</small></div></div>
     <div class="seats">${taken.map(k => av(k,26)).join('')}${Array.from({length:free}, () => '<span class="seat"></span>').join('')}<em>${free ? `${free} ${free === 1 ? 'Platz' : 'Plätze'} frei` : 'Alle Plätze belegt'}</em></div>
     <div class="tags">${r.tags.map(t => `<span>${t}</span>`).join('')}</div>
-    ${st === 'ok' ? '<p class="note">Am Spieltag siehst du hier, wo das Auto gerade ist. Den Live-Standort teilt der Fahrer erst ab 30 Minuten vor Abfahrt.</p>' : ''}
+    ${st === 'ok' ? '' : ''}
     <div class="pick-a">${btn}</div></div>`;
 }
 function rideScreen(){
@@ -2426,7 +2426,7 @@ function rideScreen(){
       <div class="seats">${my.taken.map(k => av(k,26)).join('')}${Array.from({length:my.seats - my.taken.length}, () => '<span class="seat"></span>').join('')}<em>${my.seats - my.taken.length} von ${my.seats} frei</em></div>
       ${my.req.map(k => `<div class="req">${av(k,32)}<div class="tx"><b>${PEOPLE[k].n}</b> möchte mitfahren</div><button class="btn" data-act="ride-ok" data-k="${k}">Annehmen</button><button class="btn ghost" data-act="ride-no" data-k="${k}">Nein</button></div>`).join('')}
       <div class="pick-a"><button class="btn ghost" data-act="ride-del">Fahrt absagen</button></div></div>`
-    : `<section class="card pad"><h2 class="sec-t">Du fährst selbst?</h2><p class="sub">Biete freie Plätze an. Das Spritgeld deckt nur die Kosten, Gewinn ist nicht erlaubt.</p>
+    : `<section class="card pad"><h2 class="sec-t">Du fährst selbst?</h2><p class="sub">Spritgeld nur für die Kosten, kein Gewinn.</p>
       <div class="form" style="margin-top:12px"><label>Abfahrt<select id="ride-from">${FROMS.map(f => `<option>${f}</option>`).join('')}</select></label>
         <label>Uhrzeit<input id="ride-at" type="time" value="13:15"></label>
         <div class="form-l">Freie Plätze<span class="opt">${[1,2,3,4].map(n => `<button class="chip" type="button" data-act="r-seats" data-n="${n}" aria-pressed="${S.rSeats === n}">${n}</button>`).join('')}</span></div>
@@ -2440,14 +2440,14 @@ function rideScreen(){
       <p class="sub" style="text-align:center;margin-top:8px">${SP[a.sp].n} · ${a.d}, ${a.t} · ${a.place} · ${km(a.km)} km</p></section>
     ${a.bus ? `<section class="card pad"><div class="ad">${'<span class="logo">' + ic('bus',22) + '</span>'}<div style="flex:1;min-width:0"><small>FANBUS DES VEREINS</small><p><b>${a.bus.dep}</b> · ${S.rideReq.bus === a.id ? a.bus.free - 1 : a.bus.free} von ${a.bus.of} Plätzen frei · ${a.bus.pr} € hin und zurück</p></div></div>
       <button class="btn${S.rideReq.bus === a.id ? ' okd' : ''}" style="margin-top:12px" data-act="bus-book" data-id="${a.id}"${S.rideReq.bus === a.id ? ' disabled' : ''}>${S.rideReq.bus === a.id ? ic('check',16) + ' Platz im Fanbus reserviert' : 'Platz im Fanbus reservieren'}</button>
-      <p class="sub" style="margin-top:8px">Wer im Fanbus mitfährt, bekommt den Glitzer-Sticker „Fanbus“ fürs Album.</p></section>` : ''}
+      </section>` : ''}
     <section class="card pad"><p class="eyebrow">Mitfahrgelegenheiten · ${list.length}</p>
       ${list.length ? list.map(rideCard).join('') : '<p class="sub">Noch niemand bietet eine Fahrt an. Sei der Erste.</p>'}${my ? mine : ''}</section>
     ${my ? '' : mine}
     <section class="card pad"><p class="eyebrow">Suchen eine Mitfahrt</p>
       ${seek.length || S.seek[a.id] ? `${seek.map(([n,c,o]) => `<div class="mem">${ini(n,c,32)}<b style="font-weight:600">${n}</b><span>ab ${o}</span></div>`).join('')}${S.seek[a.id] ? `<div class="mem">${av('du',32)}<b style="font-weight:600">Du</b><span>ab Frankenhöhe</span></div>` : ''}` : '<p class="sub">Gerade sucht niemand.</p>'}
       <button class="btn ghost" style="margin-top:12px" data-act="seek" data-id="${a.id}">${S.seek[a.id] ? 'Gesuch zurückziehen' : 'Ich suche eine Mitfahrt'}</button>
-      <p class="note">Wer eine Fahrt anbietet, bekommt die Gesuche aus seinem Ort als Mitteilung. Eine Fahrgemeinschaft spart rund ${co2} kg CO₂ pro Kopf.</p></section>
+      </section>
     <section class="card pad"><p class="eyebrow">Sicher unterwegs</p><ul class="rules">
       <li>Fahrten bieten nur Fans mit bestätigter Telefonnummer an.</li><li>Du siehst, mit wem du fährst: Profil, Vereine, gemeinsame Freunde.</li>
       <li>Den Live-Standort teilt der Fahrer nur am Spieltag und nur mit seinen Mitfahrern.</li><li>Nach der Fahrt bewerten sich Fahrer und Mitfahrer gegenseitig.</li></ul></section>
@@ -2482,15 +2482,15 @@ function stkHTML(x, big){
 function stkSheet(s_){
   const x = STK[s_.id], v = vis(x);
   const nxt = v < 5 ? [v / 5, `Noch ${5 - v} ${5 - v === 1 ? 'Besuch' : 'Besuche'} bis Silber`] : v < 20 ? [v / 20, `Noch ${20 - v} ${20 - v === 1 ? 'Besuch' : 'Besuche'} bis Gold`] : [1, 'Gold. Hier gehörst du zum Inventar.'];
-  const info = !v ? `<p class="note">${x.g ? `So bekommst du ihn: ${x.c}. Der Sticker kommt nur, wenn du dabei eingecheckt bist.` : `So bekommst du ihn: bei einem Spiel dort einchecken. ${km(x.km)} km von dir.`}</p>`
-    : x.g ? `<p class="note">Selten: Nur 6 % der Fans in Franken haben diesen Sticker.</p>`
+  const info = !v ? `<p class="note">${x.g ? `${x.c}. Nur mit Check-in.` : `Bei einem Spiel dort einchecken. ${km(x.km)} km von dir.`}</p>`
+    : x.g ? `<p class="note">Selten: Nur 6 % haben ihn.</p>`
     : `<div class="bar"><i style="width:${Math.round(nxt[0] * 100)}%"></i></div><p class="note">${nxt[1]}. Silber gibt es ab 5 Besuchen, Gold ab 20.</p>`;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Sticker ${x.no}"><div class="grab"></div>
     ${s_.neu ? `<p class="stk-new">${v === 1 ? 'Neuer Sticker!' : 'Sticker verstärkt'}</p>` : ''}
     <div class="stk-big${s_.neu ? ' pop' : ''}">${stkHTML(x, true)}</div>
     <h3>${x.n}</h3><p class="sub" style="text-align:center;margin:-6px 0 12px">${x.k ? CLUBS[x.k].n + ' · ' : ''}Albumseite ${x.pg.n}</p>${info}
     ${(gs => gs.length ? `<p class="eyebrow" style="margin-top:14px">Hier live gesehen · ${gs.length} ${gs.length === 1 ? 'Spiel' : 'Spiele'}</p>${gs.map(gmRow).join('')}` : '')(x.g ? [] : GM.filter(g => g.v === x.n))}
-    ${x.n === 'Sportplatz am Hang' && S.sk && S.sk.st === 'shared' ? `<p class="eyebrow" style="margin-top:14px">Deine Spieltagskarte · ${autoTier(S.sk.n)[2]}</p>${skCard(S.sk.n)}<p class="note">Jeder geteilte Spieltag wird eine Karte. Applaus macht sie wertvoller: ab 10 Silber, ab 25 Gold.</p>` : ''}
+    ${x.n === 'Sportplatz am Hang' && S.sk && S.sk.st === 'shared' ? `<p class="eyebrow" style="margin-top:14px">Deine Spieltagskarte · ${autoTier(S.sk.n)[2]}</p>${skCard(S.sk.n)}` : ''}
     ${x.g ? '' : `<div class="gbtns" style="justify-content:center">${ortBtn(x.n, 'Steckbrief: Anfahrt, Parken, Kiosk')}</div>`}
     ${s_.neu && S.lastPl ? `<p class="note">Dazu ${S.lastPl.n} Spieler-Sticker${S.lastPl.neu ? `, ${S.lastPl.neu} davon neu` : ''}. <button class="lnk" style="color:var(--you);font-weight:700" data-act="alb-spieler">Ansehen</button></p>` : ''}</div>`;
 }
@@ -2510,7 +2510,7 @@ function gmSheet(s_){
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spielbericht"><div class="grab"></div><h3>Spielbericht</h3>
     ${scoreline([g.h, g.s[0], g.s[1], g.g, `${g.d} · ${g.lg} · ${g.v} · ${g.zu} Zuschauer`])}
     <p class="eyebrow" style="margin-top:16px">Tore</p>${tore || '<p class="note">Keine Tore.</p>'}
-    <p class="eyebrow" style="margin-top:16px">Aufstellung</p><p class="sub">Farbig: Spieler, die du schon im Album hast. Tippe auf einen Spieler, um seinen Sticker zu öffnen.</p>
+    <p class="eyebrow" style="margin-top:16px">Aufstellung</p><p class="sub">Farbig: schon im Album.</p>
     ${xi(g.h)}${xi(g.g)}
     <div class="gbtns" style="justify-content:center"><button class="btn sm ghost" data-act="stk" data-id="${Object.values(STK).find(x => !x.g && x.n === g.v).id}">Zurück zum Stadion</button></div></div>`;
 }
@@ -2544,8 +2544,8 @@ const troCard = (list, h) => list.length ? `<p class="eyebrow" style="margin-top
 function pstkSheet(s_){
   const x = PLD[s_.id], v = x.seen, c = CLUBS[x.club];
   const nxt = v < 5 ? [v / 5, `Noch ${5 - v} ${5 - v === 1 ? 'Spiel' : 'Spiele'} bis Silber`] : v < 10 ? [v / 10, `Noch ${10 - v} ${10 - v === 1 ? 'Spiel' : 'Spiele'} bis Gold`] : [1, 'Gold. Du kennst jeden seiner Laufwege.'];
-  const info = !v && plLive(x) ? `<p class="note">Von dir als früher live gesehen eingeklebt. Silber, Gold und die Fan-Liga zählen nur Spiele mit Check-in.</p><div class="gbtns"><button class="btn sm ghost" data-act="lv-rm" data-t="spieler" data-k="${x.id}">Wieder ablösen</button></div>`
-    : !v ? `<p class="note">So bekommst du ihn: bei einem Spiel von ${c.s} einchecken, in dem er spielt. Erst dann darfst du ihn auch in dein Team in der Fan-Liga stellen.</p><div class="gbtns"><button class="btn sm" data-act="lv-pick" data-t="spieler" data-k="${x.id}">${ic('check',16)} Schon live gesehen, einkleben</button></div>`
+  const info = !v && plLive(x) ? `<p class="note">Von dir nachgetragen.</p><div class="gbtns"><button class="btn sm ghost" data-act="lv-rm" data-t="spieler" data-k="${x.id}">Wieder ablösen</button></div>`
+    : !v ? `<p class="note">Bei einem Spiel von ${c.s} einchecken, in dem er spielt.</p><div class="gbtns"><button class="btn sm" data-act="lv-pick" data-t="spieler" data-k="${x.id}">${ic('check',16)} Schon live gesehen, einkleben</button></div>`
     : `<div class="bar"><i style="width:${Math.round(nxt[0] * 100)}%"></i></div><p class="note">${nxt[1]}. Silber gibt es ab 5 Spielen, Gold ab 10. Fan-Liga-Punkte in dieser Saison: ${x.pts}.</p>`;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spieler-Sticker ${x.n}"><div class="grab"></div>
     <div class="stk-big">${pstkHTML(x, true)}</div>
@@ -2563,10 +2563,10 @@ const wapHTML = k => clubSeen(k)
   : `<button class="stk miss wap" data-act="wap" data-k="${k}" aria-label="Wappen ${CLUBS[k].n} fehlt"><span class="art"><span class="no">Wappen</span>${ic('shield', 26)}</span><b>${CLUBS[k].s}</b><small>einmal live sehen</small></button>`;
 function plSection(){
   const k = S.albTeam, pls = PL.filter(x => x.club === k), got = pls.filter(plGot).length, nW = PL_CLUBS.filter(clubSeen).length;
-  return `<section class="card pad"><h2 class="sec-t">Vereine und Spieler · ${nW} von ${PL_CLUBS.length} Wappen</h2><p class="sub">Wie bei Panini: Jeder Verein hat eine Seite mit Wappen und Kader. Das Wappen klebt, sobald du den Verein einmal live gesehen hast. Spieler kleben, wenn sie gespielt haben, während du eingecheckt warst. Wen du schon früher live gesehen hast, klebst du selbst ein: Sticker antippen. In dein Team in der Fan-Liga dürfen nur Spieler, die du mit Check-in gesehen hast.</p>
+  return `<section class="card pad"><h2 class="sec-t">Vereine und Spieler · ${nW} von ${PL_CLUBS.length} Wappen</h2><p class="sub">Spieler kleben, wenn sie spielen, während du eingecheckt bist. Früher gesehene trägst du selbst nach.</p>
     <div class="chips tchips" style="margin-top:12px">${PL_CLUBS.map(c => { const l = PL.filter(x => x.club === c); return `<button class="chip" data-act="alb-team" data-id="${c}" aria-pressed="${k === c}">${crest(c,16)}${CLUBS[c].s} ${l.filter(plGot).length}/${l.length}${clubSeen(c) ? ' ' + ic('star',12) : ''}</button>`; }).join('')}</div>
     <div class="alb-grid">${wapHTML(k)}${pls.map(x => pstkHTML(x)).join('')}</div>
-    <p class="note">${got === pls.length ? `Mannschaft komplett! Deine Belohnung: ein Mannschaftsfoto von ${CLUBS[k].s} mit Unterschriften.` : `${got} von ${pls.length} Spielern eingeklebt. Für die komplette Mannschaft gibt es ein Mannschaftsfoto mit Unterschriften.`}</p></section>`;
+    <p class="note">${got === pls.length ? `Mannschaft komplett! Deine Belohnung: ein Mannschaftsfoto von ${CLUBS[k].s} mit Unterschriften.` : `${got} von ${pls.length} Spielern eingeklebt. Komplett gibt es ein signiertes Mannschaftsfoto.`}</p></section>`;
 }
 function albumAward(){
   const m = TM.find(x => x.id === sp().mid), pl = [m.h, m.g].flatMap(c => AUFST[m.id][c]).map(id => PLD[id]);
@@ -2583,9 +2583,9 @@ const FOTO = [
 function fotoAlb(konz){
   const nToday = R.ph + S.posts.filter(x => x.photo).length, L = FOTO.filter(a => !konz || /Konzert/.test(a.s)).map(a => a.today ? {...a, ph:Array.from({length:nToday}, (_, i) => 'ph' + (i % 2))} : a), n = L.reduce((k, a) => k + a.ph.length, 0);
   return `<section class="card pad"><p class="eyebrow">Deine Fotoalben</p><h2 class="sec-t">${L.length} ${L.length === 1 ? 'Event' : 'Events'} · ${n} Fotos</h2>
-      <p class="sub">Jedes Foto, das du bei einem Event machst oder postest, landet automatisch im Album dieses Events. Die App erkennt es am Check-in. Freunde, die auch da waren, legen ihre Fotos dazu, wenn du es erlaubst.</p></section>
+      <p class="sub">Fotos vom Event landen automatisch hier.</p></section>
     ${L.map(a => `<section class="card pad"><div class="act-h"><div class="who"><b>${a.t}</b><span>${a.d} · ${a.s} · ${a.ph.length} ${a.ph.length === 1 ? 'Foto' : 'Fotos'}</span></div></div>
-      ${a.ph.length ? `<div class="fg">${a.ph.map(c => `<div class="ph ${c}" role="img" aria-label="Foto (Platzhalter)"></div>`).join('')}</div>` : `<p class="note">Noch keine Fotos. Was du heute unter „Live“ fotografierst oder postest, kommt automatisch hierher.</p>`}
+      ${a.ph.length ? `<div class="fg">${a.ph.map(c => `<div class="ph ${c}" role="img" aria-label="Foto (Platzhalter)"></div>`).join('')}</div>` : `<p class="note">Noch keine Fotos.</p>`}
       ${a.fr.length ? `<p class="sub" style="display:flex;align-items:center;gap:6px;margin-top:8px"><span class="kudos" style="margin:0"><span class="avs">${a.fr.map(k => av(k,22)).join('')}</span></span>${a.fr.map(first).join(' und ')} ${a.fr.length === 1 ? 'hat' : 'haben'} auch Fotos beigesteuert</p>` : ''}
       ${a.ph.length ? `<div class="gbtns"><button class="btn sm ghost" data-act="share">${ic('share',16)} Album teilen</button></div>` : ''}</section>`).join('')}`;
 }
@@ -2598,7 +2598,7 @@ function stickerAlbum(){
     <section class="card pad"><p class="eyebrow">Stadion-Album Franken · Saison 2026/27</p><h2 class="sec-t">${got} von ${all.length} Stickern</h2>
       <div class="bar"><i style="width:${Math.round(got / all.length * 100)}%"></i></div>
       <div class="elf-tot"><div><span>Silber</span><b>${nT('silber')}</b><span>ab 5 Besuchen</span></div><div><span>Gold</span><b>${nT('gold')}</b><span>ab 20 Besuchen</span></div><div><span>Glitzer</span><b>${glz.filter(vis).length}</b><span>von ${glz.length}</span></div></div>
-      <p class="note">Sticker gibt es nur vor Ort: Wer eincheckt, klebt den Platz ein. Kaufen oder tauschen geht nicht, deshalb ist jedes Album echt.</p></section>
+      </section>
     <div class="sportbar" role="group" aria-label="Albumseite wählen">${ALB.map(x => `<button class="chip" data-act="alb-pg" data-id="${x.id}" aria-pressed="${S.albPage === x.id}">${x.g ? ic('star',14) : ''}${x.n} ${x.st.filter(vis).length}/${x.st.length}</button>`).join('')}<button class="chip" data-act="alb-pg" data-id="spieler" aria-pressed="${S.albPage === 'spieler'}">${ic('shield',14)}Vereine ${PL_CLUBS.filter(clubSeen).length}/${PL_CLUBS.length}</button></div>
     ${pg ? `<section class="card pad"><h2 class="sec-t">${pg.n}</h2><p class="sub">${pg.d}</p>
       ${pg.sp ? `<div class="ad" style="margin-top:12px"><span class="logo">H</span><div><small>PRÄSENTIERT VON ${pg.sp.toUpperCase()}</small><p>Wer alle fünf Plätze schafft, holt sich die Belohnung am Ausschank.</p></div></div>` : ''}
@@ -2656,7 +2656,7 @@ function sheetHTML(){
     return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${sp().unit} melden"><div class="grab"></div><h3>${sp().clock(s.min)} · ${sp().unit} ${CLUBS[club].s}</h3>
       <p class="sub" style="text-align:center;margin:-6px 0 12px">${sp().who || 'Wer hat getroffen?'}</p>
       <div class="gp">${pl.map(x => `<button data-act="goal-pick" data-n="${x.n}">${jer(x)}${x.n}</button>`).join('')}<button data-act="goal-pick" data-n="${sp().nob || 'Torschütze unbekannt'}">${ic('goal',20)}Weiß ich nicht</button></div>
-      <p class="note">Nur Fans, die am Platz eingecheckt sind, können melden. ${sp().unit === "Tor" ? "Ein Tor" : "Ein " + sp().unit} zählt erst, wenn zwei weitere Fans es bestätigen. Wer oft falsch meldet, kann für den Spieltag nicht mehr melden.</p></div>`;
+      <p class="note">Zählt, wenn zwei weitere Fans bestätigen.</p></div>`;
   }
   if (s.t === 'stk') return stkSheet(s);
   if (s.t === 'duel') return duelSheet(s);
@@ -2677,7 +2677,7 @@ function sheetHTML(){
   if (s.t === 'ticket') return ticketSheet(s.id);
   if (s.t === 'spende') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spenden"><div class="grab"></div><h3>${PROJ.t}</h3>
     <p class="sub" style="text-align:center">Wie viel möchtest du geben?</p><div class="amts">${[5,10,25,50].map(n => `<button data-act="sp-amt" data-n="${n}" aria-pressed="${S.spAmt === n}">${n} €</button>`).join('')}</div>
-    <button class="btn" data-act="sp-do">${S.spAmt} € spenden</button><p class="note">Bezahlt wird über PayPal oder Lastschrift. Der SV ist gemeinnützig, ab 300 € gibt es eine Zuwendungsbestätigung. Du bekommst das Abzeichen „Flutlicht-Unterstützer“. Punkte für die Fan-Liga gibt es dafür bewusst nicht.</p></div>`;
+    <button class="btn" data-act="sp-do">${S.spAmt} € spenden</button><p class="note">Ab 300 € gibt es eine Spendenquittung. Im Test wird nichts abgebucht.</p></div>`;
   if (s.t === 'share') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Teilen"><div class="grab"></div><h3>Teilen</h3>
     <div class="shr">${[['WhatsApp','#25D366','comment'],['Instagram-Story','#C13584','camera'],['In Gruppe','#1B7A3D','users'],['Nachricht','#E8541E','msg']].map(([l,c,i]) => `<button data-act="share-do" data-l="${l}"><span class="ico" style="background:${c}">${ic(i,24)}</span>${l}</button>`).join('')}</div>
     <button class="sh-row" data-act="share-do" data-l="Link">${ic('link',20)}Link kopieren</button></div>`;
@@ -2716,7 +2716,7 @@ function notifScreen(){
     [av('kai',44), '<b>Kai Ostermann</b> hat in <b>SV Frankenhöhe Fans</b> kommentiert: „Helfer für den Grill gesucht“', 'Gestern', 0],
     [av('mia',44), '<b>Mia Seitz</b> folgt dir jetzt.', 'Montag', 0]];
   const row = ([pic, t, w, u, a]) => `<div class="nt${u && !S.seenNotif ? ' unread' : ''}">${pic}<div class="tx">${t}<small>${w}</small>${a || ''}</div>${u && !S.seenNotif ? '<span class="ndot" aria-label="neu"></span>' : ''}</div>`;
-  return `<div class="stack">${S.role === 'admin' ? `<section class="card pad">${admHead('Nachricht an Fans', 'push')}<p class="sub">Push-Mitteilung an Fans des Vereins senden. Nur Admins sehen diese Karte.</p></section>` : ''}<section class="card" style="padding-block:0 4px"><p class="nt-h">Neu</p>${N.filter(n => n[3]).map(row).join('')}<p class="nt-h">Früher</p>${N.filter(n => !n[3]).map(row).join('')}</section></div>`;
+  return `<div class="stack">${S.role === 'admin' ? `<section class="card pad">${admHead('Nachricht an Fans', 'push')}<p class="sub">Push an die Fans des Vereins.</p></section>` : ''}<section class="card" style="padding-block:0 4px"><p class="nt-h">Neu</p>${N.filter(n => n[3]).map(row).join('')}<p class="nt-h">Früher</p>${N.filter(n => !n[3]).map(row).join('')}</section></div>`;
 }
 /* ---------- Schlanke Seitenleiste ---------- */
 const slimSide = () => `<section class="card pad"><h2 class="sec-t">Fan-Liga</h2><p class="sub">Tippen und Punkte am Platz sammeln, gegen deine Freunde.</p><a class="btn ghost" href="#liga" style="text-align:center;text-decoration:none;margin-top:12px">Zur Fan-Liga</a></section>
@@ -2737,7 +2737,7 @@ function heftHTML(m){
 }
 function heftUpCard(){
   return `<section class="card pad"><p class="eyebrow">Stadionheft</p><h2 class="sec-t">Heft zum Derby gegen Kleinreuth</h2>
-    <p class="sub">PDF hochladen oder aus der Vorlage erstellen. Fans lesen es im Event und auf der Spielseite. Wie oft es gelesen wurde, seht ihr und eure Sponsoren.</p>
+    <p class="sub">PDF hochladen oder aus der Vorlage erstellen.</p>
     ${S.heftUp ? `<div class="note">${ic('check',16)} ${esc(S.heftUp)} ist online · 212 Mal gelesen</div>` : ''}
     <div class="gbtns"><label class="btn ghost" for="heft-up" style="text-align:center;cursor:pointer">PDF hochladen<input id="heft-up" type="file" accept="application/pdf" hidden></label><button class="btn ghost" data-act="heft" data-h="svf" data-g="asv" data-d="So, 15:00 · Sportplatz am Hang">Vorschau</button></div></section>`;
 }
@@ -2803,8 +2803,8 @@ function fclubSheet(s){
     <button class="btn ghost" data-act="fc-open" data-k="${k}" style="margin-top:14px">Vereinsseite öffnen</button>
     <p class="eyebrow" style="margin-top:18px">Dauerkarte 2026/27</p>
     ${mine ? `<p class="sub">Dein Platz:</p><div class="chips wrap" role="group" aria-label="Platz" style="margin-top:8px">${SEATS.map(x => `<button class="chip" data-act="dk-seat" data-v="${x}" aria-pressed="${T.seat === x}">${x}</button>`).join('')}</div>`
-      : `<p class="sub">Deine Dauerkarte ist für ${CLUBS[T.club].s} hinterlegt. Du kannst sie auf diesen Verein umstellen, zum Beispiel nach einem Wechsel.</p><button class="btn" data-act="dk-club" data-k="${k}" style="margin-top:10px">Dauerkarte auf ${c.s} umstellen</button>`}
-    <p class="note">Im Prototyp ändert sich nur die Anzeige.</p></div>`;
+      : `<p class="sub">Deine Dauerkarte ist für ${CLUBS[T.club].s} hinterlegt.</p><button class="btn" data-act="dk-club" data-k="${k}" style="margin-top:10px">Dauerkarte auf ${c.s} umstellen</button>`}
+    </div>`;
 }
 function ticketSheet(id){
   const t = TICKETS.find(x => x.id === id), c = CLUBS[t.club], hm = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -2812,13 +2812,13 @@ function ticketSheet(id){
     <div class="tk" style="--c1:${c.c1}"><div class="tk-h">${crest(t.club,40)}<div><small>${t.kind.toUpperCase()}</small><b>${t.t}</b></div></div>
       <div class="tk-b"><div class="tk-qr">${qrSVG(t.id === 'dk' ? 412 : 87, 190)}<div class="tk-live" aria-hidden="true"></div></div>
         <p class="tk-n">${PEOPLE.du.n}</p><p class="tk-s">${t.sub}<br>${t.seat} · ${t.valid}</p><p class="tk-nr">${t.nr} · Stand ${hm}</p></div></div>
-    <p class="note">Am Eingang scannen lassen, dann bist du automatisch eingecheckt. Der Streifen über dem Code bewegt sich, so erkennt der Ordner, dass es kein Screenshot ist.</p>
+    
     <button class="btn ghost" data-act="wallet">Zur Wallet hinzufügen</button></div>`;
 }
 function ticketAdmin(){
   return `<section class="card pad"><p class="eyebrow">Karten und Einlass</p><h2 class="sec-t">Dauerkarten und Tageskarten im Handy</h2>
     <div class="elf-tot"><div><span>Dauerkarten</span><b>214</b><span>Saison 2026/27</span></div><div><span>Heute gescannt</span><b>96</b><span>am Eingang</span></div><div><span>Tageskarten</span><b>38</b><span>online, 304 €</span></div></div>
-    <p class="sub" style="margin-top:10px">Jedes Handy der Ordner wird zum Scanner. Wer gescannt wird, ist gleich eingecheckt: Das zählt fürs Fan-Duell und für die Zuschauerzahl.</p>
+    <p class="sub" style="margin-top:10px">Jedes Ordner-Handy wird zum Scanner. Gescannt heißt eingecheckt.</p>
     <button class="btn ghost" data-act="scanner" style="margin-top:12px">${ic('ticket',16)} Scanner für den Eingang öffnen</button></section>`;
 }
 const SPON = {
@@ -2839,10 +2839,10 @@ function sponAdmin(){
     <div class="form" style="margin-top:12px"><label for="spon-msg">Botschaft<input id="spon-msg" maxlength="80" value="${esc(sponMsgT())}"></label></div>
     <div class="seg" role="tablist" aria-label="Format" style="margin-top:12px">${[['anim','Animiert'],['eigen','Eigenes Video']].map(([k, l]) => `<button role="tab" aria-selected="${S.sponFmt === k}" data-act="spon-fmt" data-k="${k}">${l}</button>`).join('')}</div>
     ${S.sponFmt === 'eigen' ? `<label class="btn ghost up" for="spon-file" style="margin-top:12px">${ic('camera',16)} ${S.sponFile ? 'Anderes Video wählen' : 'Video hochladen'}<input id="spon-file" type="file" accept="video/*" hidden></label>
-      <p class="note">${S.sponFile ? `${esc(S.sponFile)} · ` : ''}Querformat, 6 bis 15 Sekunden, ohne Ton. Der Sponsor kann es auch selbst über einen Link hochladen, ihr gebt es dann frei.</p>` : ''}
+      <p class="note">${S.sponFile ? `${esc(S.sponFile)} · ` : ''}Querformat, 6 bis 15 Sekunden, ohne Ton.</p>` : ''}
     <div class="spv-f">${sponVid()}</div>
     <p class="cs-w">Wo soll der Sponsor erscheinen?</p><div class="chips wrap" role="group" aria-label="Werbeplätze">${SPON_AT.map(([k, l, i]) => `<button class="chip" data-act="spon-at" data-k="${k}" aria-pressed="${!!S.sponAt[k]}">${ic(i,15)}${l}</button>`).join('')}</div>
-    <p class="note">Am besten wirkt Werbung da, wo die Fans ohnehin hinschauen: auf der Spielseite und der Leinwand. Im Platz-Chat höchstens einmal zur Halbzeit, sonst nervt es. Der Beitrag im Feed erreicht auch Fans, die nicht am Platz sind. Reichweite heute etwa 1.900 Fans, Preisvorschlag 150 € je Spieltag.</p></section>`;
+    <p class="note">Im Platz-Chat höchstens einmal zur Halbzeit. Reichweite heute etwa 1.900 Fans, Preisvorschlag 150 € je Spieltag.</p></section>`;
 }
 const POLL_T = [
   ['tor', 'Wer schießt das nächste Tor?', ['Max Wenzel', 'Jonas Pohl', 'Leon Dorn', 'Einer vom Gegner']],
@@ -2857,7 +2857,7 @@ const pollMsg = ([, i, time]) => { const P = S.polls[i], n = P.v.reduce((a, b) =
     ${P.mine == null && P.open ? `<div class="poll-o">${P.o.map((o, j) => `<button class="pill" data-act="poll-v" data-p="${i}" data-i="${j}">${esc(o)}</button>`).join('')}</div>` : pollRes(P)}
     <small>${time} · ${n} ${n === 1 ? 'Stimme' : 'Stimmen'}${P.open ? ' · läuft' : ' · beendet'}</small></div></div>`; };
 const sdsAdmin = () => `<section class="card pad"><p class="eyebrow">Spieler des Spiels</p><h2 class="sec-t">Abstimmung „Wer war heute der Beste?“</h2>
-  <p class="sub">Erscheint auf der Spielseite für alle eingecheckten Fans, sobald ihr sie startet. Wer abgestimmt hat, sieht die Frage nicht mehr. Das Ergebnis kommt auf die Spieltagsgrafik.</p>
+  <p class="sub">Für alle eingecheckten Fans. Das Ergebnis kommt auf die Spieltagsgrafik.</p>
   <div class="tg-row"><div><b>Abstimmung läuft</b><span>${S.sdsOn ? 'Fans können abstimmen' : 'Nicht gestartet, auf der Spielseite unsichtbar'}</span></div><button class="tg" role="switch" aria-checked="${S.sdsOn}" data-act="sds-on" aria-label="Abstimmung Spieler des Spiels"><i></i></button></div></section>`;
 function pollAdmin(){
   const P = S.polls.slice(-1)[0];
@@ -2872,7 +2872,7 @@ function pollAdmin(){
       ${[0, 1, 2, 3].map(i => `<label for="poll-o${i}">Antwort ${i + 1}${i > 1 ? ' (freiwillig)' : ''}<input id="poll-o${i}" maxlength="40" value="${esc(T[2][i] || '')}"></label>`).join('')}
       <label class="chk"><input type="checkbox" id="poll-wand" checked> Auch auf der Leinwand zeigen</label>
       <button class="btn" data-act="poll-go">Umfrage starten</button></div>
-    <p class="note">Die Umfrage erscheint sofort im Platz-Chat. Ihr beendet sie, wann ihr wollt, dann sehen alle das Ergebnis.</p></section>`;
+    </section>`;
 }
 function pollTick(){
   const P = S.polls.slice(-1)[0]; if (!P || !P.open || P.ticks++ > 24){ clearInterval(R.pollIv); R.pollIv = null; return; }
@@ -2892,13 +2892,13 @@ function wandCard(){
     <div class="wand" role="img" aria-label="Leinwand zeigt: ${x.l}"><div class="w-top">${crest('svf',22)}<b>SV Frankenhöhe</b><span>${i + 1} / ${L.length}</span></div>
       <div class="w-m">${media}</div><p class="w-t">${esc(csTxt(x))}</p><div class="w-sp">${S.sponAt.wand ? 'Präsentiert von ' + spn().n : ''}</div></div>
     <div class="cs-b"><button class="btn sm ghost" data-act="wand" data-d="-1">Zurück</button><button class="btn sm ghost" data-act="wand" data-d="1">Weiter</button></div>
-    <p class="note">Die Leinwand wechselt alle 20 Sekunden. Läuft auf jedem Bildschirm mit Browser, zum Beispiel einem Fernseher im Sportheim.</p></section>`;
+    </section>`;
 }
 const csState = x => S.auto[x.k] ? 'auto' : S.csug[x.k];
 function cSugAdmin(){
   const L = CSUG(), open = L.filter(x => !csState(x)).length;
   return `<section class="card pad"><p class="eyebrow">Post-Vorschläge · Derby und heutiges Spiel</p><h2 class="sec-t">${open ? `${open} ${open === 1 ? 'Highlight wartet' : 'Highlights warten'} auf euch` : 'Alle Highlights sind raus'}</h2>
-    <p class="sub">Die App erkennt die Höhepunkte aus Meldungen, Fotos und Abstimmungen der Fans und schreibt den Text vor. Ihr postet mit einem Tipp, oder ihr lasst eine Art automatisch laufen.</p>
+    <p class="sub">Die App schreibt vor, ihr postet mit einem Tipp.</p>
     ${L.map(x => { const st = csState(x); if (st === 'gone') return '';
       return `<div class="cs"><div class="cs-h"><b>${x.l}</b><span>${x.when} · erreicht etwa ${x.reach.toLocaleString('de-DE')} Fans</span></div>
         ${S.csEdit === x.k ? `<textarea id="cs-txt" class="cs-in" rows="3" aria-label="Text für ${x.l}">${esc(csTxt(x))}</textarea>` : `<p class="cs-t">${esc(csTxt(x))}</p>`}
@@ -2916,7 +2916,7 @@ function cSugPosts(){
 }
 function socialCard(){
   return `<section class="card pad"><p class="eyebrow">Social Media automatisch</p><h2 class="sec-t">Posts, ohne dass jemand tippen muss</h2>
-    <p class="sub">Spielstand, Torschützen und Spieler des Spiels kommen aus den Meldungen am Platz. Ihr legt nur fest, was wohin geht.</p>
+    <p class="sub">Ihr legt nur fest, was wohin geht.</p>
     <div style="margin-top:8px">${AUTO.map(([k,t,w]) => `<div class="tg-row"><div><b>${t}</b><span>${w}</span></div><button class="tg" role="switch" aria-checked="${!!S.auto[k]}" data-act="auto" data-k="${k}" aria-label="${t}"><i></i></button></div>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Kanäle</p><div class="chips" style="flex-wrap:wrap">${[['ig','Instagram'],['fb','Facebook'],['wa','WhatsApp-Kanal'],['web','Vereinswebsite']].map(([k,l]) => `<button class="chip" data-act="chan" data-k="${k}" aria-pressed="${!!S.chan[k]}">${l}</button>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">So sieht der nächste Post aus</p>
@@ -2966,7 +2966,7 @@ function evSheet(s){
     <div class="form" style="margin-top:12px"><label for="ev-name">${who}<input id="ev-name" list="ev-pl" placeholder="Name eingeben, z. B. ${PL.find(x => x.club === club) ? PL.find(x => x.club === club).n : 'Nachname'}" autocomplete="off" maxlength="40"></label>
       <datalist id="ev-pl">${PL.filter(x => x.club === club).map(x => `<option value="${x.n}">`).join('')}</datalist>
       <button class="btn" data-act="ev-send">Melden · ${sp().clock(s.min)}</button></div>
-    <p class="note">Die Spielminute (${sp().clock(s.min)}) trägt die App automatisch ein. Kein Name? Einfach so melden. Es zählt, wenn zwei weitere Fans bestätigen.</p></div>`;
+    <p class="note">Die Spielminute (${sp().clock(s.min)}) trägt die App ein. Kein Name? Einfach so melden.</p></div>`;
 }
 const repList = () => `<div class="reps">
   ${S.reports.map(r => `<div class="rp${r.ok ? ' ok' : ''}">${crest(r.side === 'h' ? r.hk : r.gk, 26)}<div class="tx"><b>${r.cl} · ${r.u} ${CLUBS[r.side === 'h' ? r.hk : r.gk].ab} · ${esc(r.n)}</b><span>${r.ok ? 'Bestätigt von 3 Fans, steht im Liveticker' : `Wartet auf Bestätigung (${r.conf} von 3)`}</span></div>${r.ok ? '<span class="pts">+3</span>' : `<span class="dots">${[1,2,3].map(i => `<i class="${i <= r.conf ? 'on' : ''}"></i>`).join('')}</span>`}</div>`).join('')}</div>`;
@@ -2981,7 +2981,7 @@ const LIVES = [
   ['Simon Brandl','#1B7A3D','Mittelfeld, Nr. 10 · SV Frankenhöhe','So, 20:00','Vom Jugendspieler zum Kapitän'],
   ['Emre Arslan','#B3202A','Sturm, Nr. 7 · ASV Kleinreuth','Di, 19:30','Derby-Gerüchte und Auswärtsfahrten']];
 function liveScreen(){
-  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Live mit Spielern</h2><p class="sub">Fragerunden per Video, unabhängig vom Spieltag. Stell vorher deine Frage und stimme für die besten.</p></section>
+  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Live mit Spielern</h2><p class="sub">Fragerunden per Video. Stell vorher deine Frage.</p></section>
     ${ivCard()}
     <section class="card pad"><h2 class="sec-t">Demnächst live</h2>
       ${LIVES.map(([n,c,r,w,t]) => `<div class="sr">${ini(n,c,44)}<div class="tx"><b>${n}</b><span>${w} · ${t}</span><span>${r}</span></div><button class="fol" data-act="live-remind" data-n="${n}" data-w="${w}">${ic('bell',14)}Erinnern</button></div>`).join('')}</section>
@@ -3015,7 +3015,7 @@ function skCard(n){
 function autoDraft(){
   if (S.sk) return '';
   return `<section class="card pad auto-d"><p class="eyebrow">Fertig für dich · ${SKD.when}</p><h2 class="sec-t">Dein Spieltag ist fertig</h2>
-    <p class="sub">Die App hat ihn aus deinem Check-in und den Zahlen vom Platz gebaut. Du musst nur noch teilen. Die Spieltagskarte landet im Album beim Sportplatz am Hang.</p>
+    <p class="sub">Aus deinem Check-in gebaut. Nur noch teilen.</p>
     ${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg + ' · ' + SKD.zu + ' Zuschauer'])}
     <div class="auto-get">${[['star','Karte fürs Album'],['bus','Zählt für deine Fan-Tour'],['thumb','10 Applaus: Silber · 25: Gold']].map(([i, t]) => `<span>${ic(i,15)}${t}</span>`).join('')}</div>
     <button class="chip" data-act="sk-don" aria-pressed="${S.skDon}" style="margin-top:10px">${ic(S.skDon ? 'check' : 'plus',15)} Spendenaufruf anhängen</button>
@@ -3084,20 +3084,20 @@ function kasseViz(v, pc, s = 96){
 }
 const kpc = k => Math.min(1, S.kHave[k] / KASSE_P[k].goal);
 function kasseCard(){
-  if (!S.kasse) return S.role === 'admin' ? `<section class="card pad">${admHead('Spendenaktion', 'kasse')}<p class="note">Beim Spiel wird gerade nicht gesammelt. Nur Admins sehen diese Karte. Aktion wählen über das Zahnrad.</p></section>` : '';
+  if (!S.kasse) return S.role === 'admin' ? `<section class="card pad">${admHead('Spendenaktion', 'kasse')}<p class="note">Gerade keine Sammelaktion.</p></section>` : '';
   const k = S.kasse, P = KASSE_P[k], pc = kpc(k);
   return `<section class="card pad" id="kasse">${admHead(`Spendenaktion · ${CLUBS[sp().h].s}`, 'kasse')}<h2 class="sec-t">${P.t}</h2>
     <div class="k-row">${kasseViz(P.v, pc)}<div class="k-tx"><b>${eur(S.kHave[k])}</b><span>von ${eur(P.goal)} · ${S.kBy[k]} Fans haben gespendet</span><p class="sub">${P.d}</p></div></div>
-    ${pc >= 1 ? `<p class="note">${P.v === 'glas' ? 'Das Glas ist voll!' : 'Ziel erreicht!'} Die Mannschaft sagt Danke. Was jetzt noch kommt, geht in die Vereinskasse.</p>` : ''}
+    ${pc >= 1 ? `<p class="note">${P.v === 'glas' ? 'Das Glas ist voll!' : 'Ziel erreicht!'} Die Mannschaft sagt Danke.</p>` : ''}
     <div class="amts k-amts">${[2,5,10,20].map(n => `<button data-act="k-give" data-n="${n}">${n} €</button>`).join('')}</div>
-    <p class="sub">Ein Tipp genügt. Jede Spende erscheint im Platz-Chat. Im Prototyp wird nichts abgebucht.</p></section>`;
+    <p class="sub">Jede Spende erscheint im Platz-Chat. Im Test wird nichts abgebucht.</p></section>`;
 }
 function kasseAdmin(){
   return `<section class="card pad"><p class="eyebrow">Spendenaktion beim Spiel</p><h2 class="sec-t">Wofür sammelt ihr beim Heimspiel?</h2>
-    <p class="sub">Fans spenden mit einem Tipp auf der Spielseite. Jede Spende erscheint im Platz-Chat, und alle sehen, wie sich das Glas oder das Sparschwein füllt.</p>
+    <p class="sub">Jede Spende erscheint im Platz-Chat.</p>
     <div class="k-pre">${Object.entries(KASSE_P).map(([k, x]) => `<button class="k-opt" data-act="k-set" data-k="${k}" aria-pressed="${S.kasse === k}">${kasseViz(x.v, kpc(k), 40)}<span><b>${x.t}</b><small>Ziel ${eur(x.goal)} · ${eur(S.kHave[k])} gesammelt</small></span></button>`).join('')}
       <button class="k-opt" data-act="k-set" data-k="" aria-pressed="${!S.kasse}"><span class="k-off">–</span><span><b>Keine Aktion</b><small>Beim Spiel wird nicht gesammelt</small></span></button></div>
-    <p class="note">Das Geld geht aufs Vereinskonto. Der Kassenwart sieht jede Spende und gibt sie nach dem Spiel frei.</p></section>`;
+    </section>`;
 }
 function kGive(who, n){
   const k = S.kasse; if (!k) return;
@@ -3123,11 +3123,11 @@ const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${S.c
       <div class="seg s3" role="tablist" aria-label="Chat filtern" style="margin-top:8px">${[['alle','Alle'],['heim', CLUBS[sp().h].ab + '-Fans'],['gast', CLUBS[sp().g].ab + '-Fans']].map(([k, l]) => `<button role="tab" aria-selected="${S.chatF === k}" data-act="chat-f" data-k="${k}">${l}</button>`).join('')}</div>
       <div class="chat">${tipMsg()}${S.sponAt.chat && S.chatF !== 'gast' ? sponMsg() : ''}${S.chat.filter(chatOk).map(msg).join('')}</div>
       <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? 'Als Verein an alle am Platz schreiben' : 'Nachricht an alle am Platz'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
-      <p class="sub" style="margin-top:8px">Gästefans schreiben mit und tragen ihr Wappen am Namen. Beleidigungen kannst du lange drücken und melden: Nach zwei Meldungen blendet der Verein die Nachricht aus und sperrt den Absender für den Spieltag.</p></section>`;
+      <p class="sub" style="margin-top:8px">Beleidigungen lange drücken und melden.</p></section>`;
 function spielScreen(){
   const m = matchState(), ci = checkedIn();
   const total = sdsList().reduce((s, p) => s + p[2], 0) + (S.vote != null ? 1 : 0);
-  const vote = !ci ? `<p class="note">Abstimmen können nur Fans, die am Platz eingecheckt sind.</p>`
+  const vote = !ci ? `<p class="note">Abstimmen nur mit Check-in.</p>`
     : S.vote == null ? `<div class="vote">${sdsList().map((p,i) => `<button class="pill" data-act="vote" data-i="${i}"><b>${p[0]}</b><span>${p[1]}</span></button>`).join('')}</div>`
     : `<div class="vote-r">${sdsList().map((p,i) => { const n = p[2] + (S.vote === i ? 1 : 0), pc = Math.round(n / total * 100);
         return `<div class="vr${S.vote === i ? ' me' : ''}"><div class="vr-l"><span>${p[0]}${S.vote === i ? ' · deine Stimme' : ''}</span><b>${pc} %</b></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; }).join('')}</div>`;
@@ -3139,9 +3139,9 @@ function spielScreen(){
       ${duelBar(fansSvf(), 41, sp().h, sp().g)}
       <p class="sub" style="margin-top:8px">Saison: ${CLUBS[sp().h].s} 1.284, ${CLUBS[sp().g].s} 1.102 Check-ins.</p></section>
     ${(S.sdsOn && S.vote == null) || S.role === 'admin' ? `<section class="card pad">${admHead('Spieler des Spiels', 'sds')}<h2 class="sec-t">Wer war heute der Beste?</h2>
-      ${S.sdsOn ? `<p class="sub">Gestartet vom Verein. Der Sieger kommt auf die Spieltagsgrafik.</p>${S.vote == null ? vote : '<p class="note">Du hast schon abgestimmt.</p>'}` : '<p class="note">Noch nicht gestartet. Nur Admins sehen diese Karte. Starten über das Zahnrad.</p>'}</section>` : ''}
+      ${S.sdsOn ? `<p class="sub">Der Sieger kommt auf die Spieltagsgrafik.</p>${S.vote == null ? vote : '<p class="note">Du hast schon abgestimmt.</p>'}` : '<p class="note">Noch nicht gestartet.</p>'}</section>` : ''}
     ${S.reports.some(r => r.ok) ? tickerCard() : ''}
-    ${S.role === 'admin' ? `<section class="card pad">${admHead('Leinwand am Platz', 'wand')}<p class="sub">Was die Fans am Platz auf der Leinwand sehen: Umfrage, Highlights und Sponsor. Nur Admins sehen diese Karte.</p></section>` : ''}
+    ${S.role === 'admin' ? `<section class="card pad">${admHead('Leinwand am Platz', 'wand')}<p class="sub">Umfrage, Highlights und Sponsor.</p></section>` : ''}
     ${kasseCard()}
     ${big() ? chatCard() : ''}
   </div>`;
@@ -3231,7 +3231,7 @@ function clubAuto(){
 function cAutoAdmin(){
   const prev = S.cAuto === 'frei' && !S.cAutoOk;
   return `<section class="card pad"><p class="eyebrow">Ergebnisse in der App</p><h2 class="sec-t">Alle Mannschaften, ein Beitrag</h2>
-    <p class="sub">Nach dem letzten Spiel des Wochenendes sammelt die App die Ergebnisse aller Mannschaften und postet sie für alle Fans des Vereins. So erfährt der Fan der Ersten auch, wie die Zweite und die Jugend gespielt haben.</p>
+    <p class="sub">Nach dem letzten Spiel des Wochenendes postet die App alle Ergebnisse des Vereins.</p>
     <div class="chips" role="group" aria-label="Automatik" style="margin-top:12px">${[['voll','Vollautomatisch'],['frei','Mit Freigabe'],['aus','Aus']].map(([v, l]) => `<button class="chip" data-act="cauto" data-v="${v}" aria-pressed="${S.cAuto === v}">${l}</button>`).join('')}</div>
     ${prev ? `<div class="auto-prev">${resBlock()}</div><button class="btn" data-act="cauto-ok" style="margin-top:12px">Freigeben und posten</button>`
       : `<p class="note">${S.cAuto === 'aus' ? 'Aus. Ergebnisse postet der Verein dann von Hand.' : S.cAuto === 'frei' ? 'Freigegeben. Der Beitrag steht im Feed.' : 'Läuft. Der letzte Beitrag ging am Sonntag um 21:00 raus.'}</p>`}</section>`;
@@ -3257,7 +3257,7 @@ function pushCard(){
     <div class="chips wrap" style="margin-top:10px" role="group" aria-label="Empfänger">${AUD.map(([k,l,n]) => `<button class="chip" data-act="push-aud" data-k="${k}" aria-pressed="${S.pushAud === k}">${l} · ${n}</button>`).join('')}</div>
     <div class="form" style="margin-top:12px"><label for="push-txt">Text<textarea id="push-txt" maxlength="140" placeholder="z. B. Anpfiff auf 15:30 verschoben"></textarea></label>
       <button class="btn" data-act="push-send">An ${a[2]} ${a[0] === 'mitgl' ? 'Mitglieder' : 'Fans'} senden</button></div>
-    <p class="note">An alle Folgenden höchstens 2 Nachrichten pro Woche, sonst schalten Fans die Mitteilungen ab. Diese Woche: ${cnt} von 2.</p>
+    <p class="note">Höchstens 2 pro Woche an alle. Diese Woche: ${cnt} von 2.</p>
     <h3 class="sec-t" style="margin-top:16px">Zuletzt gesendet</h3>
     ${pushList().map(([t,k,w,r]) => `<div class="tl"><span class="medal" style="width:32px;height:32px">${ic('bell',16)}</span><div class="tx"><b>${esc(t)}</b><span>${AUD.find(x => x[0] === k)[1]} · ${AUD.find(x => x[0] === k)[2]} Empfänger · ${w} · ${r ? r + ' % geöffnet' : 'wird zugestellt'}</span></div></div>`).join('')}</section>`;
 }
@@ -3282,7 +3282,7 @@ function hevForm(){
       <label for="hev-n">Wie viele Helfer<input id="hev-n" type="number" min="1" max="50" value="6" inputmode="numeric"></label>
       <label for="hev-h">Stunden pro Helfer<select id="hev-h">${[1, 2, 3, 4, 5, 6, 8].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <button class="btn" data-act="hev-go">Einstellen und Helfer fragen</button></div>
-    <p class="note">Das Event steht danach auf der Team-Seite unter „Helfer gesucht“. Fans mit „Ich helfe gern“ (zurzeit 34) bekommen eine Mitteilung.</p>
+    
     ${HEV.length ? `<p class="eyebrow" style="margin-top:16px">Eure Helfer-Events</p>${hevRows(true)}` : ''}</section>`;
 }
 const helferAdmin = () => { const open = DIENSTE.map(dienst).reduce((n, d) => n + Math.max(0, d.free), 0);
@@ -3290,7 +3290,7 @@ const helferAdmin = () => { const open = DIENSTE.map(dienst).reduce((n, d) => n 
     <p class="sub">Fans tragen sich auf der Vereinsseite selbst ein.</p>${helferRows(true)}
     <p class="eyebrow" style="margin-top:16px">Helfer der Saison · bestätigte Stunden</p>
     ${[['kai',31], ['lena',18], ['du',hstSum('ok')], ['tobi',12], ['mia',9]].sort((x, y) => y[1] - x[1]).map(([k, h], i) => `<div class="tl"><b style="width:18px">${i + 1}.</b>${av(k,28)}<div class="tx"><b>${k === 'du' ? 'Du' : PEOPLE[k].n}</b></div><b>${h} Std.</b></div>`).join('')}
-    ${open ? `<button class="btn" style="margin-top:12px" data-act="helfer">Fehlende Helfer anfragen</button><p class="sub" style="margin-top:8px">Geht nur an Fans, die im Profil „Ich helfe gern“ eingeschaltet haben, zurzeit 34. Alle anderen bekommen nie eine Anfrage.</p>` : ''}</section>`; };
+    ${open ? `<button class="btn" style="margin-top:12px" data-act="helfer">Fehlende Helfer anfragen</button><p class="sub" style="margin-top:8px">Nur an Fans mit „Ich helfe gern“, zurzeit 34.</p>` : ''}</section>`; };
 const clubSp = c => Object.keys(LG).find(k => LG[k].t.includes(c));
 const myClubs = () => ['svf', ...NET.vereine.map(x => x.k).filter(k => S.follow[k])];
 function myBar(){
@@ -3334,7 +3334,7 @@ function clubScreen(){
         row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${TEAMS.find(t => t[0] === e.tm)[1]} · ${e.s} · ${e.km}</span></div>${evBtn(e, i)}</div>`;
         return L.filter(([e]) => e.tm === T[0]).map(row).join('') + `<p class="eyebrow" style="margin-top:16px">Weitere Spiele im Verein</p>` + L.filter(([e]) => e.tm !== T[0]).map(row).join(''); })()}
       <div class="ev"><div class="date"><small>DEZ</small><b>12</b></div><div class="tx"><b>Jahreshauptversammlung</b><span>Sportheim am Hang · 19:30 · für alle Mitglieder</span></div></div></section>
-    ${helf ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}<p class="sub">Jede Schicht zählt als Helferstunden, sobald jemand aus derselben Schicht sie bestätigt. Dazu gibt es eine Bratwurst.</p>${helferRows(false)}
+    ${helf ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}<p class="sub">Jede Schicht zählt als Helferstunden. Dazu gibt es eine Bratwurst.</p>${helferRows(false)}
       ${HEV.length ? `<p class="eyebrow" style="margin-top:16px">Weitere Helfer-Einsätze</p>${hevRows(false)}` : ''}
       ${S.role === 'admin' ? '<button class="btn ghost" style="margin-top:12px" data-act="adm" data-k="helfer">+ Helfer-Event einstellen</button>' : ''}
       <button class="lnk-r" data-act="pf-all" data-k="helfC" aria-expanded="${!!S.pfAll.helfC}">${ic('check',16)} Deine Helferstunden: ${hstSum('ok')} Std. bestätigt${S.hstReq.length ? ` · ${S.hstReq.length} Anfrage zum Bestätigen` : ''}</button></section>${S.pfAll.helfC ? helfCard() : ''}` : ''}
@@ -3352,14 +3352,14 @@ function vereinScreen(){
   const rank = table.findIndex(t => t[0] === 'svf') + 1, lead = table[0][1];
   return `<div class="stack">
     <section class="card pad"><div class="act-h">${crest('svf',48)}<div class="who"><b>Zahlen · SV Frankenhöhe</b><span>Für Vorstand, Ehrenamt und Social-Media-Team</span></div><a class="fol" href="#club">Vereinsseite</a></div></section>
-    <section class="card pad"><p class="note" style="margin:0">${ic('cog',15)} Einstellungen stehen jetzt dort, wo sie wirken, am Zahnrad: Umfrage im Platz-Chat · Sponsor, Leinwand, Spieler des Spiels und Spendenaktion auf der Spielseite · Stadionheft im Heft · Karten im Ticket · Push bei Mitteilungen · Beiträge und Social Media im Feed · Helferliste auf der Team-Seite · Spielerprofile am Spieler-Sticker · Wechselbörse im Netzwerk. Hier bleiben Auswertungen und Werkzeuge.</p></section>
+    <section class="card pad"></section>
     <section class="card pad"><p class="eyebrow">Letztes Heimspiel · gegen TSV Kieferngrund</p>
       <div class="tot"><div><span>Check-ins</span><b>${ci}</b><span>von 412 Zuschauern</span></div><div><span>Zum ersten Mal da</span><b>31</b><span>neue Fans</span></div><div><span>Gutscheine eingelöst</span><b>37</b><span>Brezeln am Stand</span></div><div><span>Platz-Chat</span><b>312</b><span>Nachrichten</span></div></div></section>
     <section class="card pad"><p class="eyebrow">Für die Vereinskasse · November</p>
       <table class="pt"><tbody>
         <tr><td>Anteil an 4 Sponsorenpaketen (50 %)</td><td>${eur(spons)}</td></tr>
       </tbody></table>
-      <p class="sub" style="margin-top:8px">Mehr Fans in der App heben den Preis der Sponsorenpakete. Den Umsatz am Grill behält der Verein ohnehin.</p>
+      <p class="sub" style="margin-top:8px">Mehr Fans in der App heben den Preis der Sponsorenpakete.</p>
       <button class="btn ghost" style="margin-top:12px" data-act="spons-rep">Monatsbericht an Sponsoren schicken</button></section>
     <section class="card pad"><p class="eyebrow">Fan-Tabelle Kreisklasse</p><h2 class="sec-t">Check-ins pro Heimspiel</h2>
       <table class="lb"><thead><tr><th>#</th><th>Verein</th><th>Check-ins</th></tr></thead><tbody>
@@ -3367,7 +3367,7 @@ function vereinScreen(){
       </tbody></table>
       <div class="note">${rank === 1 ? 'Ihr führt die Fan-Tabelle an.' : `Noch ${lead - ci + 1} Check-ins pro Spiel bis Platz 1.`} Der Fan-Meister bekommt zum Saisonende einen Trikotsatz für die erste Mannschaft, gestiftet von Brauerei Hangbräu.</div></section>
     ${big() ? `<section class="card pad"><p class="eyebrow">Mitglieder gewinnen</p><h2 class="sec-t">38 Stammfans sind noch kein Mitglied</h2>
-      <p class="sub">Sie waren fünfmal oder öfter da. Eine Einladung mit Beitrag und Vorteilen geht nur an Fans, die Nachrichten vom Verein erlaubt haben.</p>
+      <p class="sub">Fünfmal oder öfter da gewesen.</p>
       <button class="btn ghost" style="margin-top:12px" data-act="mitglied">Einladung senden</button></section>` : ''}
     ${big() ? spendeCard(true) : ''}
     <section class="card pad"><p class="eyebrow">Für den Spieltag</p><h2 class="sec-t">QR-Plakat und Ansagetext</h2>
@@ -3432,7 +3432,7 @@ function postScreen(){
     </div>
     <button class="btn" style="margin-top:16px" data-act="p-send">Posten</button>
   </section>
-  <section class="card pad"><p class="sub">Mit #Derbysieg oder #AmHang landet dein Beitrag in den Trends. Mit @ erwähnst du Fans, Spieler und Vereine.</p></section></div>`;
+  <section class="card pad"><p class="sub">Mit @ erwähnst du Fans, Spieler und Vereine.</p></section></div>`;
 }
 const NET = {
   vereine:[
@@ -3496,7 +3496,7 @@ function exploreHTML(){
   const row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${e.f} · ${e.s} · ${e.km}</span>${e.fr.length ? `<span style="display:flex;align-items:center;gap:6px;margin-top:4px"><span class="kudos" style="margin:0"><span class="avs">${e.fr.map(k => av(k,22)).join('')}</span></span>${e.fr.length} ${e.fr.length === 1 ? 'Freund geht' : 'Freunde gehen'} hin</span>` : ''}</div>
         ${evBtn(e, i)}</div>`;
   return `<div class="stack"><section class="card pad"><p class="eyebrow">Alle Events in deiner Nähe</p><h2 class="sec-t">${up.length} Events bis 35 km</h2>
-      <p class="sub">Spiele der Herren und der Jugend. Einchecken kannst du am Ort, frühestens 30 Minuten vor Beginn.</p>
+      <p class="sub">Herren und Jugend.</p>
       ${up.map(row).join('')}
       ${old.length ? `<details class="ev-old"><summary>${ic('chev',16)} Vorbei (${old.length})</summary>${old.map(row).join('')}</details>` : ''}</section></div>`;
 }
@@ -3573,7 +3573,7 @@ function duelCard(d){
     <div class="pick-a"><button class="btn" data-act="nx-out" data-id="${d.id}" data-o="du">Mein Tipp</button><button class="btn ghost" data-act="nx-out" data-id="${d.id}" data-o="opp">Tipp von ${first(d.who)}</button><button class="btn ghost" data-act="nx-out" data-id="${d.id}" data-o="none">Keiner</button></div>`; }
   else if (d.st === 'run'){ const miss = ms.filter(m => !getTipM(m.id)).length;
     body = `<table class="dt"><thead><tr><th>Spiel</th><th>Du</th><th>${first(d.who)}</th></tr></thead><tbody>${ms.map(m => `<tr><td>${crest(m.h,20)} ${CLUBS[m.h].ab} – ${CLUBS[m.g].ab} ${crest(m.g,20)}</td><td>${tipTxt(getTipM(m.id))}</td><td class="mut">verdeckt</td></tr>`).join('')}</tbody></table>
-    <p class="sub" style="margin-top:8px">${miss ? `Dir ${miss === 1 ? 'fehlt noch ein Tipp' : `fehlen noch ${miss} Tipps`}. ` : ''}Die Tipps von ${first(d.who)} siehst du ab dem Anpfiff, damit niemand abschreibt.</p>
+    <p class="sub" style="margin-top:8px">${miss ? `Dir ${miss === 1 ? 'fehlt noch ein Tipp' : `fehlen noch ${miss} Tipps`}. ` : ''}Die Tipps von ${first(d.who)} siehst du ab Anpfiff.</p>
     <div class="pick-a">${miss ? `<button class="btn" data-act="duel-tips" data-sp="${d.sp}">Tipps abgeben</button>` : ''}<button class="btn ghost" data-act="duel-eval" data-id="${d.id}" title="Demo: wertet den Spieltag mit Beispielergebnissen aus">Auswerten</button></div>`; }
   else { const [a, b] = d.res, w = a > b ? 'win' : a < b ? 'loss' : 'draw';
     body = `${d.kind === 'nx' ? `<p class="sub" style="margin-top:8px">Du: ${esc(nxSay(d, d.pick))}<br>${first(d.who)}: ${esc(nxSay(d, nxOpp(d)))}</p><p class="sub">${d.out === 'du' ? 'Dein Tipp ist eingetreten.' : d.out === 'opp' ? `Der Tipp von ${first(d.who)} ist eingetreten.` : 'Keiner lag richtig.'}</p>` : d.kind === 'elf' ? `<p class="sub" style="margin-top:8px">Top-Elf-Punkte am Spieltag 15: du ${a}, ${first(d.who)} ${b}.</p>` : `<table class="dt"><thead><tr><th>Spiel</th><th>Ergebnis</th><th>Du</th><th>${first(d.who)}</th></tr></thead><tbody>${ms.map(m => { const r = RES15[m.id], t1 = getTipM(m.id), t2 = oppTip(d, m);
@@ -3649,7 +3649,7 @@ function duelSheet(s_){
     <div class="chips wrap">${STAKES.map((t, i) => `<button class="chip" data-act="duel-stake" data-i="${i}" aria-pressed="${s_.stake === i}">${t[0]}</button>`).join('')}</div>
     <div class="d-sum" style="margin-top:14px">${av(who,36)}<div><b>${first(who)} · ${K.find(x => x[0] === s_.kind)[1]}</b><span>${s_.kind === 'nx' ? `Dein Tipp: ${esc(nxSay({sp:nxSp(S.sport), txt:s_.txt}, s_.pick))}<br>` : ''}Einsatz: ${STAKES[s_.stake][0]}</span></div></div>
     <button class="btn" style="margin-top:14px;width:100%" data-act="duel-send">${first(who)} herausfordern</button>
-    <p class="sub" style="margin-top:8px">Ohne Geld: Es geht um Ehre, Bratwurst oder Bier. Höchstens 3 eigene offene Duelle. Wer ablehnt, wird nicht benachrichtigt, du siehst nur „abgelehnt“.</p>`;
+    <p class="sub" style="margin-top:8px">Ohne Geld: Es geht um Ehre, Bratwurst oder Bier.</p>`;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Zum Duell herausfordern"><div class="grab"></div><h3>Zum Duell herausfordern</h3>${steps}${body}</div>`;
 }
 /* ---------- Live-Duell am Platz ---------- */
@@ -3694,7 +3694,7 @@ function ldCard(){
   const [a, b] = ldScore(), wi = L.q.findIndex(x => x.s === 'open' && x.me == null), ci = wi >= 0 ? wi : L.q.findIndex(x => x.s === 'open');
   const q = ci >= 0 ? LDQ[ci] : null, st = q && L.q[ci], o = q && q.o();
   const now = !q ? (L.st === 'run' ? '<p class="sub" style="margin-top:10px">Die nächste Frage kommt gleich.</p>' : '')
-    : st.me == null ? `<div class="ld-q"><p>${q.t()}</p><div class="ld-o">${o.map((t, i) => `<button class="chip" data-act="ld-ans" data-i="${i}">${t}</button>`).join('')}</div><p class="sub">${first(L.who)} hat schon geantwortet. Demo: Die Spielzeit wartet auf deine Antwort.</p></div>`
+    : st.me == null ? `<div class="ld-q"><p>${q.t()}</p><div class="ld-o">${o.map((t, i) => `<button class="chip" data-act="ld-ans" data-i="${i}">${t}</button>`).join('')}</div><p class="sub">${first(L.who)} hat schon geantwortet.</p></div>`
     : `<div class="ld-q"><p>${q.t()}</p><p class="sub">Du: <b>${o[st.me]}</b> · ${first(L.who)}: <b>${o[st.opp]}</b>. Aufgelöst wird, sobald es passiert.</p></div>`;
   const past = L.q.map((x, i) => x.s === 'done' ? `<li><span>${LDQ[i].k}: <b>${LDQ[i].o()[x.res]}</b></span><span>${x.me === x.res ? '✓' : '✗'} du · ${x.opp === x.res ? '✓' : '✗'} ${first(L.who)}</span></li>` : '').join('');
   const end = L.st === 'done' ? `<div class="duel-res ${a > b ? 'win' : ''}"><b>${a} : ${b}</b><span>${a > b ? 'Live-Duell gewonnen!' : a < b ? 'Verloren. Revanche beim nächsten Spiel?' : 'Unentschieden'}</span></div><p class="sub" style="margin-top:8px">Bilanz gegen ${first(L.who)}: ${bil(L.who)}</p>` : '';
@@ -3745,7 +3745,7 @@ function superfans(ak){
   return `<section class="card pad"><p class="eyebrow">Superfans · ${a.n}</p><h2 class="sec-t">Du bist auf Platz ${me}</h2>
     <table class="lb sfan"><thead><tr><th>#</th><th>Name</th><th>Konzerte</th><th>Zuletzt</th></tr></thead><tbody>
     ${rows.map((r, i) => `<tr class="${r.k === 'du' ? 'me' : ''}"><td>${i + 1}</td><td>${av(r.k,26)} ${r.k === 'du' ? 'Du' : first(r.k)}</td><td><b>${r.n}</b></td><td>${r.last ? cDay(r.last) + ' ' + r.last[1] : '–'}</td></tr>`).join('')}</tbody></table>
-    <p class="note">Gezählt werden Konzerte mit Check-in. Wer am Saisonende vorne liegt, bekommt die Trophäe „Superfan“ und ein signiertes Tourplakat.</p></section>`;
+    </section>`;
 }
 function arenaScreen(){
   if (aCat() !== 'musik' && S.sport !== aCat()) setSport(aCat());   // Top-Elf und Tipps passend zur Kategorie
@@ -3784,7 +3784,7 @@ const aufr = v => v >= 1e6 ? (v / 1e6).toLocaleString('de-DE', {maximumFractionD
 function hitsHTML(ak){ const a = ARTISTS[ak], h = songsLive(ak), hs = hits(ak), max = hs[0].v;
   return `<ol class="hits">${hs.map(r => `<li><b>${esc(r.x)}${r.x === a.neu ? ' <span class="duel-tag">Neu</span>' : ''}</b><span class="hit-n">${aufr(r.v)}</span>
     <i class="hit-b"><i style="width:${Math.max(2, Math.round(r.v / max * 100))}%;background:${a.c}"></i></i>${h.has(r.x) ? `<small>${ic('check',12)} live gehört</small>` : ''}</li>`).join('')}</ol>
-    <p class="note">Aufrufe aus Streaming und Musikvideos zusammengezählt. In der echten App kommen die Zahlen von den Musikdiensten.</p>`; }
+    `; }
 // Spielstand der Konzert-Spiele für das nächste Konzert
 const kGame = ak => { const d = nextDate(ARTISTS[ak]);
   return {d, aktiv:!!d && d[0] === C_TODAY && !!S.goC[ak + d[0]], wann:d ? (d[0] === C_TODAY ? 'Tipp im Event auf „Ich gehe hin“, dann startet es mit dem Check-in.' : `Startet am Konzertabend, ${cDay(d)}, mit deinem Check-in.`) : ''}; };
@@ -3889,7 +3889,7 @@ function platzScreen(){
     <section class="card pad"><p class="eyebrow">Tipps von Fans</p>
       ${tips.map(([k, t, n]) => `<div class="tip">${av(k,32)}<div><p>${esc(t)}</p><small>${k === 'du' ? 'Du' : first(k)}${n ? ` · ${n} fanden das hilfreich` : ''}</small></div></div>`).join('')}
       <form class="tip-f" id="tip-form"><input id="tip-in" maxlength="140" required placeholder="Dein Tipp für diesen Ort" aria-label="Dein Tipp für diesen Ort" autocomplete="off"><button class="btn sm" type="submit">Teilen</button></form>
-      <p class="note">Die Angaben pflegen ${o.konz ? 'die Halle' : 'der Verein'} und die Fans, die hier waren. Stimmt etwas nicht? <button class="lnk" data-act="ort-fix" style="color:var(--you);font-weight:700">Melden</button></p></section></div>`;
+      <p class="note">Stimmt etwas nicht? <button class="lnk" data-act="ort-fix" style="color:var(--you);font-weight:700">Melden</button></p></section></div>`;
 }
 // ---------- Foto-Challenge: fünf Motive je Event, nur mit Check-in ----------
 const FC = {sport:[['Anpfiff', 'ball'], ['Deine Kurve', 'users'], ['Bratwurst in der Hand', 'star'], ['Die Anzeigetafel', 'list'], ['Jubel nach dem Tor', 'trophy']],
@@ -3898,7 +3898,7 @@ function fcCard(kind, id, aktiv, wann){
   const done = S.fc[id] || [], L = FC[kind], all = done.length === L.length;
   return `<section class="card pad"><p class="eyebrow">Foto-Challenge · ${done.length} von ${L.length}</p><h2 class="sec-t">${all ? 'Geschafft! Glitzer-Sticker „Fotograf“' : `Fünf Motive, ${kind === 'konz' ? 'ein Abend' : 'ein Spiel'}`}</h2>
     <div class="fc-g">${L.map(([t, i], j) => { const on = done.includes(j); return `<button class="fc-t${on ? ' on' : ''}" data-act="fc" data-id="${id}" data-j="${j}" data-k="${kind}" aria-pressed="${on}"${aktiv ? '' : ' aria-disabled="true"'}>${ic(on ? 'check' : 'camera',18)}<span>${t}</span></button>`; }).join('')}</div>
-    <p class="note">${aktiv ? 'Tipp auf ein Motiv und mach das Foto. Es landet automatisch im Album.' : wann} Wer alle fünf schafft, bekommt den Glitzer-Sticker „Fotograf“. Am Tag danach wählen die Fans das Foto des Abends.</p></section>`;
+    <p class="note">${aktiv ? 'Motiv antippen, Foto machen.' : wann} Wer alle fünf schafft, bekommt den Glitzer-Sticker „Fotograf“.</p></section>`;
 }
 // ---------- Konzertabend: Zeitplan, Vorglühen, Heimweg ----------
 const VORBAND = ['Nachtschicht Kollektiv', 'Die Spätzünder', 'Frankenwind', 'Lena und die Laternen'];
@@ -3942,7 +3942,7 @@ function sdaCard(ak, d){
     ${(my ? v : v.slice(0, 5)).map(q => `<button class="wun${my === q.x ? ' on' : ''}" data-act="sda" data-id="${id}" data-v="${esc(q.x)}" aria-pressed="${my === q.x}"><i style="width:${my ? Math.round(q.n / max * 100) : 0}%"></i><span>${my === q.x ? ic('check',14) : ''}${esc(q.x)}</span><b>${my ? Math.round(q.n / sum * 100) + ' %' : ''}</b></button>`).join('')}
     <p class="eyebrow" style="margin-top:16px">Wie war der Abend im ${esc(VEN(d))}?</p>
     ${RATE.map(([f, l]) => `<div class="rate"><span>${l}</span><div role="group" aria-label="${l} bewerten">${[1,2,3,4,5].map(n => `<button data-act="rate" data-id="${id}" data-f="${f}" data-n="${n}" data-v="${esc(VEN(d))}" aria-label="${n} von 5" aria-pressed="${r[f] === n}" class="${r[f] >= n ? 'on' : ''}">${ic('star',20)}</button>`).join('')}</div></div>`).join('')}
-    <p class="note">Abstimmen dürfen nur Fans, die eingecheckt waren. Die Bewertung der Halle landet im ${ortBtn(VEN(d), 'Hallen-Steckbrief').replace('class="btn sm ghost"', 'class="lnk" style="color:var(--you);font-weight:700"')}.</p></section>`;
+    <p class="note">Landet im ${ortBtn(VEN(d), 'Hallen-Steckbrief').replace('class="btn sm ghost"', 'class="lnk" style="color:var(--you);font-weight:700"')}.</p></section>`;
 }
 // 4) Vorband-Sammler
 function vbCard(ak){
@@ -3951,7 +3951,7 @@ function vbCard(ak){
     <div class="chips wrap" style="margin-top:10px">${seen.map(([vb, x]) => `<span class="chip song on">${ic('check',13)}${esc(vb)} <em>vor ${x.a.n}</em></span>`).join('') || '<span class="sub">Noch keine. Komm früher, die Vorband zählt.</span>'}</div>
     ${seen.length ? `<div class="ach" style="margin-top:12px">${ic('trophy',18)}<span>Trophäe „War schon vorher da“: ${esc(seen[0][0])} spielt 2027 eigene Konzerte, du hast sie schon als Vorband gesehen.</span></div>` : ''}
     ${d ? `<p class="sub" style="margin-top:10px">Nächste: <b>${esc(vbOf(ak, d))}</b> am ${cDay(d)} vor ${a.n}. Check-in vor 20:00 Uhr bringt 5 Punkte.</p>` : ''}
-    <p class="note">Wer schon zur Vorband da ist, hilft kleinen Bands und bekommt Punkte für die Arena.</p></section>`;
+    </section>`;
 }
 // Konzert-Bingo: neun Momente, die bei Konzerten passieren; drei in einer Reihe gewinnen
 const BINGO = ['Zugabe-Rufe', 'Handylichter', 'Neuer Song', 'Band grüßt die Stadt', 'Akustik-Version', 'Crowdsurfer', 'Alle singen ohne Band', 'Gitarrenwechsel', 'Konfetti', 'Jemand hat Geburtstag', 'Band trinkt auf euch', 'Gast auf der Bühne'];
@@ -3962,7 +3962,7 @@ function bingoCard(ak, d, aktiv, wann){
   const id = 'b-' + ak + d[0], L = bingoL(id), on = S.bingo[id] || [], won = bingoWon(id);
   return `<section class="card pad"><p class="eyebrow">Konzert-Bingo · ${on.length} von 9</p><h2 class="sec-t">${won ? 'Bingo! Glitzer-Sticker „Bingo“ und 10 Punkte' : 'Drei in einer Reihe, dann Bingo'}</h2>
     <div class="bingo">${L.map((t, j) => { const x = on.includes(j); return `<button class="${x ? 'on' : ''}" data-act="bingo" data-id="${id}" data-j="${j}" aria-pressed="${x}"${aktiv ? '' : ' aria-disabled="true"'}>${x ? ic('check',16) : ''}<span>${t}</span></button>`; }).join('')}</div>
-    <p class="note">${aktiv ? 'Passiert es auf der Bühne oder im Saal, tipp das Feld an. ' : wann + ' '}Gezählt wird nur mit Check-in. Jedes Konzert hat eine eigene Karte.</p></section>`;
+    <p class="note">${aktiv ? 'Passiert es, tipp das Feld an. ' : wann + ' '}Nur mit Check-in.</p></section>`;
 }
 const kevLink = (ak, d) => d ? `<section class="card"><button class="ev kev" data-act="kev" data-k="${ak}" data-d="${d[0]}"><div class="date"><small>${cDate(d[0])[0]}</small><b>${cDate(d[0])[1]}</b></div>
   <div class="tx"><b>${ARTISTS[ak].n} · ${inTagen(d)} · ${esc(VEN(d))}</b><span>Ablauf, Konzert-Buddy und Tickets im Event</span></div>${ic('chev',18)}</button></section>` : '';
@@ -3972,7 +3972,7 @@ function pastCard(ak, d){
     <h2 class="sec-t">${esc(VEN(d))}, ${d[1]}</h2><p class="sub">${cDate(d[0])[2]} · ${d[5]} km von dir</p>
     ${d[4].length ? `<p class="sub" style="display:flex;align-items:center;gap:6px;margin-top:6px"><span class="kudos" style="margin:0"><span class="avs">${d[4].map(k => av(k,22)).join('')}</span></span>${frTxt(d[4], true)}</p>` : ''}
     <div class="gbtns"><a class="btn sm ghost" href="#kuenstler" data-act="art-go" data-k="${ak}">Alle Termine</a>${ortBtn(VEN(d), 'Hallen-Steckbrief')}</div>
-    ${war ? '' : '<p class="note">Du warst nicht eingecheckt. Über den Song des Abends stimmen nur Fans ab, die da waren.</p>'}</section>`;
+    ${war ? '' : '<p class="note">Abstimmen kann nur, wer da war.</p>'}</section>`;
 }
 function konzEvScreen(){
   const ak = S.kev && ARTISTS[S.kev.k] ? S.kev.k : 'keller', a = ARTISTS[ak], d = a.dates.find(x => S.kev && x[0] === S.kev.d) || nextDate(a) || a.dates.slice(-1)[0];
@@ -3997,12 +3997,12 @@ function konzAlbum(){
   else if (t === 'tickets') body = `<section class="card pad"><p class="eyebrow">Deine Tickets</p><h2 class="sec-t">${T.length} ${T.length === 1 ? 'Ticket' : 'Tickets'}</h2>
     ${T.map(({k, a, d}) => { const past = d[0] < C_TODAY;
       return `<div class="tkt${past ? ' alt' : ''}" style="--c:${a.c}" data-act="kev" data-k="${k}" data-d="${d[0]}" role="button" tabindex="0"><div class="tkt-m"><small>${a.tour}</small><b>${a.n}</b><span>${cDate(d[0])[2]} · ${esc(VEN(d))}, ${d[1]}</span></div><div class="tkt-s"><small>${past ? 'Dabei' : 'Kommt'}</small><b>${cDay(d)}</b></div></div>`; }).join('') || '<p class="sub">Noch keine Tickets. Tipp bei einem Konzert auf „Ich gehe hin“, dann liegt es hier.</p>'}
-    <p class="note">Jedes Konzert, bei dem du eincheckst, wird ein Ticket im Album. Kommende Konzerte stehen hier, sobald du „Ich gehe hin“ tippst.</p></section>`;
+    </section>`;
   else if (t === 'fotos') body = fotoAlb(true);
   else body = `<section class="card pad"><p class="eyebrow">Hallen, Clubs und Open Airs in Franken</p><h2 class="sec-t">${got} von ${H.length} Hallen</h2>
     <div class="bar"><i style="width:${Math.round(got / H.length * 100)}%"></i></div>
     <div class="hal-g">${H.map(h => `<button class="hal${h.war ? ' got' : ''}" data-act="ort" data-n="${esc(h.n)}">${ic(h.war ? 'check' : 'pin',18)}<b>${esc(h.n)}</b><span>${h.o}</span><small>${h.war ? `${cDay([h.war.d])} · ${ARTISTS[h.war.k].n}` : h.next ? `Nächstes Konzert ${cDay([h.next.d])} · ${ARTISTS[h.next.k].n}` : 'Gerade kein Konzert'}</small></button>`).join('')}</div>
-    <p class="note">Eine Halle klebst du ein, wenn du dort bei einem Konzert eincheckst. Kaufen oder tauschen geht nicht.</p></section>`;
+    </section>`;
   return `<div class="stack"><section class="card pad">${seg}</section>${body}</div>`;
 }
 function arenaSport(){
@@ -4045,13 +4045,13 @@ function legendTab(){
   const rows = R.filter(r => !r.gap).sort((a, b) => b.w - a.w).map((r, i) => ({...r, rank:i + 1}));
   if (q === 'kreis') rows.push({...R.find(r => r.gap), rank:Math.max(4, 900 - tot * 5)});
   return `<section class="card pad"><p class="eyebrow">Legendenelf · ${CLUBS.svf.s}</p><h2 class="sec-t">${sel.length} von 11 Legenden · ${tot} Punkte diese Woche</h2>
-      <p class="sub">4-3-3 · Tipp auf ein Plus oder eine Legende, um die Position zu besetzen.</p>
+      <p class="sub">4-3-3</p>
       ${legPitch()}
       <div class="side-h" style="margin-top:14px"><h3 class="sec-t" style="font-size:16px">${S.legPick ? S.legPick + ' besetzen' : 'Alle Legenden'}</h3>${S.legPick ? '<button class="lnk" data-act="leg-slot" data-p="" style="color:var(--you);font-weight:600;font-size:13px">Alle zeigen</button>' : ''}</div>
       ${LEGENDS.map((x, i) => [x, i]).filter(([x]) => !S.legPick || x[1] === S.legPick).map(([x, i]) => { const on = sel.includes(i);
         return `<div class="lgd${on ? ' on' : ''}">${ini(x[0], CLUBS.svf.c1, 40)}<div class="tx"><b>${x[0]}</b><span>${x[1]} · ${x[2]} · ${x[3]}</span><div class="fame" title="Legendenstatus ${x[4]} von 100"><i style="width:${x[4]}%"></i></div></div>
           <div class="lgd-p"><b>${legPts(x)}</b><span>Pkt</span></div><button class="fol" data-act="leg" data-i="${i}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Aufstellen'}</button></div>`; }).join('')}
-      <p class="note">Je Position nur so viele, wie die Aufstellung hat: 1 Tor, 4 Abwehr, 3 Mittelfeld, 3 Sturm. Der Balken zeigt den Legendenstatus. Je größer die Legende, desto mehr Punkte, die ganz Großen zählen überproportional.</p></section>
+      <p class="note">1 Tor, 4 Abwehr, 3 Mittelfeld, 3 Sturm. Größere Legenden bringen mehr Punkte.</p></section>
     <section class="card pad"><p class="eyebrow">Tabelle · Legendenelf</p>
       <div class="seg s3 tbl-s" role="tablist" aria-label="Tabelle" style="margin-top:8px">${T.map(([x, l]) => `<button role="tab" aria-selected="${q === x}" data-act="tbl-l" data-t="${x}">${esc(l)}</button>`).join('')}</div>
       <table class="lb"><thead><tr><th>#</th><th>Name</th><th>Woche</th><th>Saison</th></tr></thead><tbody>
@@ -4130,7 +4130,7 @@ const mstk = m => { const v = musSeen(m);
 function musAlb(){
   const got = MUS.filter(musSeen).length, B = BANDS.slice().sort((x, y) => MUS.filter(m => m.b === y).some(musSeen) - MUS.filter(m => m.b === x).some(musSeen));
   return `<section class="card pad"><p class="eyebrow">Musiker-Sticker</p><h2 class="sec-t">${got} von ${MUS.length} Musikern</h2><div class="bar"><i style="width:${Math.round(got / MUS.length * 100)}%"></i></div>
-    <p class="sub" style="margin-top:8px">Die Sticker entstehen automatisch aus der Besetzung jeder Band, Hauptband und Vorband. Eingeklebt wird, wen du live gesehen hast, mit Check-in am Konzertabend.</p></section>
+    <p class="sub" style="margin-top:8px">Eingeklebt wird, wen du live gesehen hast.</p></section>
     ${B.map(b => { const L = MUS.filter(m => m.b === b);
       return `<section class="card pad"><h3 class="sec-t" style="display:flex;align-items:center;gap:8px"><span class="art-dot" style="background:${b.c}">${ic('music',11)}</span>${esc(b.n)}</h3><p class="sub">${esc(b.g)} · ${L.filter(musSeen).length} von ${L.length} eingeklebt</p><div class="alb-grid">${L.map(mstk).join('')}</div></section>`; }).join('')}`;
 }
@@ -4144,7 +4144,7 @@ function kElfCard(){
     return `<div class="chips wrap" style="margin-top:8px" role="group" aria-label="Musiker wählen">${L.map(m => `<button class="chip" data-act="kelf-pick" data-id="${m.id}"><span class="art-dot" style="background:${m.b.c}">${ic('music',11)}</span>${m.n} · ${m.pts} P.</button>`).join('')}${S.kelf[pk] ? '<button class="chip" data-act="kelf-rm">Platz leeren</button>' : ''}</div>
       ${L.length ? '' : `<p class="note">${r === 'Joker' ? 'Alle deine Musiker stehen schon in der Elf.' : `Noch kein Sticker für ${r}.`} Neue Musiker klebst du beim nächsten Konzert mit Check-in ein.</p>`}`; };
   return `<section class="card pad"><p class="eyebrow">Konzert-Top-Elf · ${n} von 11</p><h2 class="sec-t">Deine Traumband aus elf Musikern</h2>
-    <p class="sub">Aufstellen darfst du nur, wen du als Sticker im Album hast. Punkte gibt es jede Woche für Applaus, Aufrufe und Live-Momente deiner Musiker.</p>
+    <p class="sub">Nur Musiker aus deinem Album.</p>
     ${KELF.map(([r, c]) => `<p class="eyebrow" style="margin-top:14px">${r === 'Joker' ? 'Joker · jede Rolle' : r}</p><div class="kelf">${Array.from({length:c}, (_, i) => { const k = r + i, m = MUSD[S.kelf[k]];
       return `<button class="kslot" data-act="kelf-slot" data-s="${k}" aria-pressed="${pk === k}">${m ? `<b>${m.n}</b><small>${esc(m.b.n)} · ${m.pts} P.</small>` : `${ic('plus',16)}<small>${r} besetzen</small>`}</button>`; }).join('')}</div>
       ${pk && pk.replace(/\d/g, '') === r ? pickList(r) : ''}`).join('')}
@@ -4167,7 +4167,7 @@ function concertScreen(){
     return `<div class="ev"><div class="date"><small>${w}</small><b>${day}</b></div><button class="tx" data-act="kev" data-k="${S.artist}" data-d="${d[0]}"><b>${d[1]} · ${d[2]}</b><span>${long} · ${d[5]} km${!isPast && st === 'wenig' ? ' · <em class="c-few">wenige Tickets</em>' : ''}</span>${fr ? `<span>${fr}</span>` : ''}</button>${btn}</div>`; };
   let body;
   if (t === 'tour') body = `<p class="eyebrow" style="margin-top:16px">${up.length} Termine</p>${up.map((d, i) => row(d, i, false)).join('') || '<p class="sub">Gerade keine Termine.</p>'}
-    <p class="note">Wer hingeht, kann am Abend wie am Sportplatz einchecken: Das zählt für die Fan-Tour und fürs Album.</p>`;
+    `;
   else if (t === 'hits') body = `<p class="eyebrow" style="margin-top:16px">Die bekanntesten Songs · nach Aufrufen</p>${hitsHTML(S.artist)}`;
   else body = `<p class="eyebrow" style="margin-top:16px">${seen ? `Du warst ${seen}-mal dabei` : 'Noch nicht live gesehen'}</p>${past.slice().reverse().map((d, i) => row(d, i, true)).join('') || '<p class="sub">Noch keine Konzerte vorbei.</p>'}`;
   const fol = artFol(S.artist);
@@ -4185,7 +4185,7 @@ const lgZus = k => lgTable(k).map(r => { if (k === 'fussball' && ZUS_FIX[r.k]) r
   const avg = Math.round(ZUS_B[k] * (.55 + h % 90 / 100)); return {k:r.k, avg, max:Math.round(avg * (1.2 + h % 30 / 100))}; }).sort((a, b) => b.avg - a.avg);
 const zusBody = (k, me) => `<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Schnitt</th><th>Rekord</th></tr></thead><tbody>
   ${lgZus(k).map((r, i) => `<tr class="${r.k === me ? 'me' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td><b>${r.avg.toLocaleString('de-DE')}</b></td><td>${r.max.toLocaleString('de-DE')}</td></tr>`).join('')}</tbody></table>
-  <p class="note">Zuschauer im Schnitt je Heimspiel, Saison 2026/27. Gezählt am Einlass, dazu die Check-ins aus der App.</p>`;
+  <p class="note">Zuschauer im Schnitt je Heimspiel, Saison 2026/27.</p>`;
 function lgBody(k, t, me){
   const L = LG[k], md = S.lgMd;
   let body;
@@ -4196,13 +4196,13 @@ function lgBody(k, t, me){
   else if (t === 'tor'){ const list = lgScorers(k);
     body = `<table class="lb"><thead><tr><th>#</th><th>Spieler</th><th>${L.u}</th></tr></thead><tbody>
       ${list.map((x, i) => `<tr class="${x.c === me ? 'me' : ''}"><td>${i + 1}</td><td>${crest(x.c,20)}<span class="lg-n">${x.id ? `<button class="lnk" data-act="pstk" data-id="${x.id}">${x.n}</button>` : x.n}<small>${CLUBS[x.c].s}</small></span></td><td><b>${x.g}</b></td></tr>`).join('')}</tbody></table>
-      <p class="note">${L.u} zählen, wenn Fans sie am Platz melden und zwei weitere Fans sie bestätigen. Fehlt eins? Beim nächsten Spiel unter „Live“ melden.</p>`; }
+      `; }
   else if (t === 'zus') body = zusBody(k, me);
   else { const live = k === S.sport && R.st === 'live';
     body = `<div class="lg-md"><button class="icon-b" data-act="lg-md" data-d="-1" aria-label="Spieltag zurück"${md <= 1 ? ' disabled' : ''}>‹</button><div><b>${md}. Spieltag</b><span>${lgDate(k, md)}${md === LG_MD ? ' · aktuell' : md < LG_MD ? '' : ' · kommt noch'}</span></div><button class="icon-b" data-act="lg-md" data-d="1" aria-label="Spieltag vor"${md >= LG_LAST ? ' disabled' : ''}>›</button></div>
       ${lgFix(k, md).map(([h, g], i) => { const r = md < LG_MD ? lgRes(k, md, h, g) : null, now = md === LG_MD && live && h === SP[k].h;
         return `<div class="lg-m${h === me || g === me ? ' me' : ''}"><span class="t">${CLUBS[h].s}${crest(h,20)}</span><b class="${now ? 'live' : r ? '' : 'tm'}">${r ? `${r[0]}:${r[1]}` : now ? `${R.h}:${R.g}` : (md === LG_MD && (TM.find(m => m.h === h && m.g === g) || {}).l || '').split(', ')[1] || L.tm[i]}</b><span class="t">${crest(g,20)}${CLUBS[g].s}</span></div>`; }).join('')}
-      ${md === LG_MD ? `<p class="note">${live ? 'Der Spielstand kommt live von den Fans am Platz.' : 'Ergebnisse erscheinen, sobald Fans am Platz Tore melden.'}</p>` : ''}`; }
+      ${md === LG_MD ? `<p class="note">${live ? 'Live von den Fans am Platz.' : 'Noch keine Tore gemeldet.'}</p>` : ''}`; }
   return body;
 }
 const lgSeg = k => { const L = LG[k]; return `<div class="seg s4" role="tablist" aria-label="Ansicht">${[['tab','Tabelle'],['tag','Spieltag'],['tor', L.u === 'Tore' ? 'Torschützen' : L.lab],['zus','Zuschauer']].map(([q, l]) => `<button role="tab" aria-selected="${S.lgTab === q}" data-act="lg-tab" data-t="${q}">${l}</button>`).join('')}</div>`; };
@@ -4248,7 +4248,7 @@ function setRollen(r){
 function rollenSheet(s_){
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Deine Rollen"><div class="grab"></div>
     <h3>${s_.first ? 'Willkommen! Was machst du im Verein?' : 'Deine Rollen'}</h3>
-    <p class="sub" style="margin-top:-6px">Die App zeigt dir nur, was zu dir passt. Mehrere Rollen gehen. Ändern kannst du sie jederzeit im Profil unter „Darstellung“.</p>
+    <p class="sub" style="margin-top:-6px">Mehrere gehen. Ändern jederzeit im Profil.</p>
     <div class="rl-g">${RL.map(([r, l, i, d]) => { const on = r === 'fan' || S.rlSel.includes(r);
       return `<button class="rl" data-act="rl-t" data-r="${r}" aria-pressed="${on}"${r === 'fan' ? ' disabled' : ''}>${ic(i,22)}<span><b>${l}</b><small>${d}</small></span>${on ? ic('check',18) : ''}</button>`; }).join('')}</div>
     <button class="btn" style="margin-top:14px;width:100%" data-act="rollen-save">${s_.first ? 'Los geht’s' : 'Speichern'}</button></div>`;
@@ -4268,7 +4268,7 @@ function loginScreen(){
       <button class="btn" type="submit">Anmelden</button>
       <button class="lnk" type="button" data-act="pw-reset" style="color:var(--you);font-weight:700">Passwort vergessen?</button>
       <button class="btn ghost" type="button" data-act="reg-back">Zurück</button></form>
-    <p class="note">Zum Ausprobieren: alex.rauh@example.test oder die E-Mail eines Kontos, das du hier angelegt hast. Das Passwort prüft der Prototyp nicht.</p></section></div>`;
+    <p class="note">Zum Ausprobieren: alex.rauh@example.test, beliebiges Passwort.</p></section></div>`;
 }
 // Vorschläge für die Künstlereingabe; in der echten App aus einer Musikdatenbank
 const KU_LIST = [...Object.values(ARTISTS).map(a => a.n), 'Frankenwind', 'Lena und die Laternen', 'Hangbräu Brass Band', 'Nachtschicht Kollektiv', 'Die Spätzünder', 'Quartett Fichtelgold', 'Rednitz Philharmonie', 'Blechschaden Fürth'];
@@ -4292,7 +4292,7 @@ function startScreen(){
     <p class="welc-or"><span>oder</span></p>
     <button class="btn" data-act="via" data-k="email">Mit E-Mail registrieren</button>
     <p class="welc-in">Schon ein Konto? <button class="lnk" data-act="login-open">Anmelden</button></p>
-    <p class="note">Im Prototyp sind Apple, Google und Facebook nicht verbunden: Es geht direkt mit dem Formular weiter, ohne Passwort. In der echten App öffnet sich vorher deren Anmeldung, und Name und E-Mail kommen von dort.</p></div>`;
+    <p class="note">Im Test geht es direkt mit dem Formular weiter.</p></div>`;
 }
 function kontoScreen(){
   const k = S.konto, f = S.regEdit || !k;
@@ -4326,7 +4326,7 @@ function kontoScreen(){
       <p class="reg-err" id="reg-err" role="alert" hidden></p>
       <button class="btn" type="submit">${k ? 'Speichern' : 'Konto anlegen'}</button><button class="btn ghost" type="button" data-act="${k ? 'reg-cancel' : 'reg-back'}">${k ? 'Abbrechen' : 'Zurück'}</button>
     </form>
-    <p class="note">${k || (S.regVia && S.regVia !== 'email') ? '' : 'Das Passwort prüft die Maske nur. Im Prototyp meldest du dich über dein Claude-Konto an, gespeichert wird das Passwort nie. '}Geburtsjahr und Wohnort sind freiwillig. Wir speichern keine Adresse und kein genaues Geburtsdatum. Wer jünger als 16 ist, braucht die Zustimmung der Eltern.</p></section></div>`;
+    <p class="note">${k || (S.regVia && S.regVia !== 'email') ? '' : 'Das Passwort wird nie gespeichert. '}Geburtsjahr und Wohnort sind freiwillig. Wir speichern keine Adresse und kein genaues Geburtsdatum. Wer jünger als 16 ist, braucht die Zustimmung der Eltern.</p></section></div>`;
 }
 document.addEventListener('submit', e => {
   if (e.target.id !== 'tip-form') return;
@@ -4414,7 +4414,7 @@ const SCREENS = {
     </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${composer()}${autoDraft()}${S.rbX ? '' : rbTeaser(true)}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media. Nur Admins sehen diese Karte.</p></section>` : ''}${clubAuto()}${usugCard()}${uSugPosts()}${gratzCard()}${cSugPosts()}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · alle Namen, Bilder und Zahlen sind erfunden</p></div>
+      <div class="stack">${composer()}${autoDraft()}${S.rbX ? '' : rbTeaser(true)}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>` : ''}${clubAuto()}${usugCard()}${uSugPosts()}${gratzCard()}${cSugPosts()}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · alle Namen, Bilder und Zahlen sind erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
   }},
@@ -4482,7 +4482,7 @@ const SCREENS = {
     const LF = S.lauf.slice().sort((a, b) => (b.bis || 9999) - (a.bis || 9999) || b.von - a.von);
     const laufTeaser = `<section class="card pad"><div class="side-h"><h2 class="sec-t">Sportliche Laufbahn</h2><button class="ib" data-act="lf-open" data-r="spieler" aria-label="Station hinzufügen" title="Station hinzufügen">${ic('plus',20)}</button></div>
       ${LF.length ? LF.slice(0, 2).map(l => `<div class="tl">${ic('shield',18)}<div class="tx"><b>${esc(l.club)}</b><span>${lfRole(l.r)}${l.team ? ' · ' + esc(l.team) : ''}<br>${l.von}–${l.bis || 'heute'}</span></div></div>`).join('')
-        : '<p class="sub">Wo hast du gespielt oder trainiert? Vereine, Mannschaften und Jahre, dazu Erfolge wie Meister oder Aufstieg.</p><div class="gbtns"><button class="btn sm" data-act="lf-open" data-r="spieler">Als Spieler</button><button class="btn sm ghost" data-act="lf-open" data-r="trainer">Als Trainer</button></div>'}
+        : '<p class="sub">Wo hast du gespielt oder trainiert?</p><div class="gbtns"><button class="btn sm" data-act="lf-open" data-r="spieler">Als Spieler</button><button class="btn sm ghost" data-act="lf-open" data-r="trainer">Als Trainer</button></div>'}
       ${LF.length ? `<button class="pf-more" data-act="proftab" data-t="${LF[0].r}">${LF.length > 2 ? `Alle ${LF.length} Stationen anzeigen` : 'Laufbahn und Pokale ansehen'}</button>` : ''}</section>`;
     const erfolge = `<section class="card pad"><div class="side-h"><h2 class="sec-t">Erfolge</h2><button class="lnk" data-act="pf-open" style="color:var(--accent);font-weight:600;font-size:13px">Auswahl ändern</button></div>
       ${vitrine() || '<p class="sub">Wähl bis zu drei Pokale oder Arena-Erfolge, die hier oben stehen.</p>'}
@@ -4502,7 +4502,7 @@ const SCREENS = {
         <div class="set-r"><b>Deine Rollen</b><button class="btn sm ghost" data-act="rollen-open">Ändern</button></div><p class="sub">${RL.filter(([r]) => hasR(r)).map(x => x[1]).join(', ')}. Danach richtet sich, welche Bereiche die App zeigt.</p>
         <div class="set-r"><b>Farben</b></div>
         <div class="chips wrap" role="group" aria-label="Farben" style="margin-top:8px">${[['', 'Stammplatz'], ...CLUBC.map(k => [k, CLUBS[k].s])].map(([k, l]) => `<button class="chip" data-act="clubc" data-k="${k}" aria-pressed="${S.clubC === k}">${k ? crest(k,16) : '<span class="cc-dot"></span>'}${l}</button>`).join('')}</div>
-        <p class="sub">Die App übernimmt die Farbe deines Vereins: Knöpfe, Markierungen, Live-Leiste. Zum Vorführen bei anderen Vereinen kannst du hier umschalten.</p>
+        <p class="sub">Knöpfe und Markierungen in Vereinsfarbe.</p>
       ` : '<p class="sub">Version, Design, Rollen und Farben</p>'}${more('set', 'Einstellungen anzeigen')}</section>
     </div>`;
   }}
@@ -4574,7 +4574,7 @@ function msCard(id, club, pos){
   const gw = u === 'Tore' ? 'Tor' : u === 'Punkte' ? 'Punkt' : 'Sieg';
   return `<section class="card pad"><p class="eyebrow">Meilensteine</p>${row(tot.sp, MS_SP, 'Spiel')}${row(tot.g, msG(sk), gw)}
     ${id === 'wenzel' ? `<p class="cs-ok">${ic('check',15)} ${grzN()} Fans haben dir zum 100. Tor gratuliert</p>` : ''}
-    <p class="note">Erreichst du einen Meilenstein, bekommen deine Fans eine Mitteilung und können dir gratulieren. Die Glückwünsche sammelst du hier.</p></section>`;
+    </section>`;
 }
 function gratzCard(){
   const {clubs} = career('wenzel', 'svf', 'Sturm'), d = S.grz, n = grzN();
@@ -4638,7 +4638,7 @@ function liveCard(){
     <button class="lv-c lv-add" data-act="lv-add" data-t="${t}">${ic('plus',22)}<b>${t === 'spieler' ? 'Spieler' : 'Band'}</b></button></div>`;
   return `<section class="card pad"><p class="eyebrow">Live gesehen</p><h2 class="sec-t">${P_.length} Spieler</h2>
     <p class="lv-h">${ic('ball',16)} Spieler</p>${row('spieler')}
-    <p class="note">Freiwillig: Hier steht nur, was du selbst einträgst. Andere sehen es in deinem Profil.</p></section>`;
+    <p class="note">Freiwillig. Andere sehen es in deinem Profil.</p></section>`;
 }
 function lvSheet(t){
   const sp = t === 'spieler', L = S.live[t], all = sp ? PL.map(x => x.id) : Object.keys(ARTISTS);
@@ -4648,7 +4648,7 @@ function lvSheet(t){
       <datalist id="lv-l">${[...new Set(all.map(k => lvName(t, k)))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <button class="btn" data-act="lv-save" data-t="${t}">Hinzufügen</button></div>
     ${sug.length ? `<p class="eyebrow" style="margin-top:16px">Vorschläge</p><div class="chips wrap">${sug.map(k => `<button class="chip" data-act="lv-pick" data-t="${t}" data-k="${k}">${ic('plus',14)} ${esc(lvName(t, k))}</button>`).join('')}</div>` : ''}
-    <p class="note">${sp ? 'Auch Spieler, die es in Stammplatz noch nicht gibt, kannst du eintippen.' : 'Auch Bands, die es in Stammplatz noch nicht gibt, kannst du eintippen.'}</p></div>`;
+    </div>`;
 }
 const lvAdd = (t, k) => { if (S.live[t].includes(k)){ toast('Steht schon bei „Live gesehen“'); return; }
   S.live[t] = [...S.live[t], k]; lvSave(); S.sheet = null; render(); toast(`${lvName(t, k)} steht jetzt bei „Live gesehen“`); };
@@ -4686,14 +4686,14 @@ function helfCard(){
       <div class="gbtns" style="margin-top:8px"><button class="btn sm" data-act="hst-ok" data-id="${q.id}">Bestätigen</button><button class="btn sm ghost" data-act="hst-no" data-id="${q.id}">War nicht dabei</button></div></div>`).join('')}
     ${S.hst.slice().reverse().slice(0, S.pfAll.helf ? 99 : 2).map(row).join('')}
     ${(S.pfAll.helf ? plan : []).map(([id, n]) => `<div class="tl">${ic('calendar',18)}<div class="tx"><b>${n} · ${HSTD[id]} Std.</b><span>Geplant: ${HELF_SPIEL}<br>Zählt nach der Schicht, sobald jemand bestätigt</span></div></div>`).join('')}
-    ${S.pfAll.helf ? '<p class="note">Bestätigen kann nur, wer in derselben Schicht eingetragen war. Sich selbst bestätigen geht nicht.</p>' : ''}
+    ${S.pfAll.helf ? '<p class="note">Bestätigen kann nur jemand aus deiner Schicht.</p>' : ''}
     ${S.hst.length > 2 || plan.length ? `<button class="pf-more" data-act="pf-all" data-k="helf" aria-expanded="${!!S.pfAll.helf}">${S.pfAll.helf ? 'Weniger anzeigen' : 'Alle Einsätze anzeigen'}</button>` : ''}</section>`;
 }
 function pokaleRow(r){
   const L = S.erf.map((e, i) => ({...e, i})).filter(e => lfSt(e.st).r === r).sort((a, b) => b.y - a.y);
   if (!L.length) return '';
   return `<section class="card pad"><p class="eyebrow">Deine Pokale als ${lfRole(r)} · ${L.length}</p><div class="tro gold">${L.map(e => `<button data-act="pokal" data-i="${e.i}" aria-label="${e.t}, Verein und Saison anzeigen"><div class="md">${ic(ERF_IC[e.t] || 'trophy',26)}</div>${e.t}<small>${saison(e.y)}</small></button>`).join('')}</div>
-    <p class="note">Tipp auf einen Pokal, dann siehst du Verein und Saison.</p></section>`;
+    </section>`;
 }
 function pokalSheet(s_){
   const e = S.erf[s_.i], l = lfSt(e.st), k = Object.keys(CLUBS).find(c => CLUBS[c].n === l.club || CLUBS[c].s === l.club);
@@ -4701,7 +4701,7 @@ function pokalSheet(s_){
     <div class="tro gold" style="grid-template-columns:1fr;margin-top:0"><div><div class="md" style="width:84px;height:84px">${ic(ERF_IC[e.t] || 'trophy',40)}</div></div></div>
     <h3 style="text-align:center">${e.t}</h3><p class="sub" style="text-align:center;margin-top:-6px">als ${lfRole(l.r)}</p>
     <div class="tl" style="margin-top:14px">${k ? crest(k,32) : ic('shield',24)}<div class="tx"><b>${esc(l.club)}</b><span>Saison ${saison(e.y)}${l.team ? ' · ' + esc(l.team) : ''}</span></div></div>
-    <p class="note">Eigene Angabe aus deiner Laufbahn.</p>
+    
     <div class="gbtns"><button class="btn sm ghost" data-act="erf-rm" data-i="${s_.i}">Pokal entfernen</button></div></div>`;
 }
 function laufCard(r){
@@ -4740,7 +4740,7 @@ function wxCard(r){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${sel('km', 'Umkreis in km', ['10', '20', '30', '50', '100'])}${sel('ab', 'Wechsel ab', ['sofort', 'Winterpause 2026/27', 'Sommer 2027'])}</div></div>
       <p class="eyebrow" style="margin-top:14px">So sehen es Admins anderer Vereine</p>
       <div class="tl">${av('du',36)}<div class="tx"><b>${PEOPLE.du.n} · ${lfRole(r)}</b><span>${wxSt(w.st)}<br>${wxLine(r, w)}</span></div></div>`}
-    <p class="note">${ic('shield',14)} Nur Admins anderer Vereine sehen deinen Status. ${CLUBS[club].n}, deine Mitspieler und Fans sehen ihn nicht. Admins schreiben dir über die App, deine Kontaktdaten bleiben verborgen.</p></section>`;
+    <p class="note">${ic('shield',14)} Nur Admins anderer Vereine sehen deinen Status. Deine Kontaktdaten bleiben verborgen.</p></section>`;
 }
 // Cockpit: Wechselbörse mit Spielern und Trainern anderer Vereine
 const WX_DEMO = [{n:'Marco Feldner', c:'#2B6CB0', club:'tsk', r:'spieler', st:'sucht', w:{f:'Sturm', liga:'Kreisklasse', km:'20', ab:'Sommer 2027'}},
@@ -4749,7 +4749,7 @@ const WX_DEMO = [{n:'Marco Feldner', c:'#2B6CB0', club:'tsk', r:'spieler', st:'s
 function wxAdmin(){
   return `<section class="card pad"><p class="eyebrow">Wechselbörse · nur für Admins</p><h2 class="sec-t">${WX_DEMO.length} offen für einen neuen Verein</h2>
     ${WX_DEMO.map((x, i) => `<div class="tl">${ini(x.n, x.c, 40)}<div class="tx"><b>${x.n} · ${lfRole(x.r)}</b><span>${crest(x.club,14)} ${CLUBS[x.club].s} · ${wxSt(x.st)}<br>${wxLine(x.r, x.w)}</span></div><button class="fol" data-act="wx-msg" data-i="${i}">Schreiben</button></div>`).join('')}
-    <p class="note">Hier stehen nur Spieler und Trainer anderer Vereine, die ihren Status selbst freigegeben haben. Wer bei euch spielt, taucht hier nie auf.</p></section>`;
+    <p class="note">Nur Spieler und Trainer anderer Vereine, die das selbst freigegeben haben.</p></section>`;
 }
 // Arena-Ergebnisse zum Teilen: nur, was sich zu zeigen lohnt
 function arenaErf(){
@@ -4787,13 +4787,13 @@ const arenaBox = x => `<div class="ar-sh">${ic(x.i,22)}<div><b>${esc(x.t)}</b><s
 function arenaShareSheet(){
   const L = arenaErf();
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Aus der Arena teilen"><div class="grab"></div><h3>Aus der Arena teilen</h3>
-    ${L.length ? `<p class="sub" style="margin-top:-6px">Nur, was sich zu zeigen lohnt: Siege, vordere Plätze und geschaffte Challenges.</p>${L.map(x => `<button class="ar-pick" data-act="as-pick" data-id="${x.id}">${arenaBox(x)}${ic('chev',18)}</button>`).join('')}`
+    ${L.length ? `<p class="sub" style="margin-top:-6px">Siege, vordere Plätze, geschaffte Challenges.</p>${L.map(x => `<button class="ar-pick" data-act="as-pick" data-id="${x.id}">${arenaBox(x)}${ic('chev',18)}</button>`).join('')}`
       : '<p class="sub">Gerade gibt es nichts zum Teilen. Gewinn ein Duell, schaff eine Challenge oder komm im Tippspiel unter die ersten drei.</p>'}</div>`;
 }
 function askShareSheet(s_){
   const x = arenaErf().find(y => y.id === s_.id);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Erfolg teilen"><div class="grab"></div><h3>Geschafft!</h3>${arenaArt(x)}
-    <p class="sub" style="margin-top:12px">Möchtest du das in Start teilen? Du kannst den Text vorher noch ändern.</p>
+    <p class="sub" style="margin-top:12px">Den Text kannst du noch ändern.</p>
     <div class="gbtns"><button class="btn sm" data-act="as-pick" data-id="${x.id}">Teilen</button><button class="btn sm ghost" data-act="as-no">Nicht jetzt</button></div></div>`;
 }
 // Nach einem Erfolg einmal nachfragen
@@ -4815,11 +4815,11 @@ function trainerTab(){
     <section class="card pad"><p class="eyebrow">Training diese Woche</p>
       ${[['di','Dienstag, 19:00',14,2],['do','Donnerstag, 19:00',11,3]].map(([k, d, y, no]) => `<div class="tl">${ic('calendar',18)}<div class="tx"><b>${d}</b><span>${y} zugesagt · ${no} abgesagt · ${22 - y - no} offen</span></div>
         <button class="fol" data-act="tr-rem" data-k="${k}" aria-pressed="${!!tr[k]}">${tr[k] ? ic('check',14) + 'Erinnert' : 'Erinnern'}</button></div>`).join('')}
-      <p class="note">22 Spieler im Kader. „Erinnern“ schickt allen, die noch nicht geantwortet haben, eine Mitteilung.</p></section>
+      <p class="note">22 Spieler im Kader.</p></section>
     <section class="card pad"><p class="eyebrow">Dein Kader · Saison 2026/27</p>
       <table class="lb car"><thead><tr><th>Nr.</th><th>Spieler</th><th>Sp</th><th>Tore</th><th>Vorl.</th><th>Note</th></tr></thead>
         <tbody>${kader.map(({x, r}) => `<tr><td>${x.nr}</td><td><button class="lnk" data-act="pstk" data-id="${x.id}">${x.n}</button></td><td>${r.sp}</td><td>${r.g}</td><td>${r.v}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>
-      <p class="note">Alle Spieler, die der Verein schon in der App angelegt hat, aus den Spielberichten. Die Note ist die Fan-Note nach dem Spiel. Tipp auf einen Namen zeigt die ganze Karriere.</p></section>
+      <p class="note">Note: Fan-Note nach dem Spiel.</p></section>
     <section class="card pad"><p class="eyebrow">Aktuelle Station</p>
       <div class="tl">${crest(t.club,28)}<div class="tx"><b>seit Juli 2024 · ${c.s}</b><span>${t.team} · ${27 + n} Spiele</span></div></div>
       <div class="ms-nx"><span>Nächster Meilenstein: 50. Spiel als Trainer · noch ${50 - 27 - n}</span><div class="bar"><i style="width:${Math.round((27 + n) / 50 * 100)}%"></i></div></div></section>
@@ -4828,7 +4828,7 @@ function trainerTab(){
 function playerTab(){
   const pl = S.player;
   if (!pl) return `<section class="card pad"><p class="eyebrow">Spielerprofil</p><h2 class="sec-t">Spielst du selbst?</h2>
-    <p class="sub">Dein Verein hat seinen Kader schon in der App. Such dich raus und tippe auf „Das bin ich“. Danach können Fans dir folgen, und du siehst deine Punkte aus der Fan-Liga.</p>
+    <p class="sub">Such dich im Kader und tipp auf „Das bin ich“.</p>
     ${claimList()}
     ${S.playerForm ? `<div class="form" style="margin-top:14px">
       <label for="pl-club">Verein<select id="pl-club">${['svf','tsk','asv','djk'].map(k => `<option value="${k}">${CLUBS[k].n}</option>`).join('')}</select></label>
@@ -4850,7 +4850,7 @@ function playerTab(){
   return card + careerCard(x.id, x.club, POS[x.pos]) + msCard(x.id, x.club, POS[x.pos]) + `<section class="card pad"><p class="eyebrow">Saison 2026/27 · Fan-Liga</p>
       <div class="tot"><div><span>Leistungspunkte</span><b>${x.pts}</b><span>letzter Spieltag: ${x.last}</span></div><div><span>In Fan-Teams aufgestellt</span><b>${x.pts * 4}</b><span>diese Woche</span></div>
         <div><span>Im Album eingeklebt</span><b>${x.pts * 3 + 7}</b><span>bei Fans</span></div><div><span>Spieler des Spiels</span><b>${Math.round(x.pts / 2)}</b><span>Stimmen</span></div></div>
-      <p class="sub" style="margin-top:10px">Die Punkte kommen aus Ereignissen, die Fans am Platz melden und andere Fans bestätigen. Dich selbst kannst du nicht in dein Fan-Team stellen.</p></section>
+      <p class="sub" style="margin-top:10px">Punkte aus den Meldungen der Fans am Platz.</p></section>
     <section class="card pad"><p class="eyebrow">Hol deine Leute in die App</p><h2 class="sec-t">${20 + x.pts} Fans folgen dir</h2>
       <p class="sub">Wer über deinen Link kommt, folgt dir automatisch und bekommt eine Mitteilung, wenn du spielst.</p>
       <button class="btn" style="margin-top:12px" data-act="share">Meinen Link teilen</button></section>
@@ -4890,7 +4890,7 @@ function voCard(){
   return `<div class="vo-m"><section class="card pad"><div class="live-top">${m.live ? '<span class="pulse"></span>' : ''}${m.st} · ${sp().lg}</div>${sc}
     <p class="eyebrow" style="margin-top:14px">Zuschauer</p>${zusHTML()}
     <p class="eyebrow" style="margin-top:14px">Fan-Duell · Check-ins heute</p>${duelBar(fansSvf(), 41, sp().h, sp().g)}
-    <p class="sub" style="margin-top:8px">${ci ? 'Du bist eingecheckt.' : `Check-in ab ${m2hm(hm2m(t) - 30)}, also 30 Minuten vor Anpfiff. ${sp().ci === 'qr' ? 'In der Halle per QR-Code am Eingang.' : 'Dein Standort bestätigt, dass du da bist.'}`}</p>
+    <p class="sub" style="margin-top:8px">${ci ? 'Du bist eingecheckt.' : `Check-in ab ${m2hm(hm2m(t) - 30)}.${sp().ci === 'qr' ? ' Per QR-Code am Eingang.' : ''}`}</p>
     ${ci && S.kasse ? `<a class="k-go" href="#spiel" data-act="go-kasse">${kasseViz(KASSE_P[S.kasse].v, kpc(S.kasse), 40)}<span><b>${KASSE_P[S.kasse].t}</b><small>${eur(S.kHave[S.kasse])} von ${eur(KASSE_P[S.kasse].goal)} · jetzt mitspenden</small></span>${ic('chev',18)}</a>` : ''}
     <div class="gbtns">${ortBtn(sp().venue, 'Platz-Steckbrief: Anfahrt, Parken, Kiosk')}</div></section></div>`;
 }
@@ -5016,7 +5016,7 @@ document.addEventListener('click', e => {
     else if (a === 'rb-next') S.story = Math.min(n - 1, S.story + 1);
     else if (a === 'rb-prev') S.story = Math.max(0, S.story - 1);
     else if (a === 'rb-close') S.story = null;
-    else if (a === 'rb-share'){ toast(`Bild für ${b.dataset.l} erstellt (Beispiel)`); return; }
+    else if (a === 'rb-share'){ toast(`Bild für ${b.dataset.l} erstellt`); return; }
     keepRender(); return;
   }
   if (a === 'away'){ S.away = b.dataset.id; render(); return; }
@@ -5044,18 +5044,18 @@ document.addEventListener('click', e => {
     toast(S.auto[x.k] ? `${x.l}: geht ab jetzt automatisch raus (${csWhere(x.k)})` : `${x.l}: wieder mit Freigabe`); return; }
   if (a === 'wand'){ S.wandI = Math.max(0, S.wandI + (+b.dataset.d) + 10); render(); return; }
   if (a === 'ticket'){ S.sheet = {t:'ticket', id:b.dataset.id}; render(); return; }
-  if (a === 'wallet'){ toast('Karte zur Wallet hinzugefügt (Beispiel)'); return; }
-  if (a === 'scanner'){ toast('Scanner geöffnet: Kamera auf den Code halten (Beispiel)'); return; }
+  if (a === 'wallet'){ toast('Karte in der Wallet'); return; }
+  if (a === 'scanner'){ toast('Kamera auf den Code halten'); return; }
   if (a === 'cs-post' || a === 'cs-edit' || a === 'cs-x'){ const k = b.dataset.k, ta = $('#cs-txt');
     if (ta && S.csEdit === k) S.csTxt[k] = ta.value.trim() || undefined;
     if (a === 'cs-edit'){ S.csEdit = S.csEdit === k ? null : k; render(); if (S.csEdit) $('#cs-txt').focus(); return; }
     S.csEdit = null; S.csug[k] = a === 'cs-post' ? 'posted' : 'gone'; if (a === 'cs-post') csToChat(CSUG().find(x => x.k === k)); render();
     toast(a === 'cs-post' ? `Gepostet: ${csWhere(k)}` : 'Verworfen'); return; }
-  if (a === 'k-give'){ const n = +b.dataset.n; kGive('du', n); toast(`Danke für ${n} €! Im Prototyp wird nichts abgebucht.`);
+  if (a === 'k-give'){ const n = +b.dataset.n; kGive('du', n); toast(`Danke für ${n} €!`);
     const f = ['tobi','mia','kai','lena'][S.kGives++ % 4]; setTimeout(() => kGive(f, 5), 2200); return; }
   if (a === 'k-set'){ S.kasse = b.dataset.k || null; render(); toast(S.kasse ? `Beim Heimspiel wird gesammelt für: ${KASSE_P[S.kasse].t}` : 'Keine Spendenaktion beim Spiel'); return; }
   if (a === 'cauto'){ S.cAuto = b.dataset.v; S.cAutoOk = false; render(); toast({voll:'Ergebnisse gehen ab jetzt automatisch raus', frei:'Der Beitrag wartet ab jetzt auf deine Freigabe', aus:'Automatische Ergebnisse aus'}[S.cAuto]); return; }
-  if (a === 'cauto-ok'){ S.cAutoOk = true; render(); toast('Gepostet. Alle Fans des Vereins sehen die Ergebnisse.'); return; }
+  if (a === 'cauto-ok'){ S.cAutoOk = true; render(); toast('Gepostet'); return; }
   if (a === 'auto-share'){ const t = ($('#auto-txt') || {}).value || ''; S.sk = {st:'shared', n:0, likers:[], txt:t.trim(), don:S.skDon}; render(); toast('Geteilt · Karte im Album'); autoClap(); return; }
   if (a === 'auto-skip'){ S.sk = {st:'skip'}; render(); toast('Okay. Ohne Teilen gibt es keine Karte fürs Album.'); return; }
   if (a === 'art'){ S.artist = b.dataset.k; render(); return; }
@@ -5112,7 +5112,7 @@ document.addEventListener('click', e => {
     if (!d || d < isoDay(new Date())){ toast('Bitte ein Datum ab heute wählen'); return; }
     if (!(n >= 1 && n <= 50)){ toast('Bitte 1 bis 50 Helfer angeben'); return; }
     const e = {id:'he' + Date.now(), t, d, z:$('#hev-z').value || '10:00', o:$('#hev-o').value.trim() || 'Sportplatz am Hang', h:+$('#hev-h').value, need:n, have:[]};
-    HEV.unshift(e); keepRender(); toast(`${t} eingestellt. 34 Fans mit „Ich helfe gern“ bekommen eine Mitteilung.`);
+    HEV.unshift(e); keepRender(); toast(`${t} eingestellt. 34 Helfer gefragt.`);
     setTimeout(() => { e.have.push('mia'); if (S.sheet || current() === 'club') keepRender(); }, 2500); return; }
   if (a === 'hev-del'){ const i = HEV.findIndex(e => e.id === b.dataset.id), e = HEV[i]; HEV.splice(i, 1); keepRender();
     toast(e.have.length ? `${e.t} gelöscht. ${e.have.length} eingetragene Helfer bekommen Bescheid.` : `${e.t} gelöscht`); return; }
@@ -5121,7 +5121,7 @@ document.addEventListener('click', e => {
     if (!t){ toast('Schreib zuerst einen Text'); return; }
     if (au[0] === 'alle' && pushList().filter(x => x[1] === 'alle').length >= 2){ toast('Diese Woche gingen schon 2 Nachrichten an alle. Wähl eine kleinere Gruppe.'); return; }
     S.pushes.unshift([t, au[0], 'Gerade eben', 0]); render(); toast(`Push an ${au[2]} Empfänger geschickt`); return; }
-  if (a === 'spons-rep'){ toast('Monatsbericht an 4 Sponsoren geschickt: Check-ins, eingelöste Gutscheine, Reichweite (Beispiel)'); return; }
+  if (a === 'spons-rep'){ toast('Bericht an 4 Sponsoren geschickt'); return; }
   if (a === 'alb-team'){ S.albTeam = b.dataset.id; render(); return; }
   if (a === 'pstk'){ S.sheet = {t:'pstk', id:b.dataset.id}; render(); return; }
   if (a === 'alb-spieler'){ S.sheet = null; S.albPage = 'spieler'; S.albTeam = S.lastPl.club; if (current() === 'album') render(); else location.hash = 'album'; return; }
@@ -5140,10 +5140,10 @@ document.addEventListener('click', e => {
   if (a === 'kudo'){ const id = b.dataset.id; S.kudos[id] = !S.kudos[id]; S.pop = S.kudos[id] ? id : null; render(); S.pop = null; if (S.kudos[id]) navigator.vibrate?.(8); }
   else if (a === 'comment'){ S.sheet = {t:'comments', id:b.dataset.id || 'x'}; render(); setTimeout(() => document.getElementById('cm-in')?.focus(), 280); }
   else if (a === 'follow'){ S.follow[b.dataset.id] = !S.follow[b.dataset.id]; render(); }
-  else if (a === 'compose') toast('Beitrag schreiben ist im Prototyp nicht ausgebaut');
-  else if (a === 'send') toast('Erinnerung an Freunde geschickt (Beispiel)');
+  else if (a === 'compose') toast('Kommt bald');
+  else if (a === 'send') toast('Erinnerung geschickt');
   else if (a === 'share'){ S.sheet = {t:'share', id:b.dataset.id}; render(); }
-  else if (a === 'share-do'){ S.sheet = null; render(); toast(b.dataset.l === 'Link' ? 'Link kopiert' : `Geteilt über ${b.dataset.l} (Beispiel)`); }
+  else if (a === 'share-do'){ S.sheet = null; render(); toast(b.dataset.l === 'Link' ? 'Link kopiert' : `Geteilt über ${b.dataset.l}`); }
   else if (a === 'sheet-bg'){ if (e.target === b){ S.sheet = null; keepRender(); } }
   else if (a === 'search'){ location.hash = 'suche'; setTimeout(() => document.getElementById('q')?.focus(), 60); }
   else if (a === 'back'){ history.length > 1 ? history.back() : (location.hash = 'feed'); }
@@ -5160,7 +5160,7 @@ document.addEventListener('click', e => {
   else if (a === 'fr-no'){ const k = b.dataset.k, w = S.fReq[k]; delete S.fReq[k]; render(); toast(w === 'out' ? 'Anfrage zurückgezogen' : 'Abgelehnt'); }
   else if (a === 'filter'){ S.filter = b.dataset.f; render(); }
   else if (a === 'join'){ S.joined[b.dataset.id] = !S.joined[b.dataset.id]; render(); if (S.joined[b.dataset.id]) toast('Du bist dabei'); }
-  else if (a === 'tips') toast('Tippen ist im Prototyp nicht ausgebaut');
+  else if (a === 'tips') toast('Kommt bald');
   else if (a === 'rec-start'){ if (ciOpen(sp().time.split(' · ')[1])) ciStart(); }
   else if (a === 'ev-ci'){ if (!evOpen(EVENTS[+b.dataset.i])) return; const i = +b.dataset.i, e = EVENTS[i], k = Object.keys(SP).find(x => SP[x].n === e.f);
     if (k && e.tm === '1'){ S.evCi[i] = true; setSport(k); ciStart(); } else { S.evCi[i] = true; render(); toast(`Eingecheckt: ${e.t}`); } }
@@ -5169,14 +5169,14 @@ document.addEventListener('click', e => {
   else if (a === 'ev-side'){ S.sheet.side = b.dataset.s; keepRender(); }
   else if (a === 'ev-send' && S.sheet.k !== 'tor'){
     const s = S.sheet, l = EVK().find(x => x[0] === s.k)[1], r = {side:s.side, n:($('#ev-name').value || '').trim() || 'Spieler unbekannt', min:s.min, cl:sp().clock(s.min), u:l, hk:sp().h, gk:sp().g, conf:1, ok:false};
-    S.sheet = null; S.reports.unshift(r); render(); toast(`${l} gemeldet. Jetzt müssen zwei weitere Fans bestätigen.`);
+    S.sheet = null; S.reports.unshift(r); render(); toast(`${l} gemeldet. Zwei Fans müssen bestätigen.`);
     const again = () => { if (['aufzeichnen','spiel','liga'].includes(current())) keepRender(); };
     setTimeout(() => { r.conf = 2; again(); }, 1600);
     setTimeout(() => { r.conf = 3; r.ok = true; S.reporter += 3; R.ev.push([r.min, `${l} ${CLUBS[r.side === 'h' ? r.hk : r.gk].s} · ${r.n}, von 3 Fans bestätigt`]); again(); toast(`${l} bestätigt: +3 Live-Reporter-Punkte`); }, 3400);
   }
   else if (a === 'ev-send'){
     const s = S.sheet, r = {side:s.side, n:($('#ev-name').value || '').trim() || sp().nob || 'Torschütze unbekannt', min:s.min, cl:sp().clock(s.min), u:sp().unit, pts:sp().pts, hk:sp().h, gk:sp().g, conf:1, ok:false};
-    S.sheet = null; S.reports.unshift(r); render(); toast(`${sp().unit} gemeldet. Jetzt müssen zwei weitere Fans bestätigen.`);
+    S.sheet = null; S.reports.unshift(r); render(); toast(`${sp().unit} gemeldet. Zwei Fans müssen bestätigen.`);
     const again = () => { if (['aufzeichnen','spiel','liga'].includes(current())) keepRender(); };
     setTimeout(() => { r.conf = 2; again(); }, 1600);
     setTimeout(() => {
@@ -5193,10 +5193,10 @@ document.addEventListener('click', e => {
   else if (a === 'vote'){ S.vote = +b.dataset.i; render(); toast(`Stimme für ${sdsList()[S.vote][0]} abgegeben`); }
   else if (a === 'ev'){
     const id = b.dataset.id, k = b.dataset.k; S.evt[id] = S.evt[id] === k ? null : k; keepRender();
-    if (S.evt[id] === 'go') toast('Du nimmst teil. Am Spieltag erinnern wir dich ans Einchecken.');
+    if (S.evt[id] === 'go') toast('Du bist dabei');
     else if (S.evt[id] === 'int') toast('Gemerkt. Das Event steht jetzt in deinem Kalender.');
   }
-  else if (a === 'ev-share') toast('Link zum Event kopiert (Beispiel)');
+  else if (a === 'ev-share') toast('Link kopiert');
   else if (a === 'sort'){ S.sort = b.dataset.v; render(); }
   else if (a === 'g-img'){ S.gImg = b.dataset.k; keepRender(); }
   else if (a === 'g-inv'){ S.gInv[b.dataset.k] = !S.gInv[b.dataset.k]; keepRender(); }
@@ -5222,13 +5222,13 @@ document.addEventListener('click', e => {
     for (const k of Object.keys(S.elf.slots)){ const pos = k.replace(/[0-9]/g, ''), i = +k.replace(/[^0-9]/g, ''); if (i >= f[pos]){ if (S.elf.cap === S.elf.slots[k]) S.elf.cap = null; delete S.elf.slots[k]; } }
     render();
   }
-  else if (a === 'liga-inv') toast('Einladungslink kopiert (Beispiel)');
+  else if (a === 'liga-inv') toast('Einladungslink kopiert');
   else if (a === 'ligatab'){ S.ligaTab = b.dataset.t; S.elf.pick = null; render(); }
   else if (a === 'game'){ S.game = b.dataset.g; render(); }
   else if (a === 'ligal'){ S.ligaL = b.dataset.id; render(); }
   else if (a === 'open-liga'){ S.ligaL = b.dataset.id; S.ligaTab = 'ligen'; location.hash = 'liga'; }
   else if (a === 'liga-tipps'){ S.ligaTab = 'tipps'; }
-  else if (a === 'grp-duel') toast('Herausforderung verschickt. Die andere Gruppe muss noch zusagen (Beispiel).');
+  else if (a === 'grp-duel') toast('Herausforderung verschickt');
   else if (a === 'joker'){ S.joker = S.joker === b.dataset.id ? null : b.dataset.id; keepRender(); }
   else if (a === 'tips-rand'){
     let n = 0;
@@ -5242,7 +5242,7 @@ document.addEventListener('click', e => {
   }
   else if (a === 'tip-rand'){
     const t = rndTip(), mid = sp().mid; if (mid === 'm1') S.tip = t; else S.tips[mid] = t; S.randT[mid] = true;
-    keepRender(); toast(`Gewürfelt: ${t[0]}:${t[1]}. Ändern kannst du ihn in der Fan-Liga unter Tipps.`);
+    keepRender(); toast(`Gewürfelt: ${t[0]}:${t[1]}`);
   }
   else if (a === 'look'){ const L = myLook(), t = b.dataset.t; L[t] = b.dataset.v; lookSave(); keepRender();
     toast(t === 'r' && L.auto && siegAktiv('du') ? 'Gespeichert. Bis zum nächsten Abpfiff zeigt dein Profilbild noch den Siegesrahmen.' : t === 'r' ? 'Rahmen gespeichert' : 'Abzeichen gespeichert'); }
@@ -5265,8 +5265,8 @@ document.addEventListener('click', e => {
   else if (a === 'shopview'){ S.shopView = b.dataset.v; render(); }
   else if (a === 'shopprod'){ S.shopProds[b.dataset.id] = !S.shopProds[b.dataset.id]; keepRender(); }
   else if (a === 'cart'){ S.cart++; S.cartSum += +b.dataset.p || 0; keepRender(); toast(`${b.dataset.n} liegt im Warenkorb`); }
-  else if (a === 'checkout') toast('Bezahlen ist im Prototyp nicht ausgebaut');
-  else if (a === 'shop-live'){ S.shopLive = true; render(); toast('Shop ist live. Fans sehen ihn ab sofort in der App.'); }
+  else if (a === 'checkout') toast('Bezahlen kommt bald');
+  else if (a === 'shop-live'){ S.shopLive = true; render(); toast('Shop ist live'); }
   else if (a === 'clubc'){ S.clubC = b.dataset.k; try { localStorage.setItem('stp-club', S.clubC); } catch (e){} render(); toast(S.clubC ? `Farben von ${CLUBS[S.clubC].s}` : 'Stammplatz-Orange'); }
   else if (a === 'theme'){ S.theme = b.dataset.t; try { localStorage.setItem('stp-theme', S.theme); } catch (e){} render(); }
   else if (a === 'mode'){
@@ -5279,16 +5279,16 @@ document.addEventListener('click', e => {
   else if (a === 'chan'){ S.chan[b.dataset.k] = !S.chan[b.dataset.k]; render(); }
   else if (a === 'iv-up'){ S.ivv[b.dataset.i] = !S.ivv[b.dataset.i]; keepRender(); }
   else if (a === 'live-remind') toast(`Wir erinnern dich ${b.dataset.w}, wenn ${b.dataset.n} live geht`);
-  else if (a === 'live-replay') toast('Aufzeichnung abspielen (Beispiel)');
+  else if (a === 'live-replay') toast('Aufzeichnung startet');
   else if (a === 'iv-remind') toast('Wir erinnern dich am Mittwoch um 19:00, wenn Max live geht');
   else if (a === 'spende'){ S.sheet = {t:'spende', id:'sp'}; render(); }
   else if (a === 'sp-amt'){ S.spAmt = +b.dataset.n; render(); }
-  else if (a === 'sp-do'){ S.donated += S.spAmt; S.sheet = null; render(); toast(`Danke für ${S.spAmt} €! Im Prototyp wird nichts abgebucht.`); }
-  else if (a === 'proj-edit') toast('Ziel, Text und Bild anpassen (Beispiel)');
+  else if (a === 'sp-do'){ S.donated += S.spAmt; S.sheet = null; render(); toast(`Danke für ${S.spAmt} €!`); }
+  else if (a === 'proj-edit') toast('Ziel, Text und Bild anpassen');
   else if (a === 'sport'){ if (setSport(b.dataset.s)){ render(); toast(`${sp().n}: ${CLUBS[sp().h].s} gegen ${CLUBS[sp().g].s}`); } }
   else if (a === 'club-go'){ setSport(b.dataset.s); location.hash = 'spiel'; render(); }
   else if (a === 'car-tab'){ S.carTab = b.dataset.t; S.sheet ? keepRender() : render(); }
-  else if (a === 'car-miss'){ toast('Der Verein bekommt deine Meldung und trägt die Station nach (Beispiel)'); }
+  else if (a === 'car-miss'){ toast('Meldung geschickt'); }
   else if (a === 'grz'){ S.grz = b.dataset.t; render(); toast('Max bekommt deinen Glückwunsch als Mitteilung'); }
   else if (a === 'spon'){ S.spon = b.dataset.k; S.sponTxt = undefined; render(); }
   else if (a === 'spon-fmt'){ S.sponFmt = b.dataset.k; render(); }
@@ -5301,7 +5301,7 @@ document.addEventListener('click', e => {
     S.chat.push(['?', S.polls.length - 1, new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'})]);
     clearInterval(R.pollIv); R.pollIv = setInterval(pollTick, 1200); render(); toast('Umfrage läuft im Platz-Chat'); }
   else if (a === 'poll-end'){ S.polls.slice(-1)[0].open = false; render(); toast('Umfrage beendet. Alle sehen jetzt das Ergebnis.'); }
-  else if (a === 'poll-v'){ const P = S.polls[+b.dataset.p]; if (!P.open || P.mine != null) return; P.mine = +b.dataset.i; P.v[P.mine]++; keepRender(); toast('Danke für deine Stimme. Das Ergebnis zeigt der Verein auf der Leinwand.'); }
+  else if (a === 'poll-v'){ const P = S.polls[+b.dataset.p]; if (!P.open || P.mine != null) return; P.mine = +b.dataset.i; P.v[P.mine]++; keepRender(); toast('Danke für deine Stimme'); }
   else if (a === 'arena-k'){ S.arenaK = b.dataset.k; render(); }
   else if (a === 'arena-cat'){ const c = b.dataset.c; S.arenaCat = c; S.elf.pick = null; if (c !== 'musik') setSport(c); render(); }
   else if (a === 'tbl-l'){ S.tblL = b.dataset.t; render(); }
@@ -5332,8 +5332,8 @@ document.addEventListener('click', e => {
   else if (a === 'dk-club'){ const k = b.dataset.k, T = TICKETS[0]; Object.assign(T, {club:k, nr:CLUBS[k].ab + '-2026-0412', sub:k === 'svf' ? 'Alle Heimspiele der Herren' : 'Alle Heimspiele der Saison', seat:SEATS[0]}); render(); toast(`Dauerkarte gilt jetzt für ${CLUBS[k].s}`); }
   else if (a === 'club-fol'){ S.clubFol = !S.clubFol; render(); }
   else if (a === 'tr-save'){ S.trainer = {club:$('#tr-club').value, team:$('#tr-team').value, ok:true}; render(); toast('Trainerprofil angelegt'); }
-  else if (a === 'tr-rem'){ S.trZu[b.dataset.k] = true; render(); toast('Erinnerung an alle Offenen verschickt (Beispiel)'); }
-  else if (a === 'tr-msg'){ toast('Die Nachricht geht an die Mannschaftsgruppe (Beispiel)'); }
+  else if (a === 'tr-rem'){ S.trZu[b.dataset.k] = true; render(); toast('Erinnerung verschickt'); }
+  else if (a === 'tr-msg'){ toast('An die Mannschaftsgruppe geschickt'); }
   else if (a === 'proftab'){ if (b.dataset.t === 'spieler' && !S.player){ S.sheet = {t:'spl'}; render(); return; } S.profTab = b.dataset.t; render(); }
   else if (a === 'spl-save'){ S.player = {club:$('#spl-club').value, team:$('#spl-team').value, pos:$('#spl-pos').value}; S.wx.spieler.st = $('#spl-wx').value;
     S.profTab = 'spieler'; S.sheet = null; render(); toast(`Eingetragen: ${S.player.team} bei ${CLUBS[S.player.club].s}, ${S.player.pos}`); }
@@ -5341,7 +5341,7 @@ document.addEventListener('click', e => {
   else if (a === 'spl-rm'){ S.player = null; S.profTab = 'fan'; render(); toast('Du bist nicht mehr als Spieler eingetragen'); }
   else if (a === 'edit-prof'){ if (S.sheet && S.sheet.t === 'pf'){ pfSync(); S.sheet = null; } S.regDel = false; S.regEdit = true; if (current() === 'konto') render(); else location.hash = 'konto'; }
   else if (a === 'ort'){ S.ort = b.dataset.n; S.sheet = null; if (current() === 'platz') render(); else location.hash = 'platz'; scrollTo(0, 0); }
-  else if (a === 'ort-fix') toast('Danke! Der Verein bekommt deine Meldung und prüft sie.');
+  else if (a === 'ort-fix') toast('Danke, gemeldet');
   else if (a === 'vg'){ S.vg[b.dataset.id] = true; render(); toast('Treffpunkt geteilt'); }
   else if (a === 'fc'){
     if (b.getAttribute('aria-disabled') === 'true'){ toast('Die Challenge startet mit deinem Check-in.'); return; }
@@ -5467,15 +5467,15 @@ document.addEventListener('click', e => {
     if (poll) [1, 2, 3, 4, 5].forEach(n => setTimeout(() => { poll.v[Math.floor(hsh(poll.q + n) * poll.o.length)] += 1 + n % 2; if (['feed','gruppe'].includes(current())) keepRender(); }, n * 1500));
     toast((g ? `In ${g.n} gepostet` : 'Beitrag veröffentlicht') + (tg.length ? ` · ${namen(tg.map(first))} ${tg.length > 1 ? 'werden' : 'wird'} benachrichtigt` : ''));
   }
-  else if (a === 'helfer') toast('Anfrage an 34 Fans mit „Ich helfe gern“ geschickt. Lena Kraus hat schon zugesagt.');
-  else if (a === 'mitglied') toast('Einladung an 38 Stammfans geschickt (Beispiel)');
+  else if (a === 'helfer') toast('34 Helfer gefragt. Lena hat schon zugesagt.');
+  else if (a === 'mitglied') toast('Einladung an 38 Stammfans geschickt');
   else if (a === 'copy-ansage'){
     try { navigator.clipboard.writeText(ANSAGE).then(() => toast('Ansagetext kopiert'), () => toast('Kopieren nicht möglich. Bitte den Text markieren.')); }
     catch { toast('Kopieren nicht möglich. Bitte den Text markieren.'); }
   }
-  else if (a === 'plakat') toast('Plakat mit QR-Code erstellt (Beispiel)');
-  else if (a === 'grafik') toast('Spieltagsgrafik mit Ergebnis, Spieler des Spiels und Sponsor erstellt (Beispiel)');
-  else if (a === 'export') toast('Fan-Liste exportiert (Beispiel)');
+  else if (a === 'plakat') toast('Plakat erstellt');
+  else if (a === 'grafik') toast('Spieltagsgrafik erstellt');
+  else if (a === 'export') toast('Fan-Liste exportiert');
   else if (a === 'rec-stop') stopRec();
   else if (a === 'discard'){ R.st = 'idle'; render(); toast('Verworfen'); }
   else if (a === 'save'){
@@ -5534,7 +5534,7 @@ document.addEventListener('change', e => {
     if (!/^video\//.test(f.type)){ toast('Bitte eine Videodatei wählen'); return; }
     if (R.vidUrl) URL.revokeObjectURL(R.vidUrl); R.vidUrl = URL.createObjectURL(f); S.sponFile = f.name; render(); toast('Video geladen. Es bleibt auf deinem Gerät, bis du speicherst.'); return; }
   if (e.target.id !== 'heft-up' || !e.target.files || !e.target.files.length) return;
-  S.heftUp = e.target.files[0].name; render(); toast('Stadionheft hochgeladen. Fans sehen es ab sofort im Event.');
+  S.heftUp = e.target.files[0].name; render(); toast('Stadionheft ist online');
 });
 document.addEventListener('submit', e => {
   if (e.target.id === 'iv-form'){
@@ -5590,5 +5590,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=3715d0f638'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=184fdfe0e4'));</script>
 </body></html>
