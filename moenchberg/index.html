@@ -1997,7 +1997,7 @@ TM.forEach(m => { const k = m.sp || 'fussball', f = Object.values(SP[k].forms)[0
         if (!x){ const r = hsh(m.id + c + pos + i), nrs = PL.filter(y => y.club === c).map(y => y.nr);
           let nr = 2 + Math.floor(r * 28); while (nrs.includes(nr)) nr = nr % 30 + 2;
           let j = Math.floor(r * VN.length * NN.length), n_; do { n_ = VN[j % VN.length] + ' ' + NN[Math.floor(j / VN.length) % NN.length]; j++; } while (PL.some(y => y.n === n_));
-          x = {id:'a' + m.id + c + pos + i, sp:k, n:n_, club:c, pos, nr, seen:0, pts:15 + Math.floor(r * 15), last:0, auto:m.id};
+          x = {id:'a' + m.id + c + pos + i, sp:k, n:c === 'svf' ? 'Spieler ' + nr : n_, club:c, pos, nr, seen:0, pts:15 + Math.floor(r * 15), last:0, auto:m.id};
           PL.push(x); PLD[x.id] = x; }
         ids.push(x.id); } });
     AUFST[m.id][c] = ids; }); });
