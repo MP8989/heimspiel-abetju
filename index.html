@@ -2448,10 +2448,9 @@ function pstkSheet(s_){
     <div class="stk-big">${pstkHTML(x, true)}</div>
     <h3>${x.n}</h3><p class="sub" style="text-align:center;margin:-6px 0 12px">${POS[x.pos]}, Nr. ${x.nr} · ${c.n} · ${SP[x.sp || 'fussball'].n}</p>${info}
     ${(m => m ? `<p class="note">${x.auto ? 'Automatisch angelegt aus' : 'Steht in'} der Aufstellung für ${CLUBS[m.h].s} – ${CLUBS[m.g].s}, ${m.l.split(' · ')[1]}.</p>` : '')(aufstM(x.id))}
-    ${x.club === 'svf' && S.role === 'admin' ? `<div style="margin-top:12px">${admHead('Spielerprofile bestätigen', 'claim')}</div>` : ''}
     ${troCard(plTit(x.id), 'Trophäen')}
     <p class="eyebrow" style="margin-top:14px">Karriere · ${career(x.id, x.club, POS[x.pos]).tot.sp} Spiele</p>${careerHTML(x.id, x.club, POS[x.pos])}
-    ${S.claims[x.id] === 'ok' ? `<div class="sugg" style="margin-top:12px"><div class="tx"><b style="display:flex;align-items:center;gap:4px">${ic('check',14)} Profil vom Spieler bestätigt</b><span class="mut">${20 + x.pts + (S.follow[x.id] ? 1 : 0)} Fans folgen</span></div>${folBtn(x.id)}</div>`
+    ${S.claims[x.id] === 'ok' ? `<div class="sugg" style="margin-top:12px"><div class="tx"><b style="display:flex;align-items:center;gap:4px">${ic('check',14)} Profil vom Spieler übernommen</b><span class="mut">${20 + x.pts + (S.follow[x.id] ? 1 : 0)} Fans folgen</span></div>${folBtn(x.id)}</div>`
       : !S.player && !S.claims[x.id] ? `<p class="sub" style="margin-top:12px;text-align:center">Bist du das? <button class="lnk" style="color:var(--you);font-weight:700" data-act="claim-go" data-id="${x.id}">Profil beanspruchen</button></p>` : ''}</div>`;
 }
 const PL_CLUBS = [...new Set(PL.map(x => x.club))];
@@ -2702,7 +2701,7 @@ function fclubSheet(s){
     <p class="eyebrow" style="margin-top:18px">Dauerkarte 2026/27</p>
     ${mine ? `<p class="sub">Dein Platz:</p><div class="chips wrap" role="group" aria-label="Platz" style="margin-top:8px">${SEATS.map(x => `<button class="chip" data-act="dk-seat" data-v="${x}" aria-pressed="${T.seat === x}">${x}</button>`).join('')}</div>`
       : `<p class="sub">Deine Dauerkarte ist für ${CLUBS[T.club].s} hinterlegt. Du kannst sie auf diesen Verein umstellen, zum Beispiel nach einem Wechsel.</p><button class="btn" data-act="dk-club" data-k="${k}" style="margin-top:10px">Dauerkarte auf ${c.s} umstellen</button>`}
-    <p class="note">Im Prototyp ändert sich nur die Anzeige. In der echten App bestätigt der Verein die Änderung.</p></div>`;
+    <p class="note">Im Prototyp ändert sich nur die Anzeige.</p></div>`;
 }
 function ticketSheet(id){
   const t = TICKETS.find(x => x.id === id), c = CLUBS[t.club], hm = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
@@ -3014,7 +3013,7 @@ function tipMsg(){
 }
 // Admin-Einstellungen sitzen dort, wo sie wirken: Zahnrad an der Karte öffnet sie als Sheet
 const ADM = {poll:() => pollAdmin(), sds:() => sdsAdmin(), kasse:() => kasseAdmin(), spon:() => sponAdmin(), heft:() => heftUpCard(), wand:() => wandCard(),
-  ticket:() => ticketAdmin(), push:() => pushCard(), posts:() => cSugAdmin() + cAutoAdmin() + socialCard(), claim:() => claimAdmin(), helfer:() => helferAdmin()};
+  ticket:() => ticketAdmin(), push:() => pushCard(), posts:() => cSugAdmin() + cAutoAdmin() + socialCard(), helfer:() => hevForm() + helferAdmin()};
 const admCog = k => S.role === 'admin' ? `<button class="ib adm-cog" data-act="adm" data-k="${k}" aria-label="Einstellungen (nur Admins)" title="Einstellungen (nur Admins)">${ic('cog',18)}</button>` : '';
 const admHead = (t, k) => `<div class="adm-h"><p class="eyebrow">${t}</p>${admCog(k)}</div>`;
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${S.chat.length + 307} Nachrichten`, 'poll')}
@@ -3159,19 +3158,36 @@ function pushCard(){
     <h3 class="sec-t" style="margin-top:16px">Zuletzt gesendet</h3>
     ${pushList().map(([t,k,w,r]) => `<div class="tl"><span class="medal" style="width:32px;height:32px">${ic('bell',16)}</span><div class="tx"><b>${esc(t)}</b><span>${AUD.find(x => x[0] === k)[1]} · ${AUD.find(x => x[0] === k)[2]} Empfänger · ${w} · ${r ? r + ' % geöffnet' : 'wird zugestellt'}</span></div></div>`).join('')}</section>`;
 }
+const HEV = [{id:'he1', t:'Arbeitseinsatz Platzpflege', d:'2027-01-09', z:'10:00', o:'Sportplatz am Hang', h:3, need:8, have:['kai','lena','tobi']}];
+const HEV_T = [['Arbeitseinsatz','Arbeitseinsatz Platzpflege',3], ['Vereinsfest','Aufbau Vereinsfest',4], ['Jugendturnier','Jugendturnier: Kuchen und Kasse',5], ['Fahrdienst','Fahrdienst zum Auswärtsspiel',2]];
+const isoDay = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const hevDay = d => new Date(d + 'T12:00').toLocaleDateString('de-DE', {weekday:'short', day:'numeric', month:'short'});
+const hevRows = admin => HEV.map(e => { const h = e.have.concat(S.helf[e.id] ? ['du'] : []), free = e.need - h.length;
+  return `<div class="sugg"><div class="tx"><b>${esc(e.t)} · ${e.h} Std.</b><span class="mut">${hevDay(e.d)} · ${e.z} Uhr · ${esc(e.o)}<br>${h.length} von ${e.need}${free > 0 ? ` · noch ${free} gesucht` : ' · voll besetzt'}</span>
+    ${h.length ? `<span class="kudos" style="margin:4px 0 0"><span class="avs">${h.slice(0, 6).map(k => av(k,22)).join('')}</span></span>` : ''}</div>
+    ${admin ? `<button class="lnk" data-act="hev-del" data-id="${e.id}">Löschen</button>`
+      : `<button class="fol" data-act="helf" data-id="${e.id}" data-n="${esc(e.t)}" data-d="${hevDay(e.d)}" aria-pressed="${!!S.helf[e.id]}"${free <= 0 && !S.helf[e.id] ? ' disabled' : ''}>${S.helf[e.id] ? ic('check',14) + 'Eingetragen' : free > 0 ? 'Ich helfe' : 'Voll'}</button>`}</div>`; }).join('');
+function hevForm(){
+  const d = new Date(); d.setDate(d.getDate() + ((13 - d.getDay()) % 7 || 7));
+  return `<section class="card pad"><p class="eyebrow">Helfer-Event einstellen</p><h2 class="sec-t">Wofür braucht ihr Hilfe?</h2>
+    <div class="chips wrap" role="group" aria-label="Vorlage wählen" style="margin-top:10px">${HEV_T.map(([k, t, h]) => `<button class="chip" data-act="hev-tpl" data-t="${t}" data-h="${h}">${k}</button>`).join('')}</div>
+    <div class="form" style="margin-top:12px">
+      <label for="hev-t">Was<input id="hev-t" maxlength="60" placeholder="z. B. Arbeitseinsatz Platzpflege"></label>
+      <label for="hev-d">Datum<input id="hev-d" type="date" min="${isoDay(new Date())}" value="${isoDay(d)}"></label>
+      <label for="hev-z">Beginn<input id="hev-z" type="time" value="10:00"></label>
+      <label for="hev-o">Ort<input id="hev-o" maxlength="60" value="Sportplatz am Hang"></label>
+      <label for="hev-n">Wie viele Helfer<input id="hev-n" type="number" min="1" max="50" value="6" inputmode="numeric"></label>
+      <label for="hev-h">Stunden pro Helfer<select id="hev-h">${[1, 2, 3, 4, 5, 6, 8].map(n => `<option${n === 3 ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
+      <button class="btn" data-act="hev-go">Einstellen und Helfer fragen</button></div>
+    <p class="note">Das Event steht danach auf der Team-Seite unter „Helfer gesucht“. Fans mit „Ich helfe gern“ (zurzeit 34) bekommen eine Mitteilung.</p>
+    ${HEV.length ? `<p class="eyebrow" style="margin-top:16px">Eure Helfer-Events</p>${hevRows(true)}` : ''}</section>`;
+}
 const helferAdmin = () => { const open = DIENSTE.map(dienst).reduce((n, d) => n + Math.max(0, d.free), 0);
   return `<section class="card pad"><p class="eyebrow">Helferliste · ${HELF_SPIEL}</p><h2 class="sec-t">${open ? `${open} ${open === 1 ? 'Helfer fehlt' : 'Helfer fehlen'} noch` : 'Alle Schichten besetzt'}</h2>
     <p class="sub">Fans tragen sich auf der Vereinsseite selbst ein.</p>${helferRows(true)}
     <p class="eyebrow" style="margin-top:16px">Helfer der Saison · bestätigte Stunden</p>
     ${[['kai',31], ['lena',18], ['du',hstSum('ok')], ['tobi',12], ['mia',9]].sort((x, y) => y[1] - x[1]).map(([k, h], i) => `<div class="tl"><b style="width:18px">${i + 1}.</b>${av(k,28)}<div class="tx"><b>${k === 'du' ? 'Du' : PEOPLE[k].n}</b></div><b>${h} Std.</b></div>`).join('')}
     ${open ? `<button class="btn" style="margin-top:12px" data-act="helfer">Fehlende Helfer anfragen</button><p class="sub" style="margin-top:8px">Geht nur an Fans, die im Profil „Ich helfe gern“ eingeschaltet haben, zurzeit 34. Alle anderen bekommen nie eine Anfrage.</p>` : ''}</section>`; };
-function claimAdmin(){
-  const req = Object.keys(S.claims).filter(id => S.claims[id] === 'req' && PLD[id].club === 'svf'), sv = PL.filter(x => x.club === 'svf'), on = sv.filter(x => S.claims[x.id] === 'ok').length;
-  return `<section class="card pad"><p class="eyebrow">Spielerprofile · ${on} von ${sv.length} im Kader</p><h2 class="sec-t">${req.length ? `${req.length} ${req.length === 1 ? 'Anfrage' : 'Anfragen'} zum Bestätigen` : 'Keine offenen Anfragen'}</h2>
-    ${req.map(id => { const x = PLD[id], me = S.player && S.player.id === id;
-      return `<div class="req">${ini(x.n, CLUBS.svf.c1, 36)}<div class="tx"><b>${x.n}</b><br><span class="mut">${POS[x.pos]}, Nr. ${x.nr} · Konto: ${me ? PEOPLE.du.n : x.n}</span></div><button class="btn" data-act="claim-ok" data-id="${id}">Bestätigen</button><button class="btn ghost" data-act="claim-no" data-id="${id}">Nein</button></div>`; }).join('')}
-    <p class="sub" style="margin-top:10px">Bestätige nur, wer wirklich im Kader steht. Im Zweifel kurz beim Trainer nachfragen.</p></section>`;
-}
 const clubSp = c => Object.keys(LG).find(k => LG[k].t.includes(c));
 const myClubs = () => ['svf', ...NET.vereine.map(x => x.k).filter(k => S.follow[k])];
 function myBar(){
@@ -3215,7 +3231,9 @@ function clubScreen(){
         row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${TEAMS.find(t => t[0] === e.tm)[1]} · ${e.s} · ${e.km}</span></div>${evBtn(e, i)}</div>`;
         return L.filter(([e]) => e.tm === T[0]).map(row).join('') + `<p class="eyebrow" style="margin-top:16px">Weitere Spiele im Verein</p>` + L.filter(([e]) => e.tm !== T[0]).map(row).join(''); })()}
       <div class="ev"><div class="date"><small>DEZ</small><b>12</b></div><div class="tx"><b>Jahreshauptversammlung</b><span>Sportheim am Hang · 19:30 · für alle Mitglieder</span></div></div></section>
-    ${helf ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}<p class="sub">Jede Schicht zählt als Helferstunden, sobald jemand aus derselben Schicht oder der Verein sie bestätigt. Dazu gibt es eine Bratwurst.</p>${helferRows(false)}
+    ${helf ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}<p class="sub">Jede Schicht zählt als Helferstunden, sobald jemand aus derselben Schicht sie bestätigt. Dazu gibt es eine Bratwurst.</p>${helferRows(false)}
+      ${HEV.length ? `<p class="eyebrow" style="margin-top:16px">Weitere Helfer-Einsätze</p>${hevRows(false)}` : ''}
+      ${S.role === 'admin' ? '<button class="btn ghost" style="margin-top:12px" data-act="adm" data-k="helfer">+ Helfer-Event einstellen</button>' : ''}
       <button class="lnk-r" data-act="pf-all" data-k="helfC" aria-expanded="${!!S.pfAll.helfC}">${ic('check',16)} Deine Helferstunden: ${hstSum('ok')} Std. bestätigt${S.hstReq.length ? ` · ${S.hstReq.length} Anfrage zum Bestätigen` : ''}</button></section>${S.pfAll.helfC ? helfCard() : ''}` : ''}
   </div>`;
 }
@@ -4075,7 +4093,7 @@ function lgBody(k, t, me){
   else if (t === 'tor'){ const list = lgScorers(k);
     body = `<table class="lb"><thead><tr><th>#</th><th>Spieler</th><th>${L.u}</th></tr></thead><tbody>
       ${list.map((x, i) => `<tr class="${x.c === me ? 'me' : ''}"><td>${i + 1}</td><td>${crest(x.c,20)}<span class="lg-n">${x.id ? `<button class="lnk" data-act="pstk" data-id="${x.id}">${x.n}</button>` : x.n}<small>${CLUBS[x.c].s}</small></span></td><td><b>${x.g}</b></td></tr>`).join('')}</tbody></table>
-      <p class="note">${L.u} zählen, wenn Fans sie am Platz melden und der Verein sie bestätigt. Fehlt eins? Beim nächsten Spiel unter „Vor Ort“ melden.</p>`; }
+      <p class="note">${L.u} zählen, wenn Fans sie am Platz melden und zwei weitere Fans sie bestätigen. Fehlt eins? Beim nächsten Spiel unter „Vor Ort“ melden.</p>`; }
   else if (t === 'zus') body = zusBody(k, me);
   else { const live = k === S.sport && R.st === 'live';
     body = `<div class="lg-md"><button class="icon-b" data-act="lg-md" data-d="-1" aria-label="Spieltag zurück"${md <= 1 ? ' disabled' : ''}>‹</button><div><b>${md}. Spieltag</b><span>${lgDate(k, md)}${md === LG_MD ? ' · aktuell' : md < LG_MD ? '' : ' · kommt noch'}</span></div><button class="icon-b" data-act="lg-md" data-d="1" aria-label="Spieltag vor"${md >= LG_LAST ? ' disabled' : ''}>›</button></div>
@@ -4116,7 +4134,7 @@ const SICHT = [['oeffentlich','Öffentlich'], ['freunde','Nur Freunde'], ['priva
 const alter = j => 2026 - +j;
 // Rollen: Fan ist man immer; Spieler, Trainer und Vereinsadmin schalten eigene Bereiche frei
 const RL = [['fan','Fan','users','Spiele besuchen, tippen, sammeln. Bist du immer.'], ['spieler','Spieler','ball','Laufbahn, Pokale und Wechselstatus im Profil.'],
-  ['trainer','Trainer','flag','Deine Mannschaft, Bilanz und Laufbahn als Coach.'], ['admin','Vereinsadmin','cog','Vereinsansicht: Spieltag steuern, als Verein posten, Zahlen zu euren Fans. Der Verein bestätigt dich.']];
+  ['trainer','Trainer','flag','Deine Mannschaft, Bilanz und Laufbahn als Coach.'], ['admin','Vereinsadmin','cog','Vereinsansicht: Spieltag steuern, als Verein posten, Zahlen zu euren Fans.']];
 const hasR = r => r === 'fan' || (S.konto?.rollen || []).includes(r);
 function setRollen(r){
   r = ['fan', ...r.filter(x => x !== 'fan')];
@@ -4198,8 +4216,7 @@ function kontoScreen(){
         <label for="reg-plz">PLZ (optional)<input id="reg-plz" pattern="\\d{5}" maxlength="5" inputmode="numeric" autocomplete="postal-code" value="${esc(v.plz || '')}"></label></div>
       <label for="reg-ort">Wohnort (optional)<input id="reg-ort" maxlength="60" autocomplete="address-level2" value="${esc(v.ort || '')}"></label>
       <label class="chk reg-eltern" ${v.jahr && alter(v.jahr) < 16 ? '' : 'hidden'}><input type="checkbox" id="reg-eltern" ${v.eltern ? 'checked' : ''}> Ein Elternteil ist einverstanden (unter 16 Jahren nötig). Dein Profil bleibt dann privat.</label>
-      <fieldset class="reg-f"><legend>Ich bin</legend><div class="chips wrap">${ROLLEN.map(([r, l]) => `<label class="chip"><input type="checkbox" name="reg-r" value="${r}"${v.rollen.includes(r) ? ' checked' : ''}> ${l}</label>`).join('')}</div>
-        <small>Spieler, Trainer und Vereinsadmin bestätigt der Verein, bevor es im Profil steht.</small></fieldset>
+      <fieldset class="reg-f"><legend>Ich bin</legend><div class="chips wrap">${ROLLEN.map(([r, l]) => `<label class="chip"><input type="checkbox" name="reg-r" value="${r}"${v.rollen.includes(r) ? ' checked' : ''}> ${l}</label>`).join('')}</div></fieldset>
       <label class="chk"><input type="checkbox" id="reg-geo" ${v.standort ? 'checked' : ''}> Standort für den Check-in am Platz nutzen</label>
       <label class="chk"><input type="checkbox" id="reg-news" ${v.news ? 'checked' : ''}> Neuigkeiten von meinem Verein per E-Mail</label>
       ${k ? '' : '<label class="chk"><input type="checkbox" id="reg-agb" required> Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung. *</label>'}
@@ -4393,7 +4410,7 @@ function claimList(){
   const k = S.claimClub, pls = PL.filter(x => x.club === k);
   return `<div class="chips tchips" style="margin-top:12px">${PL_CLUBS.map(c => `<button class="chip" data-act="claim-club" data-id="${c}" aria-pressed="${k === c}">${crest(c,16)}${CLUBS[c].s}</button>`).join('')}</div>
     ${pls.map(x => { const st = S.claims[x.id];
-      return `<div class="sugg">${ini(x.n, CLUBS[x.club].c1, 40)}<div class="tx"><b>${x.n}</b><span class="mut">${POS[x.pos]}, Nr. ${x.nr} · ${SP[x.sp || 'fussball'].n}</span></div>${st === 'ok' ? `<span class="mut" style="display:flex;align-items:center;gap:4px">${ic('check',14)} hat ein Profil</span>` : st === 'req' ? '<span class="mut">Anfrage läuft</span>' : `<button class="fol" data-act="claim" data-id="${x.id}">Das bin ich</button>`}</div>`; }).join('')}`;
+      return `<div class="sugg">${ini(x.n, CLUBS[x.club].c1, 40)}<div class="tx"><b>${x.n}</b><span class="mut">${POS[x.pos]}, Nr. ${x.nr} · ${SP[x.sp || 'fussball'].n}</span></div>${st === 'ok' ? `<span class="mut" style="display:flex;align-items:center;gap:4px">${ic('check',14)} hat ein Profil</span>` : `<button class="fol" data-act="claim" data-id="${x.id}">Das bin ich</button>`}</div>`; }).join('')}`;
 }
 /* ---------- Karriere: Leistungsdaten je Saison und Verein, Meilensteine ---------- */
 // Seit 2025/26 aus den Spielberichten in der App, ältere Saisons hat der Verein aus seinem Archiv eingetragen.
@@ -4543,7 +4560,7 @@ function splSheet(){
       <label for="spl-wx">Wechsel<select id="spl-wx">${opt([['zu','Kein Wechsel geplant'], ['offen','Offen für Gespräche'], ['sucht','Suche neue Herausforderung']], S.wx.spieler.st)}</select></label>
       <button class="btn" data-act="spl-save">Eintragen</button>
       ${S.lauf.some(l => l.r === 'spieler') ? '<button class="btn ghost" data-act="spl-lauf">Nur meine Laufbahn ansehen</button>' : ''}</div>
-    <p class="note">Den Wechselstatus sehen nur bestätigte Admins anderer Vereine.</p></div>`;
+    <p class="note">Den Wechselstatus sehen nur Admins anderer Vereine.</p></div>`;
 }
 // Fan, Spieler und Trainer stehen als Status nebeneinander; der gewählte öffnet seinen Bereich mit der Laufbahn
 function profStatus(){
@@ -4554,19 +4571,19 @@ function profStatus(){
     const sub = r === 'fan' ? titel('du')[1] : x === 'aktiv' ? WX_ICH[S.wx[r].st] : x === 'ehem' ? 'Ehemalig' : '';
     return `<button class="pst${on ? ' on' : ''}${x ? '' : ' off'}" role="tab" aria-selected="${on}" data-act="proftab" data-t="${r}"${x ? '' : ` title="${r === 'spieler' ? 'Mannschaft und Position eintragen' : 'Trainerlaufbahn eintragen'}"`}><b>${x ? '' : '+ '}${t}</b>${sub ? `<small>${sub}</small>` : ''}</button>`; }).join('');
 }
-// Helferstunden: zählen erst, wenn ein anderer Nutzer aus derselben Schicht oder ein Vereinsadmin bestätigt
+// Helferstunden: zählen erst, wenn ein anderer Nutzer aus derselben Schicht bestätigt
 const hstSum = st => S.hst.filter(x => x.st === st).reduce((n, x) => n + x.h, 0);
 function helfCard(){
   const ok = hstSum('ok'), plan = DIENSTE.filter(([id]) => S.helf[id]);
-  const row = x => `<div class="tl">${ic(x.st === 'ok' ? 'check' : 'calendar',18)}<div class="tx"><b>${x.n} · ${x.h} Std.</b><span>${x.d} ${x.g}<br>${x.st === 'ok' ? `Bestätigt von ${first(x.by)}` : x.st === 'frag' ? `Wartet auf ${x.by === 'verein' ? 'den Verein' : first(x.by)}` : 'Noch nicht bestätigt'}</span></div>
-    ${x.st === 'offen' ? `<div class="hst-b">${x.mit.map(k => `<button class="fol" data-act="hst-ask" data-id="${x.id}" data-k="${k}">${first(k)} fragen</button>`).join('')}<button class="lnk" data-act="hst-ask" data-id="${x.id}" data-k="verein">Verein fragen</button></div>` : ''}</div>`;
+  const row = x => `<div class="tl">${ic(x.st === 'ok' ? 'check' : 'calendar',18)}<div class="tx"><b>${x.n} · ${x.h} Std.</b><span>${x.d} ${x.g}<br>${x.st === 'ok' ? `Bestätigt von ${first(x.by)}` : x.st === 'frag' ? `Wartet auf ${first(x.by)}` : 'Noch nicht bestätigt'}</span></div>
+    ${x.st === 'offen' ? `<div class="hst-b">${x.mit.map(k => `<button class="fol" data-act="hst-ask" data-id="${x.id}" data-k="${k}">${first(k)} fragen</button>`).join('')}</div>` : ''}</div>`;
   return `<section class="card pad" id="helfer"><p class="eyebrow">Ehrenamt · Saison 2026/27</p><h2 class="sec-t">${ok} Helferstunden bestätigt</h2>
     ${ok < 10 ? `<div class="bar"><i style="width:${ok * 10}%"></i></div><p class="note" style="margin-top:6px">Noch ${10 - ok} Stunden bis zum Abzeichen „Ehrenamt“.</p>` : '<p class="sub">Abzeichen „Ehrenamt“ freigeschaltet.</p>'}
     ${S.hstReq.map(q => `<div class="hst-q"><p>${av(q.who,28)} <span><b>${first(q.who)}</b> bittet dich: ${q.h} Std. ${q.n} am ${q.d} bestätigen. Ihr wart in derselben Schicht eingetragen.</span></p>
       <div class="gbtns" style="margin-top:8px"><button class="btn sm" data-act="hst-ok" data-id="${q.id}">Bestätigen</button><button class="btn sm ghost" data-act="hst-no" data-id="${q.id}">War nicht dabei</button></div></div>`).join('')}
     ${S.hst.slice().reverse().slice(0, S.pfAll.helf ? 99 : 2).map(row).join('')}
     ${(S.pfAll.helf ? plan : []).map(([id, n]) => `<div class="tl">${ic('calendar',18)}<div class="tx"><b>${n} · ${HSTD[id]} Std.</b><span>Geplant: ${HELF_SPIEL}<br>Zählt nach der Schicht, sobald jemand bestätigt</span></div></div>`).join('')}
-    ${S.pfAll.helf ? '<p class="note">Bestätigen kann nur, wer in derselben Schicht eingetragen war, oder ein Admin des Vereins. Sich selbst bestätigen geht nicht.</p>' : ''}
+    ${S.pfAll.helf ? '<p class="note">Bestätigen kann nur, wer in derselben Schicht eingetragen war. Sich selbst bestätigen geht nicht.</p>' : ''}
     ${S.hst.length > 2 || plan.length ? `<button class="pf-more" data-act="pf-all" data-k="helf" aria-expanded="${!!S.pfAll.helf}">${S.pfAll.helf ? 'Weniger anzeigen' : 'Alle Einsätze anzeigen'}</button>` : ''}</section>`;
 }
 function pokaleRow(r){
@@ -4606,7 +4623,7 @@ function laufCard(r){
     <p class="sub">${E.length ? `${E.length} ${E.length === 1 ? 'Pokal steht' : 'Pokale stehen'} oben unter „Deine Pokale als ${lfRole(r)}“.` : `Meister, Aufstieg, Torschützenkönig: Jeder Erfolg steht als Pokal oben in diesem Reiter.`}</p>
     ${erForm || (L.length ? `<div class="gbtns"><button class="btn sm ghost" data-act="erf-open" data-r="${r}">${ic('trophy',16)} Erfolg hinzufügen</button></div>` : '<p class="note">Erfolge kannst du eintragen, sobald du eine Station angelegt hast.</p>')}</section>`;
 }
-// Wechselstatus: offen für eine neue Herausforderung; sehen nur bestätigte Admins anderer Vereine
+// Wechselstatus: offen für eine neue Herausforderung; sehen nur Admins anderer Vereine
 const LIGEN = ['Regionalliga', 'Bayernliga', 'Landesliga', 'Bezirksliga', 'Kreisliga', 'Kreisklasse', 'A-Klasse', 'B-Klasse'];
 const WX_ST = [['zu', 'Kein Wechsel geplant'], ['offen', 'Offen für Gespräche'], ['sucht', 'Sucht neue Herausforderung']];
 const WX_F = {spieler:['Position', ['Tor', 'Abwehr', 'Mittelfeld', 'Sturm']], trainer:['Mannschaft', ['Herren', 'Frauen', 'Jugend', 'Torwarttraining']]};
@@ -4620,7 +4637,7 @@ function wxCard(r){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${sel('km', 'Umkreis in km', ['10', '20', '30', '50', '100'])}${sel('ab', 'Wechsel ab', ['sofort', 'Winterpause 2026/27', 'Sommer 2027'])}</div></div>
       <p class="eyebrow" style="margin-top:14px">So sehen es Admins anderer Vereine</p>
       <div class="tl">${av('du',36)}<div class="tx"><b>${PEOPLE.du.n} · ${lfRole(r)}</b><span>${wxSt(w.st)}<br>${wxLine(r, w)}</span></div></div>`}
-    <p class="note">${ic('shield',14)} Nur bestätigte Admins anderer Vereine sehen deinen Status. ${CLUBS[club].n}, deine Mitspieler und Fans sehen ihn nicht. Admins schreiben dir über die App, deine Kontaktdaten bleiben verborgen.</p></section>`;
+    <p class="note">${ic('shield',14)} Nur Admins anderer Vereine sehen deinen Status. ${CLUBS[club].n}, deine Mitspieler und Fans sehen ihn nicht. Admins schreiben dir über die App, deine Kontaktdaten bleiben verborgen.</p></section>`;
 }
 // Cockpit: Wechselbörse mit Spielern und Trainern anderer Vereine
 const WX_DEMO = [{n:'Marco Feldner', c:'#2B6CB0', club:'tsk', r:'spieler', st:'sucht', w:{f:'Sturm', liga:'Kreisklasse', km:'20', ab:'Sommer 2027'}},
@@ -4681,16 +4698,15 @@ const askShare = id => { if (S.asked[id] || !arenaErf().some(x => x.id === id)) 
 function trainerTab(){
   const t = S.trainer;
   if (!t) return `<section class="card pad"><p class="eyebrow">Trainerprofil</p><h2 class="sec-t">Trainierst du eine Mannschaft?</h2>
-    <p class="sub">Als Trainer siehst du die Zahlen deiner Spieler, planst das Training und schreibst der Mannschaft. Der Verein bestätigt, dass du es bist.</p>
+    <p class="sub">Als Trainer siehst du die Zahlen deiner Spieler, planst das Training und schreibst der Mannschaft.</p>
     <div class="form" style="margin-top:14px">
       <label for="tr-club">Verein<select id="tr-club">${['svf','tsk','asv','djk'].map(k => `<option value="${k}">${CLUBS[k].n}</option>`).join('')}</select></label>
       <label for="tr-team">Mannschaft<select id="tr-team"><option>1. Mannschaft</option><option>2. Mannschaft</option><option>A-Jugend</option><option>D-Jugend</option><option>Frauen</option></select></label>
-      <button class="btn" data-act="tr-save">Speichern und vom Verein bestätigen lassen</button></div></section>`;
+      <button class="btn" data-act="tr-save">Speichern</button></div></section>`;
   const c = CLUBS[t.club], row = lgTable('fussball').find(r => r.k === t.club), rk = lgRank('fussball', t.club), n = row.w + row.d + row.l;
   const kader = PL.filter(x => x.club === t.club).map(x => ({x, r:career(x.id, x.club, POS[x.pos]).rows.slice(-1)[0]})).sort((a, b) => b.r.g - a.r.g || b.r.sp - a.r.sp);
   const tr = S.trZu;
-  return `<section class="card pad"><div class="act-h">${crest(t.club,44)}<div class="who"><b>Trainer · ${t.team}</b><span>${c.n}</span></div></div>
-      <p class="${t.ok ? 'cs-ok' : 'note'}">${t.ok ? ic('check',15) + ' Vom Verein bestätigt' : 'Wartet auf Bestätigung durch den Verein. Bis dahin sieht nur du diese Seite.'}</p></section>
+  return `<section class="card pad"><div class="act-h">${crest(t.club,44)}<div class="who"><b>Trainer · ${t.team}</b><span>${c.n}</span></div></div></section>
     <section class="card pad"><p class="eyebrow">Bilanz · Saison 2026/27</p><h2 class="sec-t">${rk}. Platz · ${row.p} Punkte</h2>
       <div class="tot"><div><span>Siege</span><b>${row.w}</b></div><div><span>Unentschieden</span><b>${row.d}</b></div><div><span>Niederlagen</span><b>${row.l}</b></div><div><span>Punkte je Spiel</span><b>${(row.p / n).toFixed(2).replace('.', ',')}</b></div></div></section>
     <section class="card pad"><p class="eyebrow">Training diese Woche</p>
@@ -4709,14 +4725,14 @@ function trainerTab(){
 function playerTab(){
   const pl = S.player;
   if (!pl) return `<section class="card pad"><p class="eyebrow">Spielerprofil</p><h2 class="sec-t">Spielst du selbst?</h2>
-    <p class="sub">Dein Verein hat seinen Kader schon in der App. Such dich raus und tippe auf „Das bin ich“. Der Verein bestätigt, dass du es bist. Danach können Fans dir folgen, und du siehst deine Punkte aus der Fan-Liga.</p>
+    <p class="sub">Dein Verein hat seinen Kader schon in der App. Such dich raus und tippe auf „Das bin ich“. Danach können Fans dir folgen, und du siehst deine Punkte aus der Fan-Liga.</p>
     ${claimList()}
     ${S.playerForm ? `<div class="form" style="margin-top:14px">
       <label for="pl-club">Verein<select id="pl-club">${['svf','tsk','asv','djk'].map(k => `<option value="${k}">${CLUBS[k].n}</option>`).join('')}</select></label>
       <label for="pl-team">Mannschaft<select id="pl-team"><option>1. Mannschaft</option><option selected>2. Mannschaft</option><option>Alte Herren</option><option>Frauen</option></select></label>
       <label for="pl-pos">Position<select id="pl-pos"><option>Tor</option><option>Abwehr</option><option selected>Mittelfeld</option><option>Sturm</option></select></label>
       <label for="pl-nr">Rückennummer<input id="pl-nr" type="number" min="1" max="99" value="8" inputmode="numeric"></label>
-      <button class="btn" data-act="pl-save">Speichern und vom Verein bestätigen lassen</button>
+      <button class="btn" data-act="pl-save">Speichern</button>
     </div>` : `<p class="sub" style="margin-top:14px">Nicht im Kader? <button class="lnk" style="color:var(--you);font-weight:700" data-act="pl-open">Profil neu anlegen</button></p>`}
     <p class="sub" style="margin-top:8px">Unter 16 Jahren nur mit Zustimmung der Eltern. Solche Profile sind nicht öffentlich.</p>
   </section>`;
@@ -4725,15 +4741,14 @@ function playerTab(){
   const card = `${tit.length ? `<section class="card pad"><p class="eyebrow">Deine Trophäen als Spieler</p>${troShelf(tit)}</section>` : ''}<section class="card pad"><div class="pcard" style="--c:${CLUBS[pl.club].c1}">
       <div class="pc-top"><span class="pc-nr">${pl.nr}</span>${crest(pl.club,44)}</div>
       <div class="pc-name">${x ? x.n : PEOPLE.du.n}</div><div class="pc-sub">${pl.pos} · ${pl.team}<br>${CLUBS[pl.club].n}</div>
-      <div class="pc-ok">${ok ? '✓ Vom Verein bestätigt' : 'Wartet auf Bestätigung durch den Verein'}</div></div>
-      ${ok ? '' : '<p class="note">Der Verein bestätigt dein Profil. Bis dahin sieht nur du dein Profil.</p>'}</section>`;
+      <div class="pc-ok">✓ Profil aktiv</div></div></section>`;
   if (!x) return card + careerCard('du', pl.club, pl.pos) + msCard('du', pl.club, pl.pos) + playerStats(pl);
   const mates = PL.filter(y => y.club === x.club), on = mates.filter(y => S.claims[y.id] === 'ok').length;
   return card + careerCard(x.id, x.club, POS[x.pos]) + msCard(x.id, x.club, POS[x.pos]) + `<section class="card pad"><p class="eyebrow">Saison 2026/27 · Fan-Liga</p>
       <div class="tot"><div><span>Leistungspunkte</span><b>${x.pts}</b><span>letzter Spieltag: ${x.last}</span></div><div><span>In Fan-Teams aufgestellt</span><b>${x.pts * 4}</b><span>diese Woche</span></div>
         <div><span>Im Album eingeklebt</span><b>${x.pts * 3 + 7}</b><span>bei Fans</span></div><div><span>Spieler des Spiels</span><b>${Math.round(x.pts / 2)}</b><span>Stimmen</span></div></div>
-      <p class="sub" style="margin-top:10px">Die Punkte kommen aus Ereignissen, die Fans am Platz melden und der Verein bestätigt. Dich selbst kannst du nicht in dein Fan-Team stellen.</p></section>
-    <section class="card pad"><p class="eyebrow">Hol deine Leute in die App</p><h2 class="sec-t">${ok ? `${20 + x.pts} Fans folgen dir` : 'Fans können dir nach der Bestätigung folgen'}</h2>
+      <p class="sub" style="margin-top:10px">Die Punkte kommen aus Ereignissen, die Fans am Platz melden und andere Fans bestätigen. Dich selbst kannst du nicht in dein Fan-Team stellen.</p></section>
+    <section class="card pad"><p class="eyebrow">Hol deine Leute in die App</p><h2 class="sec-t">${20 + x.pts} Fans folgen dir</h2>
       <p class="sub">Wer über deinen Link kommt, folgt dir automatisch und bekommt eine Mitteilung, wenn du spielst.</p>
       <button class="btn" style="margin-top:12px" data-act="share">Meinen Link teilen</button></section>
     <section class="card pad"><p class="eyebrow">Deine Mannschaft · ${on} von ${mates.length} mit Profil</p>
@@ -4981,17 +4996,23 @@ document.addEventListener('click', e => {
   if (a === 'arena'){ const t = b.dataset.t; if (t === 'album' || t === 'duelle') location.hash = t; else if (t === 'fc'){ S.sheet = {t:'fc'}; render(); } else { S.ligaTab = t; S.elf.pick = null; location.hash = 'liga'; } return; }
   if (a === 'claim-club'){ S.claimClub = b.dataset.id; render(); return; }
   if (a === 'claim'){ const x = PLD[b.dataset.id];
-    S.player = {id:x.id, club:x.club, pos:POS[x.pos], team:'1. Mannschaft', nr:x.nr}; S.claims[x.id] = 'req'; render();
-    toast(`Anfrage an ${CLUBS[x.club].s} geschickt. Der Verein bestätigt dein Profil.`);
-    setTimeout(() => { if (S.claims[x.id] !== 'req') return; S.claims[x.id] = 'ok'; if (['du','verein'].includes(current())) render(); toast(`${CLUBS[x.club].s} hat bestätigt: Das Profil von ${x.n} gehört jetzt dir`); }, 4000);
+    S.player = {id:x.id, club:x.club, pos:POS[x.pos], team:'1. Mannschaft', nr:x.nr}; S.claims[x.id] = 'ok'; render();
+    toast(`Das Profil von ${x.n} gehört jetzt dir. Fans können dir folgen.`);
     return; }
-  if (a === 'claim-ok' || a === 'claim-no'){ const id = b.dataset.id, n = PLD[id].n;
-    if (a === 'claim-ok') S.claims[id] = 'ok'; else { delete S.claims[id]; if (S.player && S.player.id === id) S.player = null; }
-    render(); toast(a === 'claim-ok' ? `${n} bestätigt. Das Konto bekommt eine Mitteilung.` : `Abgelehnt. Das Konto bekommt eine Mitteilung.`); return; }
   if (a === 'claim-go'){ S.sheet = null; S.profTab = 'spieler'; S.claimClub = PLD[b.dataset.id].club; if (current() === 'du') render(); else location.hash = 'du'; return; }
   if (a === 'team-inv'){ toast('Link kopiert. Füg ihn in eure Mannschaftsgruppe ein.'); return; }
   if (a === 'helf'){ const id = b.dataset.id; S.helf[id] = !S.helf[id]; keepRender();
-    toast(S.helf[id] ? `Danke! Du stehst am 13. Dezember für ${b.dataset.n} drin.` : 'Ausgetragen. Der Verein bekommt Bescheid.'); return; }
+    toast(S.helf[id] ? `Danke! Du stehst am ${b.dataset.d || '13. Dezember'} für ${b.dataset.n} drin.` : 'Ausgetragen. Der Verein bekommt Bescheid.'); return; }
+  if (a === 'hev-tpl'){ $('#hev-t').value = b.dataset.t; $('#hev-h').value = b.dataset.h; $('#hev-t').focus(); return; }
+  if (a === 'hev-go'){ const t = $('#hev-t').value.trim(), d = $('#hev-d').value, n = parseInt($('#hev-n').value, 10);
+    if (!t){ toast('Bitte eintragen, wofür ihr Hilfe braucht'); $('#hev-t').focus(); return; }
+    if (!d || d < isoDay(new Date())){ toast('Bitte ein Datum ab heute wählen'); return; }
+    if (!(n >= 1 && n <= 50)){ toast('Bitte 1 bis 50 Helfer angeben'); return; }
+    const e = {id:'he' + Date.now(), t, d, z:$('#hev-z').value || '10:00', o:$('#hev-o').value.trim() || 'Sportplatz am Hang', h:+$('#hev-h').value, need:n, have:[]};
+    HEV.unshift(e); keepRender(); toast(`${t} eingestellt. 34 Fans mit „Ich helfe gern“ bekommen eine Mitteilung.`);
+    setTimeout(() => { e.have.push('mia'); if (S.sheet || current() === 'club') keepRender(); }, 2500); return; }
+  if (a === 'hev-del'){ const i = HEV.findIndex(e => e.id === b.dataset.id), e = HEV[i]; HEV.splice(i, 1); keepRender();
+    toast(e.have.length ? `${e.t} gelöscht. ${e.have.length} eingetragene Helfer bekommen Bescheid.` : `${e.t} gelöscht`); return; }
   if (a === 'push-aud'){ S.pushAud = b.dataset.k; keepRender(); return; }
   if (a === 'push-send'){ const t = $('#push-txt').value.trim(), au = AUD.find(x => x[0] === S.pushAud);
     if (!t){ toast('Schreib zuerst einen Text'); return; }
@@ -5009,7 +5030,7 @@ document.addEventListener('click', e => {
     const neu = v === 'admin' && !hasR('admin'); if (neu) setRollen([...(S.konto.rollen || []), 'admin']); S.role = v; S.sheet = null;
     if (v === 'fan' && current() === 'verein') location.hash = '#du';
     if (v === 'admin' && ['arena','aufzeichnen','du','album','duelle','liga'].includes(current())) location.hash = '#feed';
-    toast(v === 'admin' ? (neu ? 'Admin-Rolle aktiviert (Prototyp). Im echten Betrieb bestätigt der Verein.' : 'Vereinsansicht: du handelst jetzt als SV Frankenhöhe') : 'Deine Ansicht: so sehen dich alle anderen'); render(); return; }
+    toast(v === 'admin' ? (neu ? 'Admin-Rolle aktiviert. Du handelst jetzt als SV Frankenhöhe' : 'Vereinsansicht: du handelst jetzt als SV Frankenhöhe') : 'Deine Ansicht: so sehen dich alle anderen'); render(); return; }
   if (a === 'td'){ S.todo = S.todo || {}; S.todo[b.dataset.k] = !S.todo[b.dataset.k]; keepRender(); return; }
   if (a === 'adm-danke'){ S.postPre = `Danke an alle ${fansSvf()} Fans, die heute am Hang waren! Ihr seid unser zwölfter Mann.`; location.hash = 'posten'; return; }
   if (a === 'sk-alb'){ e.preventDefault(); S.albTab = 'sticker'; location.hash = '#album'; setTimeout(() => { S.sheet = {t:'stk', id:'kreis0'}; render(); }, 60); return; }
@@ -5202,8 +5223,7 @@ document.addEventListener('click', e => {
   else if (a === 'dk-seat'){ TICKETS[0].seat = b.dataset.v; render(); toast('Platz auf der Dauerkarte geändert'); }
   else if (a === 'dk-club'){ const k = b.dataset.k, T = TICKETS[0]; Object.assign(T, {club:k, nr:CLUBS[k].ab + '-2026-0412', sub:k === 'svf' ? 'Alle Heimspiele der Herren' : 'Alle Heimspiele der Saison', seat:SEATS[0]}); render(); toast(`Dauerkarte gilt jetzt für ${CLUBS[k].s}`); }
   else if (a === 'club-fol'){ S.clubFol = !S.clubFol; render(); }
-  else if (a === 'tr-save'){ S.trainer = {club:$('#tr-club').value, team:$('#tr-team').value, ok:false}; render();
-    setTimeout(() => { if (!S.trainer) return; S.trainer.ok = true; if (current() === 'du') keepRender(); toast('Der Verein hat dich als Trainer bestätigt'); }, 2500); }
+  else if (a === 'tr-save'){ S.trainer = {club:$('#tr-club').value, team:$('#tr-team').value, ok:true}; render(); toast('Trainerprofil angelegt'); }
   else if (a === 'tr-rem'){ S.trZu[b.dataset.k] = true; render(); toast('Erinnerung an alle Offenen verschickt (Beispiel)'); }
   else if (a === 'tr-msg'){ toast('Die Nachricht geht an die Mannschaftsgruppe (Beispiel)'); }
   else if (a === 'proftab'){ if (b.dataset.t === 'spieler' && !S.player){ S.sheet = {t:'spl'}; render(); return; } S.profTab = b.dataset.t; render(); }
@@ -5260,8 +5280,8 @@ document.addEventListener('click', e => {
   else if (a === 'rollen-open'){ S.rlSel = (S.konto.rollen || []).filter(r => r !== 'fan'); S.sheet = {t:'rollen'}; render(); }
   else if (a === 'rl-t'){ const r = b.dataset.r; S.rlSel = S.rlSel.includes(r) ? S.rlSel.filter(x => x !== r) : [...S.rlSel, r]; render(); }
   else if (a === 'rollen-save'){ const first_ = S.sheet.first; setRollen(S.rlSel); S.sheet = null; render(); toast(first_ ? 'Willkommen bei Stammplatz!' : 'Rollen gespeichert'); }
-  else if (a === 'hst-ask'){ const x = S.hst.find(y => y.id === b.dataset.id), k = b.dataset.k; x.st = 'frag'; x.by = k; render(); toast(`Anfrage an ${k === 'verein' ? 'den Verein' : first(k)} geschickt`);
-    setTimeout(() => { x.st = 'ok'; if (k === 'verein') x.by = 'kai'; if (current() === 'du' || current() === 'club') keepRender(); toast(`${first(x.by)} hat deine ${x.h} Stunden ${x.n} bestätigt`); }, 2500); }
+  else if (a === 'hst-ask'){ const x = S.hst.find(y => y.id === b.dataset.id), k = b.dataset.k; x.st = 'frag'; x.by = k; render(); toast(`Anfrage an ${first(k)} geschickt`);
+    setTimeout(() => { x.st = 'ok'; if (current() === 'du' || current() === 'club') keepRender(); toast(`${first(x.by)} hat deine ${x.h} Stunden ${x.n} bestätigt`); }, 2500); }
   else if (a === 'hst-ok' || a === 'hst-no'){ const q = S.hstReq.find(y => y.id === b.dataset.id); S.hstReq = S.hstReq.filter(y => y !== q); render(); toast(a === 'hst-ok' ? `Bestätigt: ${first(q.who)} bekommt ${q.h} Helferstunden` : `${first(q.who)} bekommt Bescheid und kann jemand anderen fragen`); }
   else if (a === 'pokal'){ S.sheet = {t:'pokal', i:+b.dataset.i}; render(); }
   else if (a === 'erf-rm'){ S.erf.splice(+b.dataset.i, 1); S.sheet = null; render(); toast('Pokal entfernt'); }
@@ -5309,8 +5329,7 @@ document.addEventListener('click', e => {
   else if (a === 'pl-open'){ S.playerForm = true; render(); }
   else if (a === 'pl-save'){
     S.player = {club:$('#pl-club').value, team:$('#pl-team').value, pos:$('#pl-pos').value, nr:Math.max(1, Math.min(99, parseInt($('#pl-nr').value, 10) || 8))};
-    render(); toast(`Anfrage an ${CLUBS[S.player.club].s} geschickt`);
-    setTimeout(() => { S.playerOk = true; if (current() === 'du') render(); toast('Der Verein hat dein Spielerprofil bestätigt'); }, 2500);
+    S.playerOk = true; render(); toast('Spielerprofil angelegt. Fans können dir folgen.');
   }
   else if (a === 'netcat'){ S.netCat = b.dataset.c; render(); }
   else if (a === 'p-gif'){ S.postGif = !S.postGif; keepRender(); }
@@ -5462,5 +5481,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=a69e79654f'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=fc51ddcd1e'));</script>
 </body></html>
