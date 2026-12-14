@@ -226,6 +226,11 @@ body:has(.ev-dock) .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .me-btn{text-decoration:none;flex:none;display:grid}
 .me-btn .av{--s:34px}
+.rl-sw{display:flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:var(--bg)}
+.rl-sw button{display:flex;align-items:center;gap:4px;border:0;background:none;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
+.rl-sw button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.rl-sw button[data-v="admin"][aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+@media (max-width:560px){.rl-sw button{padding:5px 8px}.rl-sw button svg{display:none}}
 .srch{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--bg);border:0;border-radius:6px;padding:8px 12px;color:var(--mute);font-size:14px;text-align:left}
 .srch span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .proto{font-size:12.5px;color:var(--mute);margin:0;padding-block:2px 0}
@@ -4077,7 +4082,8 @@ const RL = [['fan','Fan','users','Spiele besuchen, tippen, sammeln. Bist du imme
 const hasR = r => r === 'fan' || (S.konto?.rollen || []).includes(r);
 function setRollen(r){
   r = ['fan', ...r.filter(x => x !== 'fan')];
-  S.konto = {...S.konto, rollen:r}; S.role = r.includes('admin') ? 'admin' : 'fan';
+  S.konto = {...S.konto, rollen:r}; let f = false; try { f = localStorage.getItem('stp-ansicht') === 'fan'; } catch (e){}
+  S.role = r.includes('admin') && !f ? 'admin' : 'fan';
   try { localStorage.setItem('stp-rollen', JSON.stringify(r)); } catch (e){}
 }
 function rollenSheet(s_){
@@ -4766,7 +4772,7 @@ function render(){
   if (!S.konto){ $('#top').innerHTML = ''; $('#nav').innerHTML = ''; $('#sheet').innerHTML = ''; lastSheetHTML = ''; $('#main').innerHTML = startScreen(); return; }
   document.querySelector('.app').classList.add('wide');
   $('#top').classList.toggle('top-feed', k !== 'suche' && !(k === 'nachrichten' && S.conv));
-  const bar = () => `<a class="me-btn" href="#du" aria-label="Dein Profil">${av('du',34)}</a>${k === 'feed' ? '' : `<h1 class="vh">${SCREENS[k].title}</h1>`}
+  const bar = () => `<a class="me-btn" href="#du" aria-label="Dein Profil">${av('du',34)}</a>${hasR('admin') ? `<div class="rl-sw" role="group" aria-label="Ansicht wechseln"><button data-act="rl-sw" data-v="fan" aria-pressed="${S.role !== 'admin'}">Ich</button><button data-act="rl-sw" data-v="admin" aria-pressed="${S.role === 'admin'}">${ic('cog',14)}Admin</button></div>` : ''}${k === 'feed' ? '' : `<h1 class="vh">${SCREENS[k].title}</h1>`}
     <button class="srch" data-act="search" aria-label="Suchen">${ic('search',18)}<span>Fans, Vereine, Orte suchen</span></button>
     ${big() ? msgBtn() : ''}${antrBtn()}<button class="ib" data-act="bell" aria-label="Mitteilungen">${ic('bell')}${S.seenNotif ? '' : '<span class="dot"></span>'}</button>`;
   if (k === 'feed') $('#top').innerHTML = bar();
@@ -4954,6 +4960,9 @@ document.addEventListener('click', e => {
   if (a === 'stk'){ S.sheet = {t:'stk', id:b.dataset.id}; render(); return; }
   if (a === 'gm'){ S.sheet = {t:'gm', id:b.dataset.id}; render(); return; }
   if (a === 'adm'){ S.sheet = {t:'adm', k:b.dataset.k}; render(); return; }
+  if (a === 'rl-sw'){ const v = b.dataset.v; if (S.role === v) return; S.role = v; try { localStorage.setItem('stp-ansicht', v); } catch (e){}
+    S.sheet = null; if (v === 'fan' && current() === 'verein') location.hash = '#du';
+    toast(v === 'admin' ? 'Admin-Ansicht: Zahnräder sind an' : 'Deine Ansicht: so sehen dich alle anderen'); render(); return; }
   if (a === 'sk-alb'){ e.preventDefault(); S.albTab = 'sticker'; location.hash = '#album'; setTimeout(() => { S.sheet = {t:'stk', id:'kreis0'}; render(); }, 60); return; }
   if (a === 'kudo'){ const id = b.dataset.id; S.kudos[id] = !S.kudos[id]; S.pop = S.kudos[id] ? id : null; render(); S.pop = null; if (S.kudos[id]) navigator.vibrate?.(8); }
   else if (a === 'comment'){ S.sheet = {t:'comments', id:b.dataset.id || 'x'}; render(); setTimeout(() => document.getElementById('cm-in')?.focus(), 280); }
@@ -5404,5 +5413,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=f8030e1315'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=9e570d592a'));</script>
 </body></html>
