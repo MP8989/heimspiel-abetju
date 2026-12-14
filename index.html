@@ -3206,7 +3206,7 @@ function clubScreen(){
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
       <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'SV Frankenhöhe 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg} · Abteilung seit ${A.since}` : 'Fußballverein · 640 Mitglieder · 9 Mannschaften'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
       <div class="gbtns"><a class="btn sm ghost" href="#shop">${ic('bag',16)} Vereinsshop</a><button class="btn sm ghost" data-act="spende">${ic('star',16)} Spenden</button><button class="btn sm ghost" data-act="club-fol" aria-expanded="${!!S.clubFol}">${ic('users',16)} Follower</button>
-        ${S.role === 'admin' ? `<a class="btn sm ghost ck" href="#verein" aria-label="Vereins-Cockpit" title="Vereins-Cockpit (nur Admins)">${ic('cog',18)}</a>` : ''}</div>
+        </div>
       ${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label></section>
     ${S.team === '1' ? clubStats(sk, key) : ''}
@@ -3230,7 +3230,7 @@ function vereinScreen(){
   const table = [['tsk',118],['svf',ci],['asv',64],['djk',41]].sort((a,b) => b[1]-a[1]);
   const rank = table.findIndex(t => t[0] === 'svf') + 1, lead = table[0][1];
   return `<div class="stack">
-    <section class="card pad"><div class="act-h">${crest('svf',48)}<div class="who"><b>Vereins-Cockpit · SV Frankenhöhe</b><span>Für Vorstand, Ehrenamt und Social-Media-Team</span></div><a class="fol" href="#club">Vereinsseite</a></div></section>
+    <section class="card pad"><div class="act-h">${crest('svf',48)}<div class="who"><b>Zahlen · SV Frankenhöhe</b><span>Für Vorstand, Ehrenamt und Social-Media-Team</span></div><a class="fol" href="#club">Vereinsseite</a></div></section>
     <section class="card pad"><p class="note" style="margin:0">${ic('cog',15)} Einstellungen stehen jetzt dort, wo sie wirken, am Zahnrad: Umfrage im Platz-Chat · Sponsor, Leinwand, Spieler des Spiels und Spendenaktion auf der Spielseite · Stadionheft im Heft · Karten im Ticket · Push bei Mitteilungen · Beiträge und Social Media im Feed · Helferliste auf der Team-Seite · Spielerprofile am Spieler-Sticker · Wechselbörse im Netzwerk. Hier bleiben Auswertungen und Werkzeuge.</p></section>
     <section class="card pad"><p class="eyebrow">Letztes Heimspiel · gegen TSV Kieferngrund</p>
       <div class="tot"><div><span>Check-ins</span><b>${ci}</b><span>von 412 Zuschauern</span></div><div><span>Zum ersten Mal da</span><b>31</b><span>neue Fans</span></div><div><span>Gutscheine eingelöst</span><b>37</b><span>Brezeln am Stand</span></div><div><span>Platz-Chat</span><b>312</b><span>Nachrichten</span></div></div></section>
@@ -4321,7 +4321,7 @@ const SCREENS = {
     return `<div class="stack" style="padding-top:0">
       <section class="card" style="padding-top:0"><div class="band scn-fanblock" style="height:110px" role="img" aria-label="Fanblock des SV Frankenhöhe"></div>
         <div class="pad"><div class="grp">${crest('svf',62)}<div><h2>SV Frankenhöhe Fans</h2><p class="sub">214 Mitglieder · Kreisklasse</p></div></div>
-        <p class="gdesc" style="margin-top:12px">Die offizielle Fangruppe des SV Frankenhöhe. Hier verabreden wir uns für Heimspiele, organisieren Auswärtsfahrten und küren den Fan des Monats.</p><div class="gbtns"><a class="pill" href="#verein">Vereins-Cockpit</a><button class="pill" data-act="liga-inv">Leute einladen</button></div>
+        <p class="gdesc" style="margin-top:12px">Die offizielle Fangruppe des SV Frankenhöhe. Hier verabreden wir uns für Heimspiele, organisieren Auswärtsfahrten und küren den Fan des Monats.</p><div class="gbtns"><button class="pill" data-act="liga-inv">Leute einladen</button></div>
         <h3 class="sec-t" style="margin-top:18px">Rangliste dieser Woche</h3>
         <table class="lb"><thead><tr><th>#</th><th>Fan</th><th>Events</th><th>km</th></tr></thead><tbody>
         ${rows.map(([k,e,d],i) => `<tr class="${k==='du'?'me':''}"><td>${i+1}</td><td>${av(k,28)} ${k==='du'?'Du':PEOPLE[k].n}</td><td>${e}</td><td>${km(d)}</td></tr>`).join('')}
@@ -4726,7 +4726,7 @@ function playerTab(){
       <div class="pc-top"><span class="pc-nr">${pl.nr}</span>${crest(pl.club,44)}</div>
       <div class="pc-name">${x ? x.n : PEOPLE.du.n}</div><div class="pc-sub">${pl.pos} · ${pl.team}<br>${CLUBS[pl.club].n}</div>
       <div class="pc-ok">${ok ? '✓ Vom Verein bestätigt' : 'Wartet auf Bestätigung durch den Verein'}</div></div>
-      ${ok ? '' : '<p class="note">Der Verein bestätigt im Vereins-Cockpit. Bis dahin sieht nur du dein Profil.</p>'}</section>`;
+      ${ok ? '' : '<p class="note">Der Verein bestätigt dein Profil. Bis dahin sieht nur du dein Profil.</p>'}</section>`;
   if (!x) return card + careerCard('du', pl.club, pl.pos) + msCard('du', pl.club, pl.pos) + playerStats(pl);
   const mates = PL.filter(y => y.club === x.club), on = mates.filter(y => S.claims[y.id] === 'ok').length;
   return card + careerCard(x.id, x.club, POS[x.pos]) + msCard(x.id, x.club, POS[x.pos]) + `<section class="card pad"><p class="eyebrow">Saison 2026/27 · Fan-Liga</p>
@@ -4982,7 +4982,7 @@ document.addEventListener('click', e => {
   if (a === 'claim-club'){ S.claimClub = b.dataset.id; render(); return; }
   if (a === 'claim'){ const x = PLD[b.dataset.id];
     S.player = {id:x.id, club:x.club, pos:POS[x.pos], team:'1. Mannschaft', nr:x.nr}; S.claims[x.id] = 'req'; render();
-    toast(`Anfrage an ${CLUBS[x.club].s} geschickt. Der Verein bestätigt im Vereins-Cockpit.`);
+    toast(`Anfrage an ${CLUBS[x.club].s} geschickt. Der Verein bestätigt dein Profil.`);
     setTimeout(() => { if (S.claims[x.id] !== 'req') return; S.claims[x.id] = 'ok'; if (['du','verein'].includes(current())) render(); toast(`${CLUBS[x.club].s} hat bestätigt: Das Profil von ${x.n} gehört jetzt dir`); }, 4000);
     return; }
   if (a === 'claim-ok' || a === 'claim-no'){ const id = b.dataset.id, n = PLD[id].n;
@@ -5462,5 +5462,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=06e2229f28'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=a69e79654f'));</script>
 </body></html>
