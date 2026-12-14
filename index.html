@@ -226,6 +226,19 @@ body:has(.ev-dock) .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .me-btn{text-decoration:none;flex:none;display:grid}
 .me-btn .av{--s:34px}
+.td-g{margin:14px 0 2px;font-size:13px;font-weight:600;color:var(--mute)}
+.td{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line)}
+.td-c{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;padding:0;color:var(--accent-ink);cursor:pointer}
+.td.ok .td-c{background:var(--accent);border-color:var(--accent)}
+.td-l{flex:1;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;border:0;background:none;padding:0;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}
+.td-l span{font-size:22px;color:var(--mute)}
+.td.ok .td-l{color:var(--mute)}
+.fzs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.fz{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:12px;background:var(--bg)}
+.fz>span{font-size:13px;color:var(--mute)}.fz>b{font-size:28px;line-height:1.1}.fz>p{flex:1;margin:0;font-size:13px;color:var(--mute)}
+.fz .btn{align-self:flex-start;margin-top:6px}
+.spark{display:block;width:100%;height:36px;margin:2px 0 4px}
+@media (max-width:560px){.fzs{grid-template-columns:1fr}}
 .rl-sw{display:flex;flex:none;gap:2px;padding:3px;border-radius:999px;background:var(--bg)}
 .rl-sw button{display:flex;align-items:center;gap:4px;border:0;background:none;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
 .rl-sw button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -1923,11 +1936,15 @@ function kudosRow(p){
   </div>`;
 }
 const folBtn = id => `<button class="fol" data-act="follow" data-id="${id}" aria-pressed="${!!S.follow[id]}">${S.follow[id] ? ic('check',14) + 'Folge ich' : ic('plus',14) + 'Folgen'}</button>`;
-const composer = () => `<section class="card pad compose">
+const composer = () => S.role === 'admin' ? `<section class="card pad compose">
+  <div class="c-row">${crest('svf',44)}<a class="c-in" href="#posten" style="text-decoration:none">Was gibt es Neues vom Verein?</a></div>
+  <div class="c-acts"><a class="i2" href="#posten">${ic('camera',20)} Foto</a><a class="i1" href="#spiel">${ic('ball',20)} Spieltag</a><button class="i3" data-act="adm" data-k="posts">${ic('star',20)} Vorschläge</button></div>
+</section>` : `<section class="card pad compose">
   <div class="c-row">${av('du',44)}<a class="c-in" href="#posten" style="text-decoration:none">Was hast du erlebt?</a></div>
   <div class="c-acts"><a class="i1" href="#aufzeichnen">${ic('pin',20)} Check-in</a><a class="i2" href="#posten">${ic('camera',20)} Foto</a><button class="i3" data-act="share-arena">${ic('trophy',20)} Arena</button></div>
 </section>`;
-const miniProfile = () => `<section class="card mini"><a href="#du"><div class="band"></div><div class="in">${av('du',64)}<h3>${PEOPLE.du.n}</h3><p>${PEOPLE.du.h}</p></div></a>
+const miniProfile = () => S.role === 'admin' ? `<section class="card mini"><a href="#verein"><div class="band"></div><div class="in">${crest('svf',64)}<h3>SV Frankenhöhe 1920</h3><p>Du bist als Verein unterwegs</p></div></a>
+  <dl class="pad" style="padding-inline:12px"><dt>Follower</dt><dd>1.386</dd><dt>Check-ins heute</dt><dd>${fansSvf()}</dd><dt>Stammfans</dt><dd>38</dd></dl></section>` : `<section class="card mini"><a href="#du"><div class="band"></div><div class="in">${av('du',64)}<h3>${PEOPLE.du.n}</h3><p>${PEOPLE.du.h}</p></div></a>
   <dl class="pad" style="padding-inline:12px"><dt>Events 2026</dt><dd>${P.games}</dd><dt>Fan-Kilometer</dt><dd>${km(P.km)}</dd><dt>Profilaufrufe</dt><dd>38</dd></dl></section>`;
 function scoreline(m){
   const [h, gh, gg, g, lbl] = m;
@@ -3003,7 +3020,7 @@ const admHead = (t, k) => `<div class="adm-h"><p class="eyebrow">${t}</p>${admCo
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${S.chat.length + 307} Nachrichten`, 'poll')}
       <div class="seg s3" role="tablist" aria-label="Chat filtern" style="margin-top:8px">${[['alle','Alle'],['heim', CLUBS[sp().h].ab + '-Fans'],['gast', CLUBS[sp().g].ab + '-Fans']].map(([k, l]) => `<button role="tab" aria-selected="${S.chatF === k}" data-act="chat-f" data-k="${k}">${l}</button>`).join('')}</div>
       <div class="chat">${tipMsg()}${S.sponAt.chat && S.chatF !== 'gast' ? sponMsg() : ''}${S.chat.filter(chatOk).map(msg).join('')}</div>
-      <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="Nachricht an alle am Platz" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
+      <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? 'Als Verein an alle am Platz schreiben' : 'Nachricht an alle am Platz'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
       <p class="sub" style="margin-top:8px">Gästefans schreiben mit und tragen ihr Wappen am Namen. Beleidigungen kannst du lange drücken und melden: Nach zwei Meldungen blendet der Verein die Nachricht aus und sperrt den Absender für den Spieltag.</p></section>`;
 function spielScreen(){
   const m = matchState(), ci = checkedIn();
@@ -3240,17 +3257,38 @@ function vereinScreen(){
   </div>`;
 }
 
+/* ---------- Vereinsansicht: Startseite ---------- */
+const TODO = [['Vor dem Spiel', [['spon','Sponsor des Spieltags festlegen'], ['heft','Stadionheft hochladen', () => !!S.heftUp], ['wand','Leinwand am Platz prüfen']]],
+  ['Während des Spiels', [['poll','Umfrage im Platz-Chat starten', () => S.polls.length > 0], ['sds','Spieler des Spiels freigeben', () => !!S.sdsOn]]],
+  ['Nach dem Spiel', [['posts','Ergebnis-Beitrag posten'], ['danke','Danke an die Fans posten', () => S.posts.some(p => p.verein)]]]];
+const todoOk = ([k,, f]) => !!(S.todo || {})[k] || (f ? f() : false);
+function heuteCard(){
+  const all = TODO.flatMap(g => g[1]), n = all.filter(todoOk).length;
+  return `<section class="card pad"><p class="eyebrow">Heute zu tun · ${n} von ${all.length} erledigt</p><h2 class="sec-t">${CLUBS[sp().h].s} – ${CLUBS[sp().g].s}</h2>
+    <div class="bar" style="margin:8px 0 2px"><i style="width:${n / all.length * 100}%"></i></div>
+    ${TODO.map(([t, L]) => `<p class="td-g">${t}</p>${L.map(x => { const ok = todoOk(x); return `<div class="td${ok ? ' ok' : ''}"><button class="td-c" data-act="td" data-k="${x[0]}" role="checkbox" aria-checked="${ok}" aria-label="${x[1]}: erledigt">${ok ? ic('check',16) : ''}</button><button class="td-l" data-act="${x[0] === 'danke' ? 'adm-danke' : 'adm'}" data-k="${x[0]}">${x[1]}<span aria-hidden="true">›</span></button></div>`; }).join('')}`).join('')}</section>`;
+}
+function fansCard(){
+  const ci = [71, 84, 78, 90, 88, fansSvf()], mx = Math.max(...ci), pts = ci.map((v, i) => `${i * 40 + 4},${44 - v / mx * 38}`).join(' ');
+  const T = (l, z, t, b) => `<div class="fz"><span>${l}</span><b>${z}</b><p>${t}</p>${b}</div>`;
+  return `<section class="card pad"><p class="eyebrow">Deine Fans</p><div class="fzs">
+    ${T('Follower', '1.386', '12 neue diese Woche, mehr als nach dem Derby.', '<button class="btn sm ghost" data-act="adm-danke">Danke posten</button>')}
+    ${T('Check-ins am Platz', ci[5], `<svg class="spark" viewBox="0 0 208 48" role="img" aria-label="Letzte 6 Heimspiele: ${ci.join(', ')}"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>Letzte 6 Heimspiele, Tendenz steigend.`, '<a class="btn sm ghost" href="#verein">Fan-Tabelle</a>')}
+    ${T('Stammfans ohne Mitgliedschaft', '38', 'Waren fünfmal oder öfter da.', '<button class="btn sm ghost" data-act="mitglied">Zur Mitgliedschaft einladen</button>')}
+    ${T('Sponsor-Reichweite', '1.240', `Fans haben ${spn().n} diesen Monat gesehen.`, '<button class="btn sm ghost" data-act="spons-rep">Bericht an Sponsor</button>')}
+  </div><p class="sub" style="margin-top:12px">Nur Summen. Namen seht ihr nur von Fans, die zugestimmt haben. <a class="lnk" href="#verein">Alle Zahlen</a></p></section>`;
+}
 const ini = (n, c, s=40) => `<span class="av" style="--s:${s}px;background-color:${c}" aria-hidden="true">${n.split(' ').map(w => w[0]).join('').slice(0,2)}</span>`;
 const textCard = p => `<article class="card">
-  <div class="act-h pad">${av('du',48)}<div class="who"><b>${PEOPLE.du.n}${S.player ? ' <span class="role">Spieler</span>' : ''}</b><small class="hl">${PEOPLE.du.h}</small><span>Gerade eben · ${esc(p.aud)}</span></div></div>
+  <div class="act-h pad">${p.verein ? crest('svf',48) : av('du',48)}<div class="who"><b>${p.verein ? 'SV Frankenhöhe 1920 <span class="role">Verein</span>' : PEOPLE.du.n + (S.player ? ' <span class="role">Spieler</span>' : '')}</b>${p.verein ? '' : `<small class="hl">${PEOPLE.du.h}</small>`}<span>Gerade eben · ${esc(p.aud)}</span></div></div>
   <div class="pad">${p.text ? `<p class="post-txt">${esc(p.text)}</p>` : ''}${tagLine(p.tags)}${p.poll ? postPoll(p) : ''}${p.tkt ? tktBox(p.tkt, 'du', p.id) : ''}${p.arena ? arenaArt(p.arena) : ''}${p.match ? `<a class="linkchip" href="#spiel">${crest('svf',22)} SV Frankenhöhe – ASV Kleinreuth</a>` : ''}</div>
   ${p.photo ? '<div class="ph ph0 post-ph" role="img" aria-label="Foto (Platzhalter)"><em>Foto</em></div>' : ''}${p.gif ? gifBox() : ''}
   ${kudosRow(p)}
 </article>`;
 function postScreen(){
   return `<div class="stack"><section class="card pad">
-    <div class="act-h">${av('du',48)}<div class="who"><b>${PEOPLE.du.n}</b><label class="aud" for="post-aud"><select id="post-aud">${['Alle', 'Follower', 'Gruppe SV Frankenhöhe Fans', ...NET.gruppen.map(g => 'Gruppe ' + g.n)].map(o => `<option${S.postAud === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label></div></div>
-    <textarea id="post-text" class="post-ta" maxlength="1500" aria-label="Text des Beitrags" placeholder="Was hast du erlebt? Erzähl vom Spiel, teile ein Foto oder frag die anderen Fans.">${S.postArena ? esc(S.postArena.txt) : ''}</textarea>
+    <div class="act-h">${S.role === 'admin' ? crest('svf',48) : av('du',48)}<div class="who"><b>${S.role === 'admin' ? 'SV Frankenhöhe 1920 <span class="role">Verein</span>' : PEOPLE.du.n}</b><label class="aud" for="post-aud"><select id="post-aud">${['Alle', 'Follower', 'Gruppe SV Frankenhöhe Fans', ...NET.gruppen.map(g => 'Gruppe ' + g.n)].map(o => `<option${S.postAud === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label></div></div>
+    <textarea id="post-text" class="post-ta" maxlength="1500" aria-label="Text des Beitrags" placeholder="${S.role === 'admin' ? 'Was gibt es Neues vom Verein? Ergebnis, Danke, Termine, Helfer gesucht.' : 'Was hast du erlebt? Erzähl vom Spiel, teile ein Foto oder frag die anderen Fans.'}">${S.postArena ? esc(S.postArena.txt) : S.postPre ? esc(S.postPre) : ''}</textarea>
     ${S.postTags.length ? `<div class="chips wrap tag-r">${S.postTags.map(k => `<span class="chip">${av(k,20)} ${first(k)}<button type="button" data-act="p-tag-x" data-k="${k}" aria-label="${PEOPLE[k].n} nicht mehr markieren">×</button></span>`).join('')}</div>` : ''}
     ${S.postArena ? `<div class="ar-att">${arenaArt(S.postArena)}<button class="lnk" data-act="p-arena-x">Arena-Grafik entfernen</button></div>` : ''}
     ${S.postPhoto ? '<div class="ph ph0 post-ph" role="img" aria-label="Foto (Platzhalter)"><em>Foto</em></div>' : ''}${S.postGif ? gifBox() : ''}
@@ -3267,8 +3305,8 @@ function postScreen(){
       <button class="chip" data-act="p-tag" aria-pressed="${S.postTags.length > 0}">${ic('users',16)} Markieren</button>
       <button class="chip" data-act="p-photo" aria-pressed="${S.postPhoto}">${ic('camera',16)} Foto</button><button class="chip" data-act="p-gif" aria-pressed="${!!S.postGif}"><b style="font-size:11px;letter-spacing:.04em">GIF</b> Torjubel</button>
       <button class="chip" data-act="p-match" aria-pressed="${S.postMatch}">${ic('ball',16)} Spiel verknüpfen</button>
-      <button class="chip" data-act="p-tkt" aria-pressed="${!!S.postTkt}">${ic('ticket',16)} Ticket</button>
-      <button class="chip" data-act="share-arena" aria-pressed="${!!S.postArena}">${ic('trophy',16)} Arena</button>
+      ${S.role === 'admin' ? '' : `<button class="chip" data-act="p-tkt" aria-pressed="${!!S.postTkt}">${ic('ticket',16)} Ticket</button>
+      <button class="chip" data-act="share-arena" aria-pressed="${!!S.postArena}">${ic('trophy',16)} Arena</button>`}
       <button class="chip" data-act="p-poll" aria-pressed="${S.postPoll}">${ic('star',16)} Umfrage</button>
     </div>
     <button class="btn" style="margin-top:16px" data-act="p-send">Posten</button>
@@ -4078,7 +4116,7 @@ const SICHT = [['oeffentlich','Öffentlich'], ['freunde','Nur Freunde'], ['priva
 const alter = j => 2026 - +j;
 // Rollen: Fan ist man immer; Spieler, Trainer und Vereinsadmin schalten eigene Bereiche frei
 const RL = [['fan','Fan','users','Spiele besuchen, tippen, sammeln. Bist du immer.'], ['spieler','Spieler','ball','Laufbahn, Pokale und Wechselstatus im Profil.'],
-  ['trainer','Trainer','flag','Deine Mannschaft, Bilanz und Laufbahn als Coach.'], ['admin','Vereinsadmin','cog','Vereins-Cockpit mit Helferliste und Push. Der Verein bestätigt dich.']];
+  ['trainer','Trainer','flag','Deine Mannschaft, Bilanz und Laufbahn als Coach.'], ['admin','Vereinsadmin','cog','Vereinsansicht: Spieltag steuern, als Verein posten, Zahlen zu euren Fans. Der Verein bestätigt dich.']];
 const hasR = r => r === 'fan' || (S.konto?.rollen || []).includes(r);
 function setRollen(r){
   r = ['fan', ...r.filter(x => x !== 'fan')];
@@ -4249,6 +4287,11 @@ const SCREENS = {
     const posts = list.slice(0, list.length - more).map((p,i) => (top && i < 3 ? `<div class="topw"><p class="toplbl">${ic('trophy',13)} Top-Beitrag in deiner Region</p>${card(p)}</div>` : card(p))
       + (i === 2 && big() ? `<div class="m-only">${evSugg()}</div>` : '') + (i === 4 && big() ? grpSide('m-only') : '')).join('')
       + (more ? `<button class="btn ghost feed-more" data-act="feed-more">${more} weitere Beiträge</button>` : '');
+    if (S.role === 'admin') return `<div class="lay pad">
+      <aside>${miniProfile()}</aside>
+      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>${clubAuto()}${gratzCard()}${cSugPosts()}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 4px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · alle Namen, Bilder und Zahlen sind erfunden</p></div>
+      <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
+    </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
       <div class="stack">${composer()}${autoDraft()}${S.rbX ? '' : rbTeaser(true)}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media. Nur Admins sehen diese Karte.</p></section>` : ''}${clubAuto()}${usugCard()}${uSugPosts()}${gratzCard()}${cSugPosts()}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · alle Namen, Bilder und Zahlen sind erfunden</p></div>
@@ -4258,7 +4301,7 @@ const SCREENS = {
   aufzeichnen:{title:'Vor Ort', render: recScreen},
   arena:{title:'Arena', render: arenaScreen},
   spiel:{title:'Spieltag', render: spielScreen},
-  verein:{title:'Vereins-Cockpit', render: vereinScreen},
+  verein:{title:'Zahlen und Werkzeuge', render: vereinScreen},
   club:{title:'Team', render: clubScreen},
   tabelle:{title:'Tabelle', render: tabelleScreen},
   album:{title:'Stadion-Album', render: albumScreen},
@@ -4757,6 +4800,7 @@ function recScreen(){
 }
 
 /* ---------- Ablauf ---------- */
+const TABS_A = [['feed','Start','home'],['spiel','Spieltag','ball'],['verein','Zahlen','trophy'],['netzwerk','Netzwerk','users'],['club','Team','shield']];
 const TABS = [['feed','Start','home'],['arena','Arena','trophy'],['aufzeichnen','Vor Ort','rec'],['netzwerk','Netzwerk','users'],['club','Team','shield']];
 const BIGONLY = ['live','netzwerk','gruppen','gruppe','gruppe-neu','nachrichten','top-events','top-gruppen','events','beitraege'];
 const big = () => S.mode === 'gross';
@@ -4772,7 +4816,7 @@ function render(){
   if (!S.konto){ $('#top').innerHTML = ''; $('#nav').innerHTML = ''; $('#sheet').innerHTML = ''; lastSheetHTML = ''; $('#main').innerHTML = startScreen(); return; }
   document.querySelector('.app').classList.add('wide');
   $('#top').classList.toggle('top-feed', k !== 'suche' && !(k === 'nachrichten' && S.conv));
-  const bar = () => `<a class="me-btn" href="#du" aria-label="Dein Profil">${av('du',34)}</a>${hasR('admin') ? `<div class="rl-sw" role="group" aria-label="Ansicht wechseln"><button data-act="rl-sw" data-v="fan" aria-pressed="${S.role !== 'admin'}">Ich</button><button data-act="rl-sw" data-v="admin" aria-pressed="${S.role === 'admin'}">${ic('cog',14)}Admin</button></div>` : ''}${k === 'feed' ? '' : `<h1 class="vh">${SCREENS[k].title}</h1>`}
+  const bar = () => `<a class="me-btn" href="${S.role === 'admin' ? '#club' : '#du'}" aria-label="${S.role === 'admin' ? 'Vereinsseite' : 'Dein Profil'}">${S.role === 'admin' ? crest('svf',34) : av('du',34)}</a><div class="rl-sw" role="group" aria-label="Ansicht wechseln"><button data-act="rl-sw" data-v="fan" aria-pressed="${S.role !== 'admin'}">Ich</button><button data-act="rl-sw" data-v="admin" aria-pressed="${S.role === 'admin'}">${ic('cog',14)}Admin</button></div>${k === 'feed' ? '' : `<h1 class="vh">${SCREENS[k].title}</h1>`}
     <button class="srch" data-act="search" aria-label="Suchen">${ic('search',18)}<span>Fans, Vereine, Orte suchen</span></button>
     ${big() ? msgBtn() : ''}${antrBtn()}<button class="ib" data-act="bell" aria-label="Mitteilungen">${ic('bell')}${S.seenNotif ? '' : '<span class="dot"></span>'}</button>`;
   if (k === 'feed') $('#top').innerHTML = bar();
@@ -4787,7 +4831,8 @@ function render(){
   const sh = $('#sheet'), sk = S.sheet ? S.sheet.t + S.sheet.id : ''; sh.classList.toggle('static', !!sk && sk === lastSheet); lastSheet = sk; const shh = sheetHTML(); if (shh !== lastSheetHTML){ sh.innerHTML = shh; lastSheetHTML = shh; } sh.hidden = !S.sheet;
   const rb = $('#rb'), rbh = S.story == null ? '' : rbHTML(); if (rbh !== lastRb){ rb.innerHTML = rbh; lastRb = rbh; } rb.hidden = S.story == null;
   if (k === 'mitteilungen' && !S.seenNotif) setTimeout(() => { S.seenNotif = true; if (current() === 'mitteilungen') keepRender(); }, 2500);
-  $('#nav').innerHTML = (big() ? TABS : TABS.filter(t => t[0] !== 'netzwerk')).map(([id,l,i]) => `<a href="#${id}"${id===({album:'arena', konzalbum:'arena', duelle:'arena', konzert:'arena', platz:'aufzeichnen', fahrten:big() ? 'netzwerk' : 'feed', gruppen:'netzwerk', verein:'club', spiel:'feed', posten:'feed', 'top-events':'feed', 'top-gruppen':'feed', events:'feed', beitraege:'feed', live:'feed', liga:'arena', shop:'club', tabelle:'club', kuenstler:'club', gruppe:'netzwerk', 'gruppe-neu':'netzwerk'}[k] || k)?' aria-current="page"':''}>${i==='rec' ? `<span class="recdot">${ic('pin',18)}</span>` : ic(i)}${l}</a>`).join('');
+  const T = (S.role === 'admin' ? TABS_A : TABS).filter(t => big() || t[0] !== 'netzwerk');
+  $('#nav').innerHTML = T.map(([id,l,i]) => `<a href="#${id}"${(T.some(t => t[0] === k) ? id === k : id===({album:'arena', konzalbum:'arena', duelle:'arena', konzert:'arena', platz:'aufzeichnen', fahrten:big() ? 'netzwerk' : 'feed', gruppen:'netzwerk', verein:'club', spiel:'feed', posten:'feed', 'top-events':'feed', 'top-gruppen':'feed', events:'feed', beitraege:'feed', live:'feed', liga:'arena', shop:'club', tabelle:'club', kuenstler:'club', gruppe:'netzwerk', 'gruppe-neu':'netzwerk'}[k] || k))?' aria-current="page"':''}>${i==='rec' ? `<span class="recdot">${ic('pin',18)}</span>` : ic(i)}${l}</a>`).join('');
 }
 /* ---------- Vereinsfarben ---------- */
 const CLUBC = ['svf','asv','tsk','djk'];
@@ -4960,9 +5005,13 @@ document.addEventListener('click', e => {
   if (a === 'stk'){ S.sheet = {t:'stk', id:b.dataset.id}; render(); return; }
   if (a === 'gm'){ S.sheet = {t:'gm', id:b.dataset.id}; render(); return; }
   if (a === 'adm'){ S.sheet = {t:'adm', k:b.dataset.k}; render(); return; }
-  if (a === 'rl-sw'){ const v = b.dataset.v; if (S.role === v) return; S.role = v; try { localStorage.setItem('stp-ansicht', v); } catch (e){}
-    S.sheet = null; if (v === 'fan' && current() === 'verein') location.hash = '#du';
-    toast(v === 'admin' ? 'Admin-Ansicht: Zahnräder sind an' : 'Deine Ansicht: so sehen dich alle anderen'); render(); return; }
+  if (a === 'rl-sw'){ const v = b.dataset.v; if (S.role === v) return; try { localStorage.setItem('stp-ansicht', v); } catch (e){}
+    const neu = v === 'admin' && !hasR('admin'); if (neu) setRollen([...(S.konto.rollen || []), 'admin']); S.role = v; S.sheet = null;
+    if (v === 'fan' && current() === 'verein') location.hash = '#du';
+    if (v === 'admin' && ['arena','aufzeichnen','du','album','duelle','liga'].includes(current())) location.hash = '#feed';
+    toast(v === 'admin' ? (neu ? 'Admin-Rolle aktiviert (Prototyp). Im echten Betrieb bestätigt der Verein.' : 'Vereinsansicht: du handelst jetzt als SV Frankenhöhe') : 'Deine Ansicht: so sehen dich alle anderen'); render(); return; }
+  if (a === 'td'){ S.todo = S.todo || {}; S.todo[b.dataset.k] = !S.todo[b.dataset.k]; keepRender(); return; }
+  if (a === 'adm-danke'){ S.postPre = `Danke an alle ${fansSvf()} Fans, die heute am Hang waren! Ihr seid unser zwölfter Mann.`; location.hash = 'posten'; return; }
   if (a === 'sk-alb'){ e.preventDefault(); S.albTab = 'sticker'; location.hash = '#album'; setTimeout(() => { S.sheet = {t:'stk', id:'kreis0'}; render(); }, 60); return; }
   if (a === 'kudo'){ const id = b.dataset.id; S.kudos[id] = !S.kudos[id]; S.pop = S.kudos[id] ? id : null; render(); S.pop = null; if (S.kudos[id]) navigator.vibrate?.(8); }
   else if (a === 'comment'){ S.sheet = {t:'comments', id:b.dataset.id || 'x'}; render(); setTimeout(() => document.getElementById('cm-in')?.focus(), 280); }
@@ -5285,8 +5334,8 @@ document.addEventListener('click', e => {
       poll = {q, o, v:o.map(() => 0), mine:null, dur:$('#pp-d').value}; }
     if (!t && !poll){ toast('Schreib zuerst ein paar Worte'); return; }
     const aud = $('#post-aud').value, g = NET.gruppen.find(q => 'Gruppe ' + q.n === aud);
-    S.posts.unshift({id:'u' + (S.posts.length + 1), who:'du', text:t, aud, tkt:tk ? {...tk} : null, match:S.postMatch, tags:S.postTags.slice(), poll, arena:S.postArena, photo:S.postPhoto, gif:!!S.postGif, kudos:0, com:0, likers:[]});
-    const tg = S.postTags; S.postPoll = false; S.postPhoto = S.postMatch = S.postGif = false; S.postTkt = S.postArena = null; S.postTags = []; S.postAud = 'Alle';
+    S.posts.unshift({id:'u' + (S.posts.length + 1), who:'du', text:t, aud, tkt:tk ? {...tk} : null, match:S.postMatch, tags:S.postTags.slice(), poll, arena:S.postArena, photo:S.postPhoto, gif:!!S.postGif, verein:S.role === 'admin', kudos:0, com:0, likers:[]});
+    S.postPre = ''; const tg = S.postTags; S.postPoll = false; S.postPhoto = S.postMatch = S.postGif = false; S.postTkt = S.postArena = null; S.postTags = []; S.postAud = 'Alle';
     if (g){ S.grp = g.id; location.hash = 'gruppe'; } else location.hash = 'feed';
     if (poll) [1, 2, 3, 4, 5].forEach(n => setTimeout(() => { poll.v[Math.floor(hsh(poll.q + n) * poll.o.length)] += 1 + n % 2; if (['feed','gruppe'].includes(current())) keepRender(); }, n * 1500));
     toast((g ? `In ${g.n} gepostet` : 'Beitrag veröffentlicht') + (tg.length ? ` · ${namen(tg.map(first))} ${tg.length > 1 ? 'werden' : 'wird'} benachrichtigt` : ''));
@@ -5394,7 +5443,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const t = $('#chat-in').value.trim(); if (!t) return;
   const hm = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
-  S.chat.push(['du', 'svf', checkedIn(), t, hm]);
+  S.chat.push(S.role === 'admin' ? ['#', 'svf', t, hm, 'Nachricht vom Verein'] : ['du', 'svf', checkedIn(), t, hm]);
   render(); $('#chat-in').focus();
   const r = REPLIES[S.replies++ % REPLIES.length];
   setTimeout(() => { S.chat.push([...r, hm]); if (current() === 'spiel') keepRender(); }, 1400);
@@ -5413,5 +5462,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=9e570d592a'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=06e2229f28'));</script>
 </body></html>
