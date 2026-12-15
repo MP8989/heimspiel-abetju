@@ -476,6 +476,9 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .fb-rl{display:grid;gap:2px;margin-top:14px;padding:12px;border-radius:10px;background:var(--soft)}.fb-rl .sub{margin-top:8px}
 .fb-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.fb-bar i{display:block;height:100%;background:var(--accent);min-width:4px}
 .fb-st{display:block;width:min(240px,70%);aspect-ratio:9/16;margin:6px auto 0;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.rl-h{display:flex;align-items:center;gap:6px;margin-top:16px}.rl-l{list-style:none;margin:4px 0 0;padding:0}
+.rl-l li{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}.rl-l li b{margin-left:auto}.rl-l .rk{width:22px;flex:none;color:var(--mute);font-weight:700}.rl-l small{color:var(--mute)}
+.rl-tr td:nth-child(2) small{display:block;color:var(--mute);font-size:12px}.rl-tr td:first-child{width:28px;color:var(--mute)}
 .gl-b{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft)}.gl-b>svg{color:#B7791F;flex:none}.gl-b div{display:grid}.gl-b span{font-size:13px;color:var(--mute)}
 .erf-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.erf-l li{display:flex;align-items:center;gap:8px;font-weight:600}.erf-l svg{color:#B7791F;flex:none}
 .erf-f{display:grid;gap:8px}.erf-f>span{font-size:13px;font-weight:700}.erf-f .chips{margin-top:2px;display:flex;flex-wrap:wrap;gap:6px}.erf-f .chip{width:auto}.inf-r>span{display:block;font-size:12.5px;font-weight:700;color:var(--mute)}.inf-r .fav{margin-top:6px}
@@ -2679,6 +2682,7 @@ function sheetHTML(){
     <img class="fb-st" src="${fbStory(x)}" alt="Story-Bild: ${x.a.length} Fragen an ${esc(fbWho(x).n)}">
     <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="fb-st-save" data-id="${x.id}">${ic('share',16)} Teilen oder speichern</button></div>
     <p class="note">Hochformat 1080 × 1920 für Instagram, WhatsApp-Status und Facebook-Story.</p></div>`; }
+  if (s.t === 'trn') return trSheet(s.k);
   if (s.t === 'fb') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spielerfragebogen"><div class="grab"></div>${fbPost(fbList().find(x => x.id === s.id))}</div>`;
   if (s.t === 'adm') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="grab"></div>${ADM[s.k]()}</div>`;
   if (s.t === 'pokal') return pokalSheet(s);
@@ -3324,7 +3328,7 @@ function otherClub(k){
       ${m ? `<div class="tl">${ic('calendar',18)}<div class="tx"><b>Dieses Wochenende</b><span>${CLUBS[m.h].s} – ${CLUBS[m.g].s} · ${m.l}</span></div></div>`
         : nx ? `<div class="tl">${ic('calendar',18)}<div class="tx"><b>Nächstes Heimspiel</b><span>${lgDate(sk, nx[0])} gegen ${CLUBS[nx[1]].s}</span></div></div>` : ''}
 </section>
-    ${clubStats(sk, k)}${sk === 'fussball' ? teamStatsCard(k) : ''}
+    ${clubStats(sk, k)}${sk === 'fussball' ? teamStatsCard(k) + rlCard(k) : ''}
     <section class="card pad"><p class="eyebrow">Auf deiner Startseite</p><p class="act-d">Ergebnisse und Beiträge vom ${c.s} erscheinen in deinem Feed, solange du folgst. Spiele des Vereins landen in deinem Kalender.</p></section>
   </div>`;
 }
@@ -3341,7 +3345,7 @@ function clubScreen(){
         </div>
       ${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label></section>
-    ${S.team === '1' ? clubStats(sk, key) + teamStatsCard(key) : ''}${fbClub()}
+    ${S.team === '1' ? clubStats(sk, key) + teamStatsCard(key) + rlCard(key) : ''}${fbClub()}
     <section class="card pad"><p class="eyebrow">Spiele · ${T[1]}</p><h2 class="sec-t">${T[2]}</h2>
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${TEAMS.find(t => t[0] === e.tm)[1]} · ${e.s} · ${e.km}</span></div>${evBtn(e, i)}</div>`;
@@ -4355,6 +4359,7 @@ document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'tkt-c' && S.postTkt) S.postTkt.id = t.value;
   if (t.id === 'tkt-n' && S.postTkt) S.postTkt.n = +t.value;
   if (t.id === 'post-aud') S.postAud = t.value;
+  if (t.id === 'rl-se'){ S.rlSe = t.value; keepRender(); }
   if (t.id === 'ts-se'){ S.tsSe = t.value; keepRender(); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'reg-ku-in' && e.key === 'Enter'){ e.preventDefault(); kuAdd(); } });
 document.addEventListener('input', e => {
@@ -4834,6 +4839,67 @@ function vereinZahlen(){
     <p class="note">Ewige Liste: alle Spieler des Vereins mit Profil in der App. Seit 2025/26 aus den Spielberichten, ältere Saisons hat der Verein aus seinem Archiv eingetragen.</p></section>
     ${awCard(p)}${careerCard(p.id, p.club, POS[p.pos])}`;
 }
+/* ---------- Ranglisten: Spieler und Trainer (Teamseite), Trainerbilanz (Profil) ---------- */
+// Trainer der 1. Mannschaften. Wer sich selbst als Trainer der 1. Mannschaft einträgt, ersetzt den Trainer seines Vereins.
+const TR_NAMES = ['Uwe Brenner', 'Jürgen Haas', 'Markus Vogt', 'Stefan Ritter', 'Andreas Lutz', 'Frank Seidel', 'Oliver Graf', 'Ralf Winter', 'Dirk Sommer', 'Bernd Kraft',
+  'Peter Lorenz', 'Martin Ebert', 'Klaus Fink', 'Sven Adler', 'Heiko Brandt', 'Rainer Pohlmann'];
+const trOf = k => S.trainer && S.trainer.club === k && S.trainer.team === '1. Mannschaft' ? {id:'du', k, n:PEOPLE.du.n, von:'2024/25'}
+  : {id:'tr-' + k, k, n:TR_NAMES[LG.fussball.t.indexOf(k) % TR_NAMES.length], von:SEAS[Math.floor(hsh(k + 'trv') * (SEAS.length - 1))]};
+const trAll = () => LG.fussball.t.map(trOf);
+const trSeas = t => SEAS.slice(SEAS.indexOf(t.von));
+const TRA_M = {};
+const trAgg = (k, ses) => TRA_M[k + ses.join()] ||= (() => { let run = 0, best = 0; const G = [];
+  ses.forEach(se => { run = 0; seasonGames(k, se).forEach(g => { G.push(g); run = g.f > g.a ? run + 1 : 0; best = Math.max(best, run); }); });
+  const w = G.filter(g => g.f > g.a).length, d = G.filter(g => g.f === g.a).length, p = 3 * w + d;
+  return {n:G.length, w, d, l:G.length - w - d, p, ppg:G.length ? p / G.length : 0, gf:G.reduce((t, g) => t + g.f, 0), ga:G.reduce((t, g) => t + g.a, 0), run:best, zero:G.filter(g => !g.a).length}; })();
+const ppgF = v => v.toFixed(2).replace('.', ',');
+const trLnk = t => t.id === 'du' ? 'Du' : `<button class="lnk" data-act="trn" data-k="${t.k}">${t.n}</button>`;
+// Trainer-Auszeichnungen: abgeschlossene Saisons im Amt; laufende Saison zeigt, wer gerade vorn liegt
+const TR_AW = [['ppg', 'Bester Punkteschnitt der Liga', 'star', a => a.ppg, a => `${ppgF(a.ppg)} Punkte pro Spiel`], ['run', 'Längste Siegesserie der Liga', 'flag', a => a.run, a => `${a.run} Siege in Folge`],
+  ['zero', 'Meiste Spiele zu null der Liga', 'shield', a => a.zero, a => `${a.zero} Spiele zu null`]];
+function trAwards(t){
+  const out = [];
+  trSeas(t).forEach(se => { const L = trAll().filter(x => trSeas(x).includes(se));
+    TR_AW.forEach(([k, l, i, v, d]) => { const best = L.map(x => ({x, a:trAgg(x.k, [se])})).sort((A, B) => v(B.a) - v(A.a) || A.x.n.localeCompare(B.x.n))[0];
+      if (L.length >= 3 && best.x.k === t.k && v(best.a) > 0) out.push({l, i, se, d:d(best.a), cur:se === CUR_SE}); }); });
+  const dien = trAll().slice().sort((A, B) => SEAS.indexOf(A.von) - SEAS.indexOf(B.von) || A.n.localeCompare(B.n))[0];
+  if (dien.k === t.k) out.push({l:'Dienstältester Trainer der Liga', i:'users', se:CUR_SE, d:`im Amt seit ${t.von}`, cur:true});
+  return out;
+}
+function trBilanz(t){
+  const S_ = trSeas(t), A = trAgg(t.k, S_), aw = trAwards(t), done = aw.filter(o => !o.cur).reverse(), lead = aw.filter(o => o.cur);
+  return `<div class="tot" style="margin-top:10px"><div><span>Spiele</span><b>${A.n}</b><span>seit ${t.von}</span></div><div><span>Bilanz</span><b>${A.w}-${A.d}-${A.l}</b><span>Siege-Remis-Niederlagen</span></div>
+      <div><span>Punkte pro Spiel</span><b>${ppgF(A.ppg)}</b><span>${A.p} Punkte</span></div><div><span>Längste Siegesserie</span><b>${A.run}</b><span>${A.zero} Spiele zu null</span></div></div>
+    ${lead.length ? `<p class="cs-ok" style="margin-top:10px">${ic('trophy',15)} Führt gerade: ${lead.map(o => o.l).join(', ')}</p>` : ''}
+    ${done.length ? `<p class="eyebrow" style="margin-top:14px">Auszeichnungen</p><table class="lb aw-t"><tbody>${done.map(o => `<tr><td><span class="aw-n">${ic(o.i,16)}<span>${o.l}<small class="aw-s">${o.d}</small></span></span></td><td>${o.se}</td></tr>`).join('')}</tbody></table>` : ''}
+    <table class="lb car" style="margin-top:12px"><thead><tr><th>Saison</th><th>Sp</th><th>S-U-N</th><th>Pkt/Sp</th></tr></thead>
+      <tbody>${S_.slice().reverse().map(se => { const a = trAgg(t.k, [se]); return `<tr><td>${se}${se === CUR_SE ? ' (läuft)' : ''}</td><td>${a.n}</td><td>${a.w}-${a.d}-${a.l}</td><td>${ppgF(a.ppg)}</td></tr>`; }).join('')}</tbody></table>`;
+}
+const trSheet = k => { const t = trOf(k);
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Trainer ${t.n}"><div class="grab"></div><div class="act-h">${crest(k,44)}<div class="who"><b>${t.n}</b><span>Trainer · 1. Mannschaft · ${CLUBS[k].n}</span></div></div>
+    <p class="eyebrow" style="margin-top:14px">Bilanz im Amt</p>${trBilanz(t)}</div>`; };
+// Ranglisten auf der Teamseite
+const RL_SC = [['team', 'Team'], ['liga', 'Liga']];
+const RL_M = [['Tore', 'goal', o => o.g], ['Vorlagen', 'star', o => o.v], ['Einsätze', 'flag', o => o.sp], ['Spiele zu null', 'shield', o => o.z], ['Karten', 'gelb', o => o.y + 3 * o.r, o => `${o.y} Gelb${o.r ? `, ${o.r} Rot` : ''}`]];
+function rlCard(k){
+  const T = S.rlT || 'spieler', se = S.rlSe || CUR_SE, all = se === 'alle', sc = RL_SC.some(x => x[0] === S.rlSc) ? S.rlSc : RL_SC[0][0];
+  const sel = `<label class="tor-f" for="rl-se" style="margin-top:10px">Zeitraum<select id="rl-se"><option value="alle"${all ? ' selected' : ''}>Alle Saisons seit 2019</option>${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>`;
+  const seg = `<div class="seg" role="tablist" aria-label="Ranglisten">${[['spieler', 'Spieler'], ['trainer', 'Trainer']].map(([v, l]) => `<button role="tab" data-act="rl-t" data-v="${v}" aria-selected="${T === v}">${l}</button>`).join('')}</div>`;
+  let body;
+  if (T === 'spieler'){
+    const P = awPool().map(p => { const R = carOf(p).rows.filter(x => (all || x.se === se) && (sc === 'liga' || x.k === k)), f = g => R.reduce((t, x) => t + g(x), 0);
+      return {p, sp:f(x => x.sp), g:f(x => x.g), v:f(x => x.v), z:f(x => x.z), y:f(x => x.y), r:f(x => x.r)}; }).filter(o => o.sp);
+    body = (RL_SC.length > 1 ? `<div class="chips" role="group" aria-label="Bereich" style="margin-top:10px">${RL_SC.map(([v, l]) => `<button class="chip" data-act="rl-sc" data-v="${v}" aria-pressed="${sc === v}">${l === 'Team' ? CLUBS[k].s : 'Ganze Liga'}</button>`).join('')}</div>` : '') + sel
+      + RL_M.map(([l, i, v, d]) => { const L = P.filter(o => v(o) > 0).sort((A, B) => v(B) - v(A) || A.p.n.localeCompare(B.p.n)).slice(0, 3);
+        return L.length ? `<p class="eyebrow rl-h">${awIc(i)} ${l}</p><ol class="rl-l">${L.map((o, n) => `<li><span class="rk">${n + 1}.</span><span>${plLnk(o.p)}${sc === 'liga' ? `<small> · ${CLUBS[o.p.club].s}</small>` : ''}</span><b>${d ? d(o) : v(o)}</b></li>`).join('')}</ol>` : ''; }).join('')
+      + `<p class="note">${all ? 'Summe aller Saisons' : 'Saison ' + se}${sc === 'team' ? ' für ' + CLUBS[k].s : ', alle Spieler der Liga in der App'}. Ältester und jüngster Spieler stehen bei den Auszeichnungen im Spielerprofil.</p>`;
+  } else {
+    const L = trAll().map(t => ({t, a:trAgg(t.k, all ? trSeas(t) : trSeas(t).includes(se) ? [se] : [])})).filter(o => o.a.n).sort((A, B) => B.a.ppg - A.a.ppg || B.a.n - A.a.n);
+    body = sel + `<table class="lb rl-tr" style="margin-top:10px"><thead><tr><th></th><th>Trainer</th><th>Sp</th><th>Pkt/Sp</th></tr></thead><tbody>${L.map((o, n) => `<tr class="${o.t.k === k ? 'me' : ''}"><td>${n + 1}.</td><td>${trLnk(o.t)}<small>${CLUBS[o.t.k].s} · seit ${o.t.von}</small></td><td>${o.a.n}</td><td>${ppgF(o.a.ppg)}</td></tr>`).join('')}</tbody></table>
+      <p class="note">${all ? 'Gesamte Amtszeit beim jetzigen Verein' : 'Saison ' + se}. Sortiert nach Punkten pro Spiel. Tipp auf einen Namen zeigt Bilanz und Auszeichnungen.</p>`;
+  }
+  return `<section class="card pad"><p class="eyebrow">Ranglisten · ${CLUBS[k].s}</p>${seg}${body}</section>`;
+}
 /* ---------- Trainer: Kader mit Saisonzahlen, Training, Bilanz ---------- */
 // Laufbahn: eigene Stationen als Spieler oder Trainer, dazu persönliche Erfolge; die Erfolge stehen als Pokale im Profil
 const ERF = {spieler:['Meister','Aufstieg','Pokalsieger','Torschützenkönig','Spieler der Saison','Bester Vorlagengeber'], trainer:['Meister','Aufstieg','Pokalsieger','Trainer der Saison']};
@@ -5070,6 +5136,7 @@ function trainerTab(){
   return `<section class="card pad"><div class="act-h">${crest(t.club,44)}<div class="who"><b>Trainer · ${t.team}</b><span>${c.n}</span></div></div></section>
     <section class="card pad"><p class="eyebrow">Bilanz · Saison 2026/27</p><h2 class="sec-t">${rk}. Platz · ${row.p} Punkte</h2>
       <div class="tot"><div><span>Siege</span><b>${row.w}</b></div><div><span>Unentschieden</span><b>${row.d}</b></div><div><span>Niederlagen</span><b>${row.l}</b></div><div><span>Punkte je Spiel</span><b>${(row.p / n).toFixed(2).replace('.', ',')}</b></div></div></section>
+    ${t.team === '1. Mannschaft' ? `<section class="card pad"><p class="eyebrow">Deine Trainerbilanz · ${c.s}</p><h2 class="sec-t">Seit ${trOf(t.club).von} im Amt</h2>${trBilanz(trOf(t.club))}</section>` : ''}
     <section class="card pad"><p class="eyebrow">Training diese Woche</p>
       ${[['di','Dienstag, 19:00',14,2],['do','Donnerstag, 19:00',11,3]].map(([k, d, y, no]) => `<div class="tl">${ic('calendar',18)}<div class="tx"><b>${d}</b><span>${y} zugesagt · ${no} abgesagt · ${22 - y - no} offen</span></div>
         <button class="fol" data-act="tr-rem" data-k="${k}" aria-pressed="${!!tr[k]}">${tr[k] ? ic('check',14) + 'Erinnert' : 'Erinnern'}</button></div>`).join('')}
@@ -5386,6 +5453,9 @@ document.addEventListener('click', e => {
   if (a === 'alb-pg'){ S.albPage = b.dataset.id; render(); return; }
   if (a === 'stk'){ S.sheet = {t:'stk', id:b.dataset.id}; render(); return; }
   if (a === 'gm'){ S.sheet = {t:'gm', id:b.dataset.id}; render(); return; }
+  if (a === 'rl-t'){ S.rlT = b.dataset.v; keepRender(); return; }
+  if (a === 'rl-sc'){ S.rlSc = b.dataset.v; keepRender(); return; }
+  if (a === 'trn'){ S.sheet = {t:'trn', k:b.dataset.k}; render(); return; }
   if (a === 'fb-q'){ const i = +b.dataset.i, L = S.fbSel; if (L.includes(i)) L.splice(L.indexOf(i), 1); else if (L.length >= 5){ toast('Höchstens 5 Fragen'); return; } else L.push(i); L.sort((x, y) => x - y); keepRender(); return; }
   if (a === 'fb-send'){ const [ty, k] = $('#fb-to').value.split(':'), P = PL.filter(x => x.club === 'svf' && !x.auto);
     // ponytail: Kaderlisten gibt es nur für die 1. Mannschaft, andere Teams zählen pauschal 15 Spieler
@@ -5870,5 +5940,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=0128d0a2c7'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=296f21a8d4'));</script>
 </body></html>
