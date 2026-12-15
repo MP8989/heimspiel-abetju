@@ -2,7 +2,7 @@
  "name": "Stammplatz",
  "short_name": "Stammplatz",
  "lang": "de",
- "description": "Prototyp: Fan-App für Amateursport, Vereine und Konzerte. Alle Namen und Zahlen sind erfunden.",
+ "description": "Prototyp: Fan-App für den Amateurfußball, Demo mit dem VfL Mönchberg. Tabelle und Tore der laufenden Saison von bfv.de, alles andere Beispieldaten.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
