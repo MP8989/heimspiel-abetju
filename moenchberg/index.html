@@ -464,6 +464,16 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
 .sw-b{width:32px;height:32px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;display:grid;place-items:center;padding:0}
 .sw-b[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.li .sec-t{font-size:19px}
+.li-h{align-items:center}
+.ib-row{display:flex;gap:2px}
+.pnet{margin:6px 0 0;font-size:14px;color:var(--mute)}.pnet b{color:var(--accent)}
+.ph-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.ph-btns .btn{border-radius:20px}
+.lg{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;background:var(--soft);color:var(--mute);flex:none;overflow:hidden}
+.li .tl{gap:12px;padding:12px 0;align-items:flex-start}
+.li .tl .tx b{font-size:15px}
+.li .tl .tx span{font-size:13.5px}
+.li .tl .lnk{font:inherit;font-weight:700;color:var(--ink);padding:0;text-align:left}
 .pf-bio{margin:8px 0 0;font-size:15px;line-height:1.45}
 .inf-r{margin-top:14px}
 .bsp{display:inline-block;background:#FFF1C2;color:#6B4E00;font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:999px;margin:6px 0 2px}
@@ -489,13 +499,6 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .vt .vt-i{background:rgba(255,255,255,.18);color:#fff}
 .vt-i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;flex:none}
 .vt-b{font:900 22px/1.1 var(--f-head);margin-top:6px}.vt-t{font:700 12.5px/1.25 var(--f-body);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vt small{font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lv-gl{display:grid;gap:8px}
-.lv-g{position:relative;display:grid;gap:2px;padding:10px 40px 10px 14px;border-radius:12px;background:linear-gradient(135deg,#1D1E21,#3A3D44);color:#fff;border-left:5px dashed #F2C230;text-align:left;font:inherit}
-.lv-gw{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#F2C230}
-.lv-g b{font-size:15px;line-height:1.25}.lv-g em{font-style:normal;font-weight:800;padding:0 5px}
-.lv-g small{font-size:12px;opacity:.75}
-.lv-g .lv-x{color:#fff;opacity:.75}
-.lv-g.lv-add{background:none;color:var(--accent);border:1px dashed var(--line);min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;font-weight:700;cursor:pointer}
 .follow{flex-wrap:wrap;row-gap:4px}
 .lv-h{display:flex;align-items:center;gap:6px;margin:14px 0 8px;font-weight:700}
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -630,9 +633,18 @@ button.hal.got{background:var(--soft)}
 .kto-b{display:grid;gap:8px;margin-top:14px}
 .tro.gold small{display:block;font-weight:500;font-size:11.5px;color:var(--mute);margin-top:2px}
 .tro.gold .md{position:relative;background:linear-gradient(145deg,#FBE38A,#D9A21B);color:#5A3E00;box-shadow:0 3px 10px rgba(217,162,27,.35),inset 0 0 0 3px rgba(255,255,255,.45)}
-.abz .md{position:relative}
-.abz small{display:block;font-weight:500;font-size:11.5px;color:var(--mute);margin-top:2px}
-.abz button[aria-pressed="true"] .md{box-shadow:inset 0 0 0 3px var(--accent)}
+.abz-g{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;margin-top:10px}
+.abz-g button{background:none;border:0;padding:0;font:inherit;color:var(--mute);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.abz-g .md{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--soft);opacity:.55}
+.abz-g .on .md{background:color-mix(in srgb,var(--accent) 16%,var(--card));color:var(--accent);opacity:1;box-shadow:inset 0 0 0 2px var(--accent)}
+.abz-g [aria-pressed="true"] .md{outline:2px solid var(--ink);outline-offset:2px}
+.abz-g small{font-size:10.5px;line-height:1.15;text-align:center;font-weight:600;hyphens:manual;max-width:100%}
+.abz-g .on small{color:var(--ink)}
+.abz-g em{font-style:normal;font-size:10px}
+.abz-g .tro-n{font-size:9px;padding:2px 4px;right:-6px;top:-4px}
+.abz-n{font-size:13px;color:var(--mute);font-weight:600}
+.lv-sh{align-items:center;margin-top:12px}.lv-sh .eyebrow{margin:0}
+.tl .lv-x{position:static;flex:none}
 .abz-d{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
 .abz-p{display:grid;gap:6px;margin-top:8px}
 .abz-p div{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft);font-size:14px}
@@ -1669,6 +1681,7 @@ const IC = {
   bball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',
   stick:'<path d="M7 3l6 14a3 3 0 0 0 4.2 1.4L19 17"/><circle cx="9" cy="20" r="1.8"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  pen:'<path d="M14.5 5.5l4 4M4 20l1-5L15.5 4.5a2.1 2.1 0 0 1 3 3L8 18z"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
 };
@@ -2089,7 +2102,7 @@ const TOPSP = {
   wm06hf:{a:'Deutschland', b:'Italien', r:'0:2 n. V.', w:'WM 2006 · Halbfinale', o:'Dortmund'},
   cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
 const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
-const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017']};
+const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
 const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', evCi:{}, elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, chatF:'alle', role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019}],
   erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, usI:0, polls:[], pollTpl:'tor', pollForm:false, spon:'brunner', sponFmt:'anim', sponAt:{spiel:1, wand:1, chat:1, feed:1}, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
@@ -2647,16 +2660,19 @@ function abzList(){
 }
 const abzGot = v => Array.isArray(v) ? v[0] >= v[1] : !!v;
 function abzCard(){
-  const G = abzList(), all = G.flatMap(g => g[1]), n = all.filter(b => abzGot(b[3])).length, P = abzPr(), nx = P.find(p => p[0] > n);
-  const medal = b => { const ok = abzGot(b[3]), x = (b[4] || 0) + ok;
-    return `<button class="${ok ? '' : 'off'}" data-act="abz-sel" data-k="${b[1]}" aria-pressed="${S.abzSel === b[1]}"><div class="md">${ic(b[0],26)}${x > 1 ? `<i class="tro-n">${x}×</i>` : ''}</div>${b[1]}${!ok && Array.isArray(b[3]) ? `<small>${b[3][0]} von ${b[3][1]}</small>` : ''}</button>`; };
-  return `<section class="card pad" id="abz">${admHead('Abzeichen · Saison 2026/27', 'abz')}<h2 class="sec-t">${n} von ${all.length} gesammelt</h2>
-    ${nx ? `<div class="bar" style="margin-top:8px"><i style="width:${n / nx[0] * 100}%"></i></div><p class="note" style="margin-top:6px">Noch ${nx[0] - n} bis zur Prämie: ${esc(nx[1])}</p>` : '<p class="cs-ok">Alle Prämien dieser Saison geholt.</p>'}
-    ${G.map(([h, L]) => { const sel = L.find(b => b[1] === S.abzSel);
-      return `<p class="eyebrow" style="margin-top:14px">${h}</p><div class="tro abz">${L.map(medal).join('')}</div>${sel ? `<p class="abz-d"><b>${sel[1]}:</b> ${esc(sel[2])}</p>` : ''}`; }).join('')}
-    <p class="eyebrow" style="margin-top:18px">Prämien vom Verein</p>
-    <div class="abz-p">${P.map(([k, t]) => `<div class="${n >= k ? 'ok' : ''}"><b>${k}</b><span>${esc(t)}</span>${n >= k ? ic('check',16) : ''}</div>`).join('')}</div>
-    <p class="note">Jede Saison sammelst du neu. Abzeichen aus früheren Saisons zählen mit (2×, 3× …). Erreichte Prämien zeigst du am Kiosk oder am Eingang vor.</p></section>`;
+  const all = abzList().flatMap(([h, L]) => L.map(b => ({b, h}))), n = all.filter(o => abzGot(o.b[3])).length, sel = all.find(o => o.b[1] === S.abzSel);
+  const medal = ({b}) => { const ok = abzGot(b[3]), x = (b[4] || 0) + ok;
+    return `<button class="${ok ? 'on' : ''}" data-act="abz-sel" data-k="${b[1]}" aria-pressed="${S.abzSel === b[1]}" aria-label="${b[1]}${ok ? ', erreicht' : ''}"><span class="md">${ic(b[0],18)}${x > 1 ? `<i class="tro-n">${x}×</i>` : ''}</span><small>${b[1].replace(/^(Auswärts|Dran|Platz|Duell|Liga|Tor)/, '$1&shy;')}</small>${!ok && Array.isArray(b[3]) ? `<em>${b[3][0]}/${b[3][1]}</em>` : ''}</button>`; };
+  return `<section class="card pad" id="abz"><div class="side-h"><h2 class="sec-t">Abzeichen</h2><span class="abz-n">${n} von ${all.length}</span></div>
+    <div class="abz-g">${all.map(medal).join('')}</div>
+    ${sel ? `<p class="abz-d"><b>${sel.b[1]}</b> · ${sel.h}<br>${esc(sel.b[2])}${Array.isArray(sel.b[3]) && !abzGot(sel.b[3]) ? ` Stand: ${sel.b[3][0]} von ${sel.b[3][1]}.` : ''}</p>` : '<p class="note">Tipp auf ein Abzeichen zeigt, wie du es bekommst.</p>'}</section>`;
+}
+// Prämien stellt der Verein in der Fangruppe aus, nicht im Profil
+function abzPrCard(){
+  const n = abzList().flatMap(g => g[1]).filter(b => abzGot(b[3])).length;
+  return `<section class="card pad">${admHead('Abzeichen-Prämien', 'abz')}<h2 class="sec-t">Was es für Abzeichen gibt</h2><p class="sub">15 Abzeichen pro Saison, du hast ${n}.</p>
+    <div class="abz-p">${abzPr().map(([k, t]) => `<div class="${n >= k ? 'ok' : ''}"><b>${k}</b><span>${esc(t)}</span>${n >= k ? ic('check',16) : ''}</div>`).join('')}</div>
+    <p class="note">Jede Saison sammelst du neu. Erreichte Prämien zeigst du am Kiosk oder am Eingang vor.</p></section>`;
 }
 function abzAdmin(){
   return `<p class="eyebrow">Abzeichen</p><h3>Prämien für eure Fans</h3><p class="sub">Es gibt 15 Abzeichen pro Saison. Legt fest, was es ab wie vielen gibt.</p>
@@ -4632,6 +4648,7 @@ const SCREENS = {
           ${S.joined[c.id] ? `<div class="prog" style="margin-top:8px"><span>${c.p} von ${c.g}</span></div><div class="bar"><i style="width:${c.p/c.g*100}%"></i></div>` : ''}
           <button class="join" data-act="join" data-id="${c.id}" aria-pressed="${!!S.joined[c.id]}">${S.joined[c.id] ? 'Dabei' : 'Mitmachen'}</button></div></div>`).join('')}
       </section>
+      ${abzPrCard()}
       <section class="card pad"><p class="eyebrow">Tipprunde</p><h2 class="sec-t">Kreisliga-A-Tipprunde des VfL</h2><p class="sub">Rang 3 von 41 · ${Math.round(112 * HS_F)} Punkte · Preis für die ${HS}: signiertes Trikot</p>
         <button class="btn" style="margin-top:12px" data-act="tips">Tipps für Sonntag abgeben</button>
       </section>
@@ -4642,34 +4659,41 @@ const SCREENS = {
     const cv = pfCov(), dk = TICKETS.find(t => t.id === 'dk');
     const head = `<section class="card" style="padding-top:0"><div class="cover cv-${cv}"${cv === 'foto' ? ` style="background-image:url(${S.pf.foto})"` : ''}></div>
       <div class="pad">
-        <div class="ph-row">${av('du',88)}<div class="ph-b">${dk ? `<button class="btn sm dk-btn" data-act="ticket" data-id="dk" style="--c1:${CLUBS[dk.club].c1}">${ic('ticket',16)} Dauerkarte</button>` : ''}<button class="btn ghost sm pf-ed" data-act="pf-open" data-t="look" aria-label="Profil und Einstellungen" title="Profil und Einstellungen">${ic('cog',18)}</button></div></div>
+        <div class="ph-row">${av('du',88)}<div class="ph-b"><button class="btn ghost sm pf-ed" data-act="pf-open" data-t="steck" aria-label="Profil bearbeiten" title="Profil bearbeiten">${ic('pen',18)}</button></div></div>
         <h2 class="pname">${PEOPLE.du.n}</h2>
         <p class="phl">${pl ? `Fan und Spieler des ${CLUBS[pl.club].n} · ${pl.team}${pl.pos ? ', ' + pl.pos : ''}` : PEOPLE.du.h}</p>
+        <p class="pnet"><b>${lvTotal()}</b> Spiele live · <b>${P.grounds}</b> Stadien · <b>112</b> Follower</p>
+        <div class="ph-btns">${dk ? `<button class="btn sm dk-btn" data-act="ticket" data-id="dk" style="--c1:${CLUBS[dk.club].c1}">${ic('ticket',16)} Dauerkarte</button>` : ''}<button class="btn sm ghost" data-act="pf-open" data-t="look">Profil gestalten</button></div>
         <div class="pst-r" role="tablist" aria-label="Profilbereich: Fan, Spieler oder Trainer">${profStatus()}</div>
-        <div class="follow"><span><b>${lvTotal()}</b> Spiele live</span><span><b>${P.grounds}</b> Stadien</span><span><b>112</b> Follower</span><span><b>87</b> folgt</span></div>
       </div></section>`;
     if (S.profTab === 'spieler') return `<div class="stack" style="${pfStyle()}">${head}${fbInbox()}${vereinZahlen()}${laufCard('spieler')}${pokaleRow('spieler')}${wxCard('spieler')}${S.player ? `<button class="lnk-r" data-act="spl-rm" style="margin:4px auto 0">Als Spieler austragen</button>` : ''}</div>`;
     if (S.profTab === 'trainer') return `<div class="stack" style="${pfStyle()}">${head}${laufCard('trainer')}${pokaleRow('trainer')}${trainerTab()}${wxCard('trainer')}</div>`;
     const pfx = (x => x ? `<button data-act="pstk" data-id="${x.id}">${ini(x.n, CLUBS[x.club].c1, 24)} ${esc(x.n)}</button>` : '')(PLD[S.pf.sp]), pfb = (a => a ? `<button data-act="go-art" data-k="${S.pf.band}">${ini(a.n, a.c, 24)} ${esc(a.n)}</button>` : '')(ARTISTS[S.pf.band]);
-    const info = `<section class="card pad"><div class="side-h"><h2 class="sec-t">Über mich</h2><button class="ib" data-act="pf-open" data-t="steck" aria-label="Über mich bearbeiten" title="Bearbeiten">${ic('cog',18)}</button></div>
-      ${S.pf.satz ? `<p class="pf-bio">${esc(S.pf.satz)}</p>` : ''}
-      <div class="inf-r"><span>Vereine</span><div class="fav">${myClubs().map(k => `<button data-act="fav-club" data-k="${k}">${crest(k,20)} ${k === 'svf' ? CLUBS.svf.n : CLUBS[k].s}${TICKETS[0].club === k ? ic('ticket',14) : ''}</button>`).join('')}</div></div>
-      ${(S.pf.erf || []).length ? `<div class="inf-r"><span>Größte Erfolge</span><ul class="erf-l">${S.pf.erf.map(t => `<li>${ic('trophy',15)}${esc(t)}</li>`).join('')}</ul></div>` : ''}
-      ${pfx ? `<div class="inf-r"><span>Lieblingsspieler</span><div class="fav">${pfx}</div></div>` : ''}</section>`;
+    const pen = (l, t = 'steck') => `<button class="ib" data-act="pf-open" data-t="${t}" aria-label="${l}" title="${l}">${ic('pen',18)}</button>`;
+    const hdr = (t, btns) => `<div class="side-h li-h"><h2 class="sec-t">${t}</h2><div class="ib-row">${btns}</div></div>`;
+    const row = (logo, b, sub) => `<div class="tl"><span class="lg">${logo}</span><div class="tx"><b>${b}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
+    const info = `<section class="card pad">${hdr('Info', pen('Info bearbeiten'))}${S.pf.satz ? `<p class="pf-bio">${esc(S.pf.satz)}</p>` : '<p class="sub">Ein Satz über dich als Fan.</p>'}</section>`;
+    const it = S.pfInt || 'vereine', sp_ = PLD[S.pf.sp];
+    const interessen = `<section class="card pad">${hdr('Interessen', pen('Interessen bearbeiten'))}
+      <div class="seg" role="tablist" aria-label="Interessen" style="margin-top:8px">${[['vereine', 'Vereine'], ['spieler', 'Spieler']].map(([k, l]) => `<button role="tab" aria-selected="${it === k}" data-act="pf-int" data-v="${k}">${l}</button>`).join('')}</div>
+      ${it === 'vereine' ? myClubs().map(k => row(crest(k, 32), `<button class="lnk" data-act="fav-club" data-k="${k}">${k === 'svf' ? CLUBS.svf.n : CLUBS[k].s}</button>`, k === 'svf' ? 'Mein Verein' + (TICKETS[0].club === k ? ' · Dauerkarte' : '') : 'Folge ich')).join('')
+          + (S.pf.lvv || []).map(t => row(ic('shield', 22), esc(t), 'Lieblingsverein')).join('')
+        : sp_ ? row(ini(sp_.n, CLUBS[sp_.club].c1, 44), `<button class="lnk" data-act="pstk" data-id="${sp_.id}">${esc(sp_.n)}</button>`, `Lieblingsspieler · ${esc(CLUBS[sp_.club].s)}`) : '<p class="sub">Noch kein Lieblingsspieler.</p>'}</section>`;
     const more = (k, l) => `<button class="pf-more" data-act="pf-all" data-k="${k}" aria-expanded="${!!S.pfAll[k]}">${S.pfAll[k] ? 'Weniger anzeigen' : l}</button>`;
     const LF = S.lauf.slice().sort((a, b) => (b.bis || 9999) - (a.bis || 9999) || b.von - a.von);
-    const laufTeaser = `<section class="card pad"><div class="side-h"><h2 class="sec-t">Sportliche Laufbahn</h2><button class="ib" data-act="lf-open" data-r="spieler" aria-label="Station hinzufügen" title="Station hinzufügen">${ic('plus',20)}</button></div>
-      ${LF.length ? LF.slice(0, 2).map(l => `<div class="tl">${ic('shield',18)}<div class="tx"><b>${esc(l.club)}</b><span>${lfRole(l.r)}${l.team ? ' · ' + esc(l.team) : ''}<br>${l.von}–${l.bis || 'heute'}</span></div></div>`).join('')
+    const laufTeaser = `<section class="card pad">${hdr('Sportliche Laufbahn', `<button class="ib" data-act="lf-open" data-r="spieler" aria-label="Station hinzufügen" title="Station hinzufügen">${ic('plus',20)}</button>`)}
+      ${LF.length ? LF.slice(0, 2).map(l => row(ic('shield', 22), esc(l.club), `${lfRole(l.r)}${l.team ? ' · ' + esc(l.team) : ''}<br>${l.von}–${l.bis || 'heute'}`)).join('')
         : '<p class="sub">Wo hast du gespielt oder trainiert?</p><div class="gbtns"><button class="btn sm" data-act="lf-open" data-r="spieler">Als Spieler</button><button class="btn sm ghost" data-act="lf-open" data-r="trainer">Als Trainer</button></div>'}
-      ${LF.length ? `<button class="pf-more" data-act="proftab" data-t="${LF[0].r}">${LF.length > 2 ? `Alle ${LF.length} Stationen anzeigen` : 'Laufbahn und Pokale ansehen'}</button>` : ''}</section>`;
-    const erfolge = `<section class="card pad"><div class="side-h"><h2 class="sec-t">Erfolge</h2><button class="lnk" data-act="pf-open" data-t="steck" style="color:var(--accent);font-weight:600;font-size:13px">Auswahl ändern</button></div>
+      ${LF.length > 2 ? `<button class="pf-more" data-act="proftab" data-t="${LF[0].r}">Alle ${LF.length} Stationen anzeigen</button>` : ''}</section>`;
+    const erfolge = `<section class="card pad">${hdr('Erfolge', pen('Erfolge bearbeiten'))}
       ${vitrine() || '<p class="sub">Wähl bis zu drei Pokale oder Arena-Erfolge, die hier oben stehen.</p>'}
+      ${(S.pf.erf || []).map(t => row(ic('trophy', 22), esc(t), 'Größter Erfolg')).join('')}
       ${S.pfAll.tro ? `<p class="eyebrow" style="margin-top:18px">Trophäenschrank</p>${troShelf(FAN_TIT.du)}` : ''}
       ${more('tro', 'Alle Trophäen anzeigen')}</section>`;
     const saisonC = `<section class="card pad"><h2 class="sec-t">Saison 2026</h2>
         <div class="tot"><div><span>Events</span><b>${P.games}</b></div><div><span>Fan-Kilometer</span><b>${km(P.km)}</b></div><div><span>Stadien und Hallen</span><b>${P.grounds}</b></div><div><span>Tore gesehen</span><b>${P.goals}</b></div></div>
         ${more('rank', 'Punkte und Ranking anzeigen')}</section>`;
-    return `<div class="stack" style="${pfStyle()}">${head}${info}${erfolge}${abzCard()}${serieCard()}${saisonC}${S.pfAll.rank ? rankCard() : ''}${laufTeaser}${liveCard()}
+    return `<div class="stack li" style="${pfStyle()}">${head}${info}${serieCard()}${laufTeaser}${liveCard()}${erfolge}${abzCard()}${saisonC}${S.pfAll.rank ? rankCard() : ''}${interessen}
       ${rbTeaser()}
       <button class="lnk-r pf-set" data-act="pf-open" data-t="look">${ic('cog',16)} Profil gestalten und Einstellungen</button>
     </div>`;
@@ -5115,7 +5139,8 @@ const ACC = [['','Vereinsfarbe'], ['#2563EB','Blau'], ['#1B7A3D','Grün'], ['#B3
 const pfCov = () => S.pf.cov === 'foto' && !S.pf.foto ? 'stadion' : S.pf.cov;
 const pfSave = () => { try { localStorage.setItem('stpmb-pf', JSON.stringify({...S.pf, foto:undefined})); } catch (e){} };
 const pfSync = () => { [['satz','pf-satz'], ['sp','pf-sp'], ['band','pf-band']].forEach(([k, id]) => { const n = $('#' + id); if (n) S.pf[k] = n.value.trim(); });
-  if ($('#pf-erf0')) S.pf.erf = [0, 1, 2].map(i => $('#pf-erf' + i).value.trim()).filter(Boolean); pfSave(); };
+  if ($('#pf-erf0')) S.pf.erf = [0, 1, 2].map(i => $('#pf-erf' + i).value.trim()).filter(Boolean);
+  if ($('#pf-lvv0')) S.pf.lvv = [0, 1, 2].map(i => $('#pf-lvv' + i).value.trim()).filter(Boolean); pfSave(); };
 // Vorschläge für „Größte Erfolge“: Pokale aus der Laufbahn, Auszeichnungen und Zahlen als Spieler
 const erfSugg = () => { const p = S.player && awP(S.player.id || 'du'), out = S.erf.map(e => `${e.t} ${e.y}`);
   if (p){ awardsOf(p).filter(o => !o.cur).forEach(o => out.push(`${o.sc === 'liga' ? o.a.l : o.a.t} ${o.se}`));
@@ -5153,6 +5178,7 @@ function pfSheet(){
       <label for="pf-satz">Über dich<input id="pf-satz" maxlength="120" value="${esc(f.satz)}" placeholder="Ein Satz, der zu dir passt"></label>
       <div class="erf-f"><span>Größte Erfolge</span>${[0, 1, 2].map(i => `<input id="pf-erf${i}" maxlength="60" value="${esc((f.erf || [])[i] || '')}" placeholder="${['z. B. Aufstieg 2017', 'z. B. 100 Spiele für den Verein', 'z. B. Kreispokalsieger 2024'][i]}" aria-label="Größter Erfolg ${i + 1}">`).join('')}
         ${erfSugg().length ? `<div class="chips wrap" role="group" aria-label="Vorschläge">${erfSugg().map(t => `<button class="chip" data-act="pf-erf-add" data-t="${esc(t)}">${ic('plus',13)} ${esc(t)}</button>`).join('')}</div>` : ''}</div>
+      <div class="erf-f"><span>Lieblingsvereine</span>${[0, 1, 2].map(i => `<input id="pf-lvv${i}" maxlength="40" value="${esc((f.lvv || [])[i] || '')}" placeholder="${['z. B. 1. FC Nürnberg', 'z. B. Eintracht Frankfurt', 'z. B. FC Barcelona'][i]}" aria-label="Lieblingsverein ${i + 1}">`).join('')}</div>
       <label for="pf-sp">Lieblingsspieler<select id="pf-sp"><option value="">Keiner</option>${sp.map(x => `<option value="${x.id}"${f.sp === x.id ? ' selected' : ''}>${esc(x.n)} · ${esc(CLUBS[x.club].s)}</option>`).join('')}</select></label></div>
     <p class="eyebrow" style="margin-top:16px">Vitrine · ${n} von 3</p><p class="sub">Bis zu drei Pokale oder Arena-Erfolge stehen oben in deinem Profil.</p>
     ${V.map(x => { const on = f.vit.includes(x.id); return `<div class="sugg"><span class="vt-i" style="--c:${x.c}">${ic(x.i,18)}</span><div class="tx"><b>${esc(x.t)}</b><span class="mut">${esc(x.d)}</span></div><button class="fol" data-act="pf-vit" data-id="${x.id}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Zeigen'}</button></div>`; }).join('')}
@@ -5163,20 +5189,19 @@ const lvSave = () => { try { localStorage.setItem('stpmb-live', JSON.stringify({
 const lvName = (t, k) => k.startsWith('x:') ? k.slice(2) : t === 'spieler' ? PLD[k].n : t === 'spiel' ? `${TOPSP[k].a} – ${TOPSP[k].b} (${TOPSP[k].w})` : ARTISTS[k].n;
 const lvTotal = () => P.live + S.live.spiel.length;  // Check-ins plus selbst eingetragene große Spiele
 const lvKeys = t => t === 'spieler' ? PL.map(x => x.id) : t === 'spiel' ? Object.keys(TOPSP) : Object.keys(ARTISTS);
-const lvPic = (t, k) => k.startsWith('x:') ? ini(k.slice(2), '#55606E', 42) : t === 'spieler' ? ini(PLD[k].n, CLUBS[PLD[k].club].c1, 42) : ini(ARTISTS[k].n, ARTISTS[k].c, 42);
+const lvPic = (t, k, z = 42) => k.startsWith('x:') ? ini(k.slice(2), '#55606E', z) : t === 'spieler' ? ini(PLD[k].n, CLUBS[PLD[k].club].c1, z) : ini(ARTISTS[k].n, ARTISTS[k].c, z);
 const lvSub = (t, k) => k.startsWith('x:') ? '' : t === 'spieler' ? CLUBS[PLD[k].club].s : '';
 function liveCard(){
-  const P_ = S.live.spieler, B = S.live.band;
-  const row = t => `<div class="lv">${S.live[t].map(k => `<div class="lv-c">${lvPic(t, k)}<b>${esc(lvName(t, k))}</b>${lvSub(t, k) ? `<small>${esc(lvSub(t, k))}</small>` : ''}<button class="lv-x" data-act="lv-rm" data-t="${t}" data-k="${esc(k)}" aria-label="${esc(lvName(t, k))} entfernen">×</button></div>`).join('')}
-    <button class="lv-c lv-add" data-act="lv-add" data-t="${t}">${ic('plus',22)}<b>${t === 'spieler' ? 'Spieler' : 'Band'}</b></button></div>`;
-  const game = k => { const g = TOPSP[k], x = `<button class="lv-x" data-act="lv-rm" data-t="spiel" data-k="${esc(k)}" aria-label="${esc(lvName('spiel', k))} entfernen">×</button>`;
-    return g ? `<div class="lv-g"><span class="lv-gw">${esc(g.w)}</span><b>${esc(g.a)}<em>${g.r}</em>${esc(g.b)}</b><small>${esc(g.o)}</small>${x}</div>`
-      : `<div class="lv-g"><span class="lv-gw">Selbst eingetragen</span><b>${esc(k.slice(2))}</b>${x}</div>`; };
-  return `<section class="card pad"><p class="eyebrow">Live gesehen</p><h2 class="sec-t">${lvTotal()} Spiele live</h2>
-    <p class="sub">${P.live} mit Check-in in Heimspiel, ${S.live.spiel.length} selbst eingetragen</p>
-    <p class="lv-h">${ic('trophy',16)} Große Spiele</p><div class="lv-gl">${S.live.spiel.map(game).join('')}<button class="lv-g lv-add" data-act="lv-add" data-t="spiel">${ic('plus',18)} Spiel eintragen</button></div>
-    <p class="lv-h">${ic('ball',16)} Spieler · ${P_.length}</p>${row('spieler')}
-    <p class="note">Freiwillig. Andere sehen es in deinem Profil.</p></section>`;
+  const G = S.live.spiel, P_ = S.live.spieler, all = S.pfAll.lv, lim = L => all ? L : L.slice(0, 3);
+  const x = (t, k) => `<button class="lv-x" data-act="lv-rm" data-t="${t}" data-k="${esc(k)}" aria-label="${esc(lvName(t, k))} entfernen">×</button>`;
+  const game = k => { const g = TOPSP[k];
+    return `<div class="tl"><span class="lg">${ic('trophy',22)}</span><div class="tx"><b>${g ? `${esc(g.a)} ${g.r} ${esc(g.b)}` : esc(k.slice(2))}</b><span>${g ? `${esc(g.w)} · ${esc(g.o)}` : 'Selbst eingetragen'}</span></div>${x('spiel', k)}</div>`; };
+  const pl = k => `<div class="tl">${lvPic('spieler', k, 44)}<div class="tx"><b>${esc(lvName('spieler', k))}</b>${lvSub('spieler', k) ? `<span>${esc(lvSub('spieler', k))}</span>` : ''}</div>${x('spieler', k)}</div>`;
+  const head = (t, l) => `<div class="side-h lv-sh"><p class="eyebrow">${l}</p><button class="ib" data-act="lv-add" data-t="${t}" aria-label="${l}: hinzufügen" title="Hinzufügen">${ic('plus',20)}</button></div>`;
+  return `<section class="card pad"><h2 class="sec-t">Live gesehen</h2>
+    ${head('spiel', 'Große Spiele')}${G.length ? lim(G).map(game).join('') : '<p class="sub">Welches große Spiel hast du im Stadion erlebt?</p>'}
+    ${head('spieler', 'Größte Spieler')}${P_.length ? lim(P_).map(pl).join('') : '<p class="sub">Wen hast du live spielen sehen?</p>'}
+    ${G.length > 3 || P_.length > 3 ? `<button class="pf-more" data-act="pf-all" data-k="lv" aria-expanded="${!!all}">${all ? 'Weniger anzeigen' : 'Alle anzeigen'}</button>` : ''}</section>`;
 }
 function lvSheet(t){
   const sp = t === 'spieler', L = S.live[t], all = lvKeys(t);
@@ -5955,6 +5980,7 @@ document.addEventListener('click', e => {
     if (!L.includes(id) && L.length >= 3){ toast('In die Vitrine passen drei Stücke. Nimm erst eins heraus.'); return; }
     S.pf.vit = L.includes(id) ? L.filter(x => x !== id) : [...L, id]; pfSave(); keepRender(); }
   else if (a === 'pf-erf-add'){ const i = [0, 1, 2].find(n => !$('#pf-erf' + n).value.trim()); if (i === undefined) toast('Schon drei Erfolge eingetragen'); else { $('#pf-erf' + i).value = b.dataset.t; b.remove(); } }
+  else if (a === 'pf-int'){ S.pfInt = b.dataset.v; keepRender(); }
   else if (a === 'pf-save'){ pfSync(); S.sheet = null; render(); toast('Profil gespeichert'); }
   else if (a === 'lv-add'){ S.sheet = {t:'lv', k:b.dataset.t}; render(); $('#lv-q').focus(); }
   else if (a === 'lv-pick') lvAdd(b.dataset.t, b.dataset.k);
