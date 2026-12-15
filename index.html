@@ -628,6 +628,22 @@ button.hal.got{background:var(--soft)}
 .kto-b{display:grid;gap:8px;margin-top:14px}
 .tro.gold small{display:block;font-weight:500;font-size:11.5px;color:var(--mute);margin-top:2px}
 .tro.gold .md{position:relative;background:linear-gradient(145deg,#FBE38A,#D9A21B);color:#5A3E00;box-shadow:0 3px 10px rgba(217,162,27,.35),inset 0 0 0 3px rgba(255,255,255,.45)}
+.abz .md{position:relative}
+.abz small{display:block;font-weight:500;font-size:11.5px;color:var(--mute);margin-top:2px}
+.abz button[aria-pressed="true"] .md{box-shadow:inset 0 0 0 3px var(--accent)}
+.abz-d{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px}
+.abz-p{display:grid;gap:6px;margin-top:8px}
+.abz-p div{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--soft);font-size:14px}
+.abz-p b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);font-size:13px}
+.abz-p .ok{background:color-mix(in srgb,var(--accent) 14%,var(--card))}
+.abz-p .ok b{background:var(--accent);color:#fff}
+.ser{display:flex;align-items:center;gap:14px;margin-top:6px}
+.ser-n{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(145deg,#FF8A3D,#E8541E);color:#fff;flex:none;position:relative}
+.ser-n svg{position:absolute;opacity:.35;width:44px;height:44px}
+.ser-n b{position:relative;font:800 26px/1 var(--f-body)}
+.ser-d{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:12px}
+.ser-d span{display:grid;place-items:center;height:28px;border-radius:8px;background:var(--soft);color:var(--mute);font-size:11.5px;font-weight:700}
+.ser-d .on{background:#E8541E;color:#fff}
 .tro-n{position:absolute;right:-4px;top:-4px;font:800 11px/1 var(--f-body);font-style:normal;background:var(--ink);color:var(--card);border-radius:10px;padding:3px 5px}
 .cd.big{width:16px;height:22px}
 .grounds{list-style:none;margin:8px 0 0;padding:0}
@@ -1651,6 +1667,8 @@ const IC = {
   bball:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>',
   stick:'<path d="M7 3l6 14a3 3 0 0 0 4.2 1.4L19 17"/><circle cx="9" cy="20" r="1.8"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
 };
 const ic = (n, s=22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -1862,7 +1880,7 @@ const POSTS = [
    desc:'Zwölf Leute im Bus, ein Punkt mitgenommen. Rückfahrt war lauter als das Spiel.',
    match:['asv',1,1,'djk','Bezirksliga · 19. Spieltag · 236 Zuschauer'],
    stats:[['Anreise','68,2 km'],['Am Platz','2:20 h'],['Tore gesehen','2']],
-   ach:[['bus','Weiteste Auswärtsfahrt deiner Saison'],['trophy','Challenge „Auswärts-Zehner“: 9 von 10']],
+   ach:[['bus','Weiteste Auswärtsfahrt deiner Saison'],['bus','Abzeichen „Auswärtsfahrer“: 9 von 10']],
    map:11, photos:['ph1'], kudos:41, com:7, likers:['lena','du','mia']},
   {id:'ad', ad:true},
   {id:'e2', ev:{img:'feier', h:'svf', tag:'FAN-EVENT', eyebrow:'VfL Mönchberg Fans', head:'Weihnachts-<br>feier am Wasen',
@@ -1958,7 +1976,9 @@ Object.entries(LGX).forEach(([k, v]) => v.split('|').forEach((n, i) => { const [
 const LG = {
   fussball:{t:['asv','djk','fu6','fu4','tsk','fu1','fu2','svf','fu5','fu3'], ord:[0,3,4,5,8,2,1,6,7], rg:[0,4], p:1.15, win:3, day:'So', tm:['15:00','14:30','15:00','15:00','15:00'], lab:'Torjäger', u:'Tore'}
 };
-const LG_MD = 15, LG_LAST = 18;  // aktueller Spieltag; 10 Vereine, Hin- und Rückrunde
+const LG_MD = 15, LG_LAST = 18;
+const HS_N = 15, HS = 'Rückrunde';  // angezeigt 18. Spieltag = 3 Spieltage der Rückrunde
+const HS_F = HS === 'Hinrunde' ? 1 : 3 / 18;  // ponytail: Demo rechnet Saisonpunkte anteilig auf die Halbserie um; echte Daten zählen ab dem ersten Spieltag der Halbserie  // aktueller Spieltag; 10 Vereine, Hin- und Rückrunde
 const LG_ST = {svf:.78, tsk:.7, asv:.6, djk:.45, hsg:.7, tvz:.55, ehc:.62, erc:.55, tsb:.8, bbc:.6, hcf:.66, tkh:.6, svt:.72, tcz:.6, svtt:.72, ttf:.58};
 const hsh = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; };
 const lgSt = k => LG_ST[k] ?? .15 + .7 * hsh(k);
@@ -2337,13 +2357,13 @@ function elfTab(){
     ${pick}
     <details class="card pad rules-d"><summary>So gibt es Punkte</summary><ul class="rules">
       ${['tennis','tischtennis'].includes(S.sport) ? '<li>Einsatz: 1 Punkt</li><li>Einzel gewonnen: 4 Punkte</li><li>Doppel gewonnen: 2 Punkte</li><li>Sieg ohne Satzverlust: 2 Punkte extra</li>' : '<li>Einsatz: 1 Punkt</li><li>Tor: 4 Punkte, für Abwehr und Tor 6</li><li>Zu null (Tor und Abwehr): 3 Punkte</li>'}
-      <li>Spieler des Spiels: 5 Punkte</li><li>Kapitän: alle Punkte doppelt</li><li>Live-Bonus: 2 Punkte je Spieler, wenn du bei seinem Spiel eingecheckt warst</li></ul></details>`;
+      <li>Spieler des Spiels: 5 Punkte</li><li>Kapitän: alle Punkte doppelt</li><li>Live-Bonus: 2 Punkte je Spieler, wenn du bei seinem Spiel eingecheckt warst</li><li>Gewertet wird je Halbserie. Zur Rückrunde stellst du deine Elf neu auf, alle starten bei null.</li></ul></details>`;
 }
 const tipPts = (t, a, b) => !t ? 0 : t[0] === a && t[1] === b ? 10 : t[0] - t[1] === a - b ? 7 : Math.sign(t[0] - t[1]) === Math.sign(a - b) ? 5 : 0;
 const lastTipPts = () => LAST.reduce((s, [,, a, b, t, j]) => s + tipPts(t, a, b) * (j ? 2 : 1), 0);
 const tourSt = () => TOUR_14.reduce((s, x) => s + x[1], 0) + (S.mine ? 10 : 0) + S.reporter;
 const stat = k => { if (OUT[k]) return OUT[k]; if (k !== 'du') return PSTAT[k]; const e = elfPoints().st, t = lastTipPts(), r = tourSt(); return {elf:[380 + e, e], tipp:[90 + t, t], tour:[180 + r, r]}; };
-const gval = (s, g, i) => g === 'gesamt' ? (big() ? s.elf[i] : 0) + s.tipp[i] : s[g][i];
+const gval = (s, g, i) => { const v = g === 'gesamt' ? (big() ? s.elf[i] : 0) + s.tipp[i] : s[g][i]; return i ? v : Math.round(v * HS_F); };  // i = 0: Halbserie, 1: letzter Spieltag
 const curGame = () => !big() && S.game === 'elf' ? 'tipp' : S.game;
 const getTip = id => id === 'm1' ? S.tip : S.tips[id];
 function ligaList(){
@@ -2372,15 +2392,15 @@ function rankCard(){
   const me = id => ligaRows(id, 'gesamt').rows.find(r => r.me), s_ = stat('du'), de = n => n.toLocaleString('de-DE');
   const R = [['Freunde', me('freunde').rank, 5], ['VfL-Fans', me('svf').rank, 214], ['Kreis Aschaffenburg', KREIS_DU.gesamt, 3412]];
   const G = [...(big() ? [[topSpiel() + ' · Fußball', s_.elf, 'elf']] : []), ['Tippspiel', s_.tipp, 'tipp']];
-  return `<section class="card pad"><p class="eyebrow">Punkte und Ranking · Saison 2026/27</p>
+  return `<section class="card pad"><p class="eyebrow">Punkte und Ranking · ${HS} 2026/27</p>
     <div class="tot">${R.map(([l, r, n]) => `<div><span>${l}</span><b>${de(r)}.</b><span>von ${de(n)}</span></div>`).join('')}<div><span>Punkte gesamt</span><b>${de(gval(s_, 'gesamt', 0))}</b><span>+${gval(s_, 'gesamt', 1)} am 18. Spieltag</span></div></div>
-    <div class="rk-l">${[...G.map(([l, v, g]) => [l, de(v[0]), `Platz ${de(KREIS_DU[g])} im Kreis Aschaffenburg`])]
+    <div class="rk-l">${[...G.map(([l, v, g]) => [l, de(Math.round(v[0] * HS_F)), `Platz ${de(KREIS_DU[g])} im Kreis Aschaffenburg`])]
       .map(([l, pt, r]) => `<div class="rk-r"><div><b>${l}</b><small>${r}</small></div><b class="rk-p">${pt}</b></div>`).join('')}</div>
     <div class="gbtns"><a class="btn sm ghost" href="#liga" style="text-decoration:none">Zur Fan-Liga</a></div></section>`;
 }
 function ligenTab(){
   const L = ligaList(), id = S.ligaL, g = curGame(), gn = GAMES.find(x => x[0] === g)[1], {rows, size} = ligaRows(id), name = (L.find(l => l[0] === id) || [0,'Liga'])[1];
-  const tbl = `<table class="lb"><thead><tr><th>#</th><th>Name</th><th>Spieltag 18</th><th>Saison</th></tr></thead><tbody>
+  const tbl = `<table class="lb"><thead><tr><th>#</th><th>Name</th><th>Spieltag 18</th><th>${HS}</th></tr></thead><tbody>
     ${rows.map(r => (r.gap ? '<tr><td colspan="4" style="text-align:center">…</td></tr>' : '') + `<tr class="${r.me ? 'me' : ''}"><td>${r.rank}</td><td>${r.pic} ${esc(r.name)}</td><td>${r.st}</td><td><b>${r.tot}</b></td></tr>`).join('')}</tbody></table>`;
   let extra = '';
   if (id === 'svf'){
@@ -2451,7 +2471,7 @@ function tippTab(){
         return `<div class="tl">${crest(hk,24)}<div class="tx"><b>${CLUBS[hk].s} ${a}:${b} ${CLUBS[gk].s}</b><span>Dein Tipp ${t[0]}:${t[1]}${j ? ' · Joker' : ''}</span></div><span class="pp${pt ? '' : ' z'}">+${pt}</span></div>`; }).join('')}</div></section>
     <details class="card pad rules-d"><summary>So gibt es Punkte</summary><ul class="rules">
       <li>Genaues Ergebnis: 10 Punkte</li><li>Richtige Tordifferenz: 7 Punkte</li><li>Richtige Tendenz: 5 Punkte</li><li>Joker: Punkte doppelt</li>
-      <li>Jedes Spiel hat eigene Ligen. In der Gesamtwertung zählen Elf und Tipps zusammen.</li></ul></details>`;
+      <li>Jedes Spiel hat eigene Ligen. In der Gesamtwertung zählen Elf und Tipps zusammen.</li><li>Gewertet wird je Halbserie: Hinrunde und Rückrunde haben eigene Tabellen und Preise. In der Winterpause startet alles bei null.</li></ul></details>`;
 }
 function ligaScreen(){
   const t = S.ligaTab;
@@ -2461,8 +2481,8 @@ function ligaScreen(){
   if (t === 'tour') return `<div class="stack">${arenaSel(false)}${tourTab()}</div>`;
   // Gesamtwertung und Gruppen-Ligen (aus Mitteilungen, Profil und Gruppen)
   const s = stat('du'), keep = S.game; S.game = 'gesamt'; const place = ligaRows('freunde').rows.findIndex(r => r.me) + 1; S.game = keep;
-  return `<div class="stack"><section class="card pad"><p class="eyebrow">Fan-Liga · Saison 2026/27</p><h2 class="sec-t">Platz ${place} unter Freunden</h2>
-    <div class="elf-tot"><div><span>Spieltag 18</span><b>${gval(s,'gesamt',1)}</b></div><div><span>Saison</span><b>${gval(s,'gesamt',0)}</b></div><div><span>Unter Freunden</span><b>${place}.</b></div></div></section>${ligenTab()}</div>`;
+  return `<div class="stack"><section class="card pad"><p class="eyebrow">Fan-Liga · ${HS} 2026/27</p><h2 class="sec-t">Platz ${place} unter Freunden</h2>
+    <div class="elf-tot"><div><span>Spieltag 18</span><b>${gval(s,'gesamt',1)}</b></div><div><span>${HS}</span><b>${gval(s,'gesamt',0)}</b></div><div><span>Unter Freunden</span><b>${place}.</b></div></div></section>${ligenTab()}</div>`;
 }
 const GIF_SVG = `<svg class="gifsvg" viewBox="0 0 400 240" role="img" aria-label="GIF: Haumer trifft zum 2:2"><defs><linearGradient id="gk1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081028"/><stop offset="1" stop-color="#22406F"/></linearGradient><radialGradient id="gk2"><stop offset="0" stop-color="#FFF6D6" stop-opacity=".9"/><stop offset="1" stop-color="#FFF6D6" stop-opacity="0"/></radialGradient></defs><rect width="400" height="240" fill="url(#gk1)"/><circle cx="50" cy="16" r="70" fill="url(#gk2)"/><circle cx="350" cy="16" r="70" fill="url(#gk2)"/><rect x="34" y="8" width="32" height="12" rx="2" fill="#FFF8DD"/><rect x="334" y="8" width="32" height="12" rx="2" fill="#FFF8DD"/><rect x="0" y="68" width="400" height="56" fill="#0E1626"/><g><circle cx="249" cy="102" r="3.4" fill="#1F7A3A"/><circle cx="12" cy="92" r="3.4" fill="#fff"/><circle cx="260" cy="108" r="3.4" fill="#1B7A3D"/><circle cx="149" cy="107" r="3.4" fill="#E8C98C"/><circle cx="218" cy="96" r="3.4" fill="#1B7A3D"/><circle cx="292" cy="90" r="3.4" fill="#fff"/><circle cx="367" cy="103" r="3.4" fill="#fff"/><circle cx="305" cy="77" r="3.4" fill="#1F7A3A"/><circle cx="247" cy="79" r="3.4" fill="#1B7A3D"/><circle cx="389" cy="74" r="3.4" fill="#fff"/><circle cx="384" cy="80" r="3.4" fill="#fff"/><circle cx="116" cy="111" r="3.4" fill="#1F7A3A"/><circle cx="350" cy="98" r="3.4" fill="#fff"/><circle cx="376" cy="100" r="3.4" fill="#E8C98C"/><circle cx="120" cy="88" r="3.4" fill="#fff"/><circle cx="374" cy="84" r="3.4" fill="#1B7A3D"/><circle cx="121" cy="97" r="3.4" fill="#1B7A3D"/><circle cx="238" cy="101" r="3.4" fill="#1B7A3D"/><circle cx="124" cy="105" r="3.4" fill="#E8C98C"/><circle cx="279" cy="81" r="3.4" fill="#E8C98C"/><circle cx="282" cy="76" r="3.4" fill="#1B7A3D"/><circle cx="380" cy="88" r="3.4" fill="#E8C98C"/><circle cx="7" cy="104" r="3.4" fill="#1B7A3D"/><circle cx="151" cy="106" r="3.4" fill="#E8C98C"/><circle cx="19" cy="81" r="3.4" fill="#fff"/><circle cx="48" cy="83" r="3.4" fill="#E8C98C"/><circle cx="138" cy="87" r="3.4" fill="#1F7A3A"/><circle cx="100" cy="92" r="3.4" fill="#1F7A3A"/><circle cx="299" cy="104" r="3.4" fill="#1B7A3D"/><circle cx="15" cy="110" r="3.4" fill="#1B7A3D"/><circle cx="83" cy="93" r="3.4" fill="#1B7A3D"/><circle cx="367" cy="87" r="3.4" fill="#1F7A3A"/><circle cx="37" cy="100" r="3.4" fill="#1B7A3D"/><circle cx="71" cy="77" r="3.4" fill="#fff"/><circle cx="288" cy="86" r="3.4" fill="#E8C98C"/><circle cx="65" cy="76" r="3.4" fill="#1F7A3A"/><circle cx="213" cy="89" r="3.4" fill="#fff"/><circle cx="296" cy="87" r="3.4" fill="#1B7A3D"/><circle cx="182" cy="90" r="3.4" fill="#1B7A3D"/><circle cx="392" cy="98" r="3.4" fill="#E8C98C"/><circle cx="134" cy="82" r="3.4" fill="#1F7A3A"/><circle cx="380" cy="98" r="3.4" fill="#E8C98C"/><circle cx="43" cy="91" r="3.4" fill="#fff"/><circle cx="24" cy="90" r="3.4" fill="#fff"/><circle cx="181" cy="112" r="3.4" fill="#fff"/><circle cx="390" cy="91" r="3.4" fill="#E8C98C"/><circle cx="276" cy="86" r="3.4" fill="#1B7A3D"/><circle cx="116" cy="89" r="3.4" fill="#fff"/><circle cx="45" cy="105" r="3.4" fill="#1F7A3A"/><circle cx="384" cy="98" r="3.4" fill="#E8C98C"/><circle cx="347" cy="81" r="3.4" fill="#E8C98C"/><circle cx="109" cy="104" r="3.4" fill="#1F7A3A"/><circle cx="145" cy="104" r="3.4" fill="#1B7A3D"/><circle cx="278" cy="99" r="3.4" fill="#1B7A3D"/><circle cx="145" cy="101" r="3.4" fill="#1B7A3D"/><circle cx="334" cy="84" r="3.4" fill="#1B7A3D"/><circle cx="383" cy="87" r="3.4" fill="#fff"/><circle cx="232" cy="74" r="3.4" fill="#1F7A3A"/><circle cx="309" cy="86" r="3.4" fill="#1B7A3D"/><circle cx="185" cy="105" r="3.4" fill="#1B7A3D"/><circle cx="139" cy="98" r="3.4" fill="#E8C98C"/><circle cx="140" cy="106" r="3.4" fill="#E8C98C"/><circle cx="390" cy="110" r="3.4" fill="#1F7A3A"/><circle cx="57" cy="111" r="3.4" fill="#fff"/><circle cx="335" cy="110" r="3.4" fill="#E8C98C"/><circle cx="113" cy="77" r="3.4" fill="#E8C98C"/><circle cx="69" cy="104" r="3.4" fill="#1F7A3A"/><circle cx="207" cy="110" r="3.4" fill="#1B7A3D"/><circle cx="249" cy="103" r="3.4" fill="#1B7A3D"/><circle cx="288" cy="75" r="3.4" fill="#fff"/><circle cx="235" cy="98" r="3.4" fill="#fff"/><circle cx="88" cy="100" r="3.4" fill="#1B7A3D"/><circle cx="395" cy="111" r="3.4" fill="#fff"/><circle cx="22" cy="79" r="3.4" fill="#1B7A3D"/><circle cx="387" cy="92" r="3.4" fill="#1F7A3A"/><circle cx="14" cy="92" r="3.4" fill="#E8C98C"/><circle cx="265" cy="77" r="3.4" fill="#fff"/><circle cx="95" cy="108" r="3.4" fill="#1B7A3D"/><circle cx="140" cy="110" r="3.4" fill="#E8C98C"/><circle cx="347" cy="100" r="3.4" fill="#1F7A3A"/><circle cx="150" cy="75" r="3.4" fill="#1F7A3A"/><circle cx="121" cy="85" r="3.4" fill="#1F7A3A"/><circle cx="136" cy="96" r="3.4" fill="#1B7A3D"/><circle cx="327" cy="90" r="3.4" fill="#1F7A3A"/><circle cx="257" cy="88" r="3.4" fill="#fff"/><circle cx="63" cy="89" r="3.4" fill="#E8C98C"/><circle cx="383" cy="111" r="3.4" fill="#1F7A3A"/><circle cx="36" cy="105" r="3.4" fill="#1B7A3D"/><circle cx="153" cy="86" r="3.4" fill="#1F7A3A"/><circle cx="216" cy="86" r="3.4" fill="#1F7A3A"/><circle cx="150" cy="90" r="3.4" fill="#fff"/><circle cx="197" cy="92" r="3.4" fill="#E8C98C"/><circle cx="154" cy="106" r="3.4" fill="#fff"/><circle cx="238" cy="84" r="3.4" fill="#1B7A3D"/><circle cx="199" cy="90" r="3.4" fill="#1B7A3D"/><circle cx="378" cy="86" r="3.4" fill="#1B7A3D"/><circle cx="57" cy="75" r="3.4" fill="#1F7A3A"/><circle cx="384" cy="83" r="3.4" fill="#1B7A3D"/><circle cx="313" cy="105" r="3.4" fill="#1B7A3D"/><circle cx="192" cy="95" r="3.4" fill="#fff"/><circle cx="374" cy="104" r="3.4" fill="#fff"/><circle cx="196" cy="106" r="3.4" fill="#1B7A3D"/><circle cx="117" cy="97" r="3.4" fill="#E8C98C"/><circle cx="207" cy="107" r="3.4" fill="#1B7A3D"/><circle cx="6" cy="79" r="3.4" fill="#1B7A3D"/><circle cx="213" cy="87" r="3.4" fill="#1B7A3D"/><circle cx="293" cy="75" r="3.4" fill="#1B7A3D"/><circle cx="144" cy="102" r="3.4" fill="#1F7A3A"/><circle cx="53" cy="74" r="3.4" fill="#1F7A3A"/><circle cx="182" cy="109" r="3.4" fill="#1F7A3A"/><circle cx="76" cy="90" r="3.4" fill="#E8C98C"/><circle cx="238" cy="100" r="3.4" fill="#E8C98C"/><circle cx="343" cy="106" r="3.4" fill="#E8C98C"/><circle cx="157" cy="106" r="3.4" fill="#fff"/><circle cx="360" cy="92" r="3.4" fill="#1B7A3D"/><circle cx="121" cy="74" r="3.4" fill="#E8C98C"/><circle cx="233" cy="99" r="3.4" fill="#E8C98C"/><circle cx="364" cy="79" r="3.4" fill="#E8C98C"/><circle cx="278" cy="108" r="3.4" fill="#1B7A3D"/><circle cx="215" cy="90" r="3.4" fill="#1F7A3A"/><circle cx="325" cy="77" r="3.4" fill="#fff"/><circle cx="107" cy="77" r="3.4" fill="#1B7A3D"/><circle cx="265" cy="75" r="3.4" fill="#E8C98C"/><circle cx="391" cy="112" r="3.4" fill="#E8C98C"/><circle cx="20" cy="106" r="3.4" fill="#fff"/><circle cx="246" cy="105" r="3.4" fill="#1B7A3D"/><circle cx="285" cy="79" r="3.4" fill="#1B7A3D"/><circle cx="282" cy="91" r="3.4" fill="#fff"/><circle cx="244" cy="90" r="3.4" fill="#fff"/><circle cx="27" cy="82" r="3.4" fill="#1F7A3A"/><circle cx="43" cy="88" r="3.4" fill="#1B7A3D"/><circle cx="112" cy="96" r="3.4" fill="#1B7A3D"/><circle cx="297" cy="107" r="3.4" fill="#fff"/><circle cx="4" cy="77" r="3.4" fill="#1F7A3A"/><circle cx="196" cy="87" r="3.4" fill="#1B7A3D"/><circle cx="366" cy="79" r="3.4" fill="#1B7A3D"/><circle cx="60" cy="98" r="3.4" fill="#1F7A3A"/><circle cx="116" cy="110" r="3.4" fill="#1F7A3A"/><circle cx="248" cy="84" r="3.4" fill="#1F7A3A"/><circle cx="94" cy="106" r="3.4" fill="#1B7A3D"/><circle cx="207" cy="79" r="3.4" fill="#fff"/><circle cx="345" cy="91" r="3.4" fill="#E8C98C"/><circle cx="72" cy="101" r="3.4" fill="#1B7A3D"/><circle cx="34" cy="99" r="3.4" fill="#1B7A3D"/><circle cx="345" cy="93" r="3.4" fill="#E8C98C"/><circle cx="95" cy="107" r="3.4" fill="#E8C98C"/><circle cx="385" cy="78" r="3.4" fill="#1F7A3A"/><circle cx="12" cy="102" r="3.4" fill="#1B7A3D"/><circle cx="339" cy="110" r="3.4" fill="#E8C98C"/><circle cx="272" cy="82" r="3.4" fill="#1B7A3D"/><path d="M34 107l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M85 100l-1 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M334 87l3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M282 103l-1 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M289 89l-2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M253 109l-1 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M15 110l-2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M72 80l-4 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M75 84l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M375 99l-1 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M171 88l3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M369 88l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M77 99l-3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M348 106l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M221 82l3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M300 100l-4 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M359 89l2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M126 80l-4 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M183 105l-3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M314 88l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M96 110l-4 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M286 96l1 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M247 107l2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M272 84l-1 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M27 110l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M310 84l-2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M18 97l2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M108 93l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M273 83l-4 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M334 105l1 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M376 101l-2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M321 81l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M273 99l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M313 80l3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M178 98l3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M380 84l2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M256 84l-2 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M371 103l-3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M394 83l-3 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><path d="M292 98l-0 -9" stroke="#0E1626" stroke-width="2.4" stroke-linecap="round"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -7;0 0;0 -7;0 0;0 -5;0 0;0 0" keyTimes="0;.33;.4;.48;.56;.64;.72;.8;1" dur="3s" repeatCount="indefinite"/></g><rect x="0" y="124" width="400" height="116" fill="#2E8B4A"/><rect x="0" y="124" width="40" height="116" fill="#2A7F43"/><rect x="80" y="124" width="40" height="116" fill="#2A7F43"/><rect x="160" y="124" width="40" height="116" fill="#2A7F43"/><rect x="240" y="124" width="40" height="116" fill="#2A7F43"/><rect x="320" y="124" width="40" height="116" fill="#2A7F43"/><path d="M0 126H400" stroke="#fff" stroke-opacity=".7" stroke-width="2"/><path d="M250 240L272 150H400" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><g><path d="M292 104H392V190" fill="none"/><path d="M300 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M309 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M318 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M327 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M336 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M345 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M354 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M363 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M372 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M381 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M390 104V190" stroke="#fff" stroke-opacity=".45"/><path d="M296 110H392" stroke="#fff" stroke-opacity=".45"/><path d="M296 119H392" stroke="#fff" stroke-opacity=".45"/><path d="M296 128H392" stroke="#fff" stroke-opacity=".45"/><path d="M296 137H392" stroke="#fff" stroke-opacity=".45"/><path d="M296 146H392" stroke="#fff" stroke-opacity=".45"/><path d="M296 155H392" stroke="#fff" stroke-opacity=".45"/><path d="M296 164H392" stroke="#fff" stroke-opacity=".45"/><path d="M296 173H392" stroke="#fff" stroke-opacity=".45"/><path d="M296 182H392" stroke="#fff" stroke-opacity=".45"/><animateTransform attributeName="transform" type="translate" values="0 0;0 0;6 -2;0 0;0 0" keyTimes="0;.31;.36;.5;1" dur="3s" repeatCount="indefinite"/></g><path d="M292 190V102H394V190" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><g><g>  <circle cx="330" cy="140" r="6.5" fill="#E9B996"/><rect x="322" y="147" width="16" height="22" rx="5" fill="#1F7A3A"/>  <path d="M324 151l-12-8M336 151l12-8" stroke="#1F7A3A" stroke-width="5" stroke-linecap="round"/>  <path d="M326 168l-3 18M334 168l3 18" stroke="#1D1E21" stroke-width="5" stroke-linecap="round"/>  <animateTransform attributeName="transform" type="rotate" values="0 330 160;0 330 160;-62 330 160;-62 330 160;0 330 160" keyTimes="0;.16;.3;.82;1" dur="3s" repeatCount="indefinite"/></g>  <animateTransform attributeName="transform" type="translate" values="0 0;0 0;-8 -26;-8 -10;0 0" keyTimes="0;.16;.3;.82;1" dur="3s" repeatCount="indefinite"/></g><g>  <circle cx="108" cy="150" r="7" fill="#E9B996"/><path d="M101 147c1-6 13-6 14 0" fill="#5A3A22"/>  <rect x="99" y="157" width="18" height="24" rx="5" fill="#1B7A3D"/><text x="108" y="174" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="10" fill="#fff">9</text>  <path d="M100 162l-12 8M116 162l10 10" stroke="#1B7A3D" stroke-width="5" stroke-linecap="round"/>  <path d="M104 180l-4 26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>  <g><path d="M112 180l4 26" stroke="#fff" stroke-width="6" stroke-linecap="round"/>    <animateTransform attributeName="transform" type="rotate" values="25 112 181;25 112 181;-70 112 181;-20 112 181;25 112 181" keyTimes="0;.06;.12;.3;1" dur="3s" repeatCount="indefinite"/></g>  <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 0;0 -10;0 0;0 -10;0 0;0 0" keyTimes="0;.33;.4;.48;.56;.64;.72;1" dur="3s" repeatCount="indefinite"/></g><g><circle r="7.5" fill="#fff" stroke="#1D1E21" stroke-width="1"/><path d="M0 -3l2.9 2.1-1.1 3.4h-3.6l-1.1-3.4z" fill="#1D1E21"/>  <animateMotion path="M124 206Q236 60 362 128" keyPoints="0;0;1;1;0" keyTimes="0;.12;.32;.9;1" calcMode="linear" dur="3s" repeatCount="indefinite"/>  <animate attributeName="opacity" values="1;0;1" keyTimes="0;.9;.995" calcMode="discrete" dur="3s" repeatCount="indefinite"/></g><g opacity="0"><rect x="146" y="-23" width="6" height="3" fill="#FFD45C" transform="rotate(94 200 0)"/><rect x="60" y="-69" width="6" height="3" fill="#fff" transform="rotate(124 200 0)"/><rect x="349" y="40" width="6" height="3" fill="#E8541E" transform="rotate(25 200 0)"/><rect x="194" y="16" width="6" height="3" fill="#fff" transform="rotate(147 200 0)"/><rect x="129" y="-56" width="6" height="3" fill="#E8541E" transform="rotate(85 200 0)"/><rect x="275" y="18" width="6" height="3" fill="#1B7A3D" transform="rotate(50 200 0)"/><rect x="197" y="-43" width="6" height="3" fill="#1B7A3D" transform="rotate(143 200 0)"/><rect x="345" y="27" width="6" height="3" fill="#E8541E" transform="rotate(76 200 0)"/><rect x="129" y="13" width="6" height="3" fill="#E8541E" transform="rotate(161 200 0)"/><rect x="259" y="14" width="6" height="3" fill="#E8541E" transform="rotate(80 200 0)"/><rect x="320" y="2" width="6" height="3" fill="#E8541E" transform="rotate(131 200 0)"/><rect x="276" y="-41" width="6" height="3" fill="#FFD45C" transform="rotate(101 200 0)"/><rect x="132" y="-36" width="6" height="3" fill="#1B7A3D" transform="rotate(47 200 0)"/><rect x="267" y="-39" width="6" height="3" fill="#E8541E" transform="rotate(98 200 0)"/><rect x="291" y="-67" width="6" height="3" fill="#E8541E" transform="rotate(9 200 0)"/><rect x="59" y="-31" width="6" height="3" fill="#fff" transform="rotate(171 200 0)"/><rect x="243" y="-45" width="6" height="3" fill="#FFD45C" transform="rotate(23 200 0)"/><rect x="86" y="-31" width="6" height="3" fill="#1B7A3D" transform="rotate(105 200 0)"/><rect x="324" y="10" width="6" height="3" fill="#E8541E" transform="rotate(48 200 0)"/><rect x="240" y="-1" width="6" height="3" fill="#1B7A3D" transform="rotate(80 200 0)"/><rect x="367" y="17" width="6" height="3" fill="#E8541E" transform="rotate(60 200 0)"/><rect x="179" y="-45" width="6" height="3" fill="#FFD45C" transform="rotate(31 200 0)"/><rect x="28" y="3" width="6" height="3" fill="#1B7A3D" transform="rotate(96 200 0)"/><rect x="378" y="-4" width="6" height="3" fill="#E8541E" transform="rotate(23 200 0)"/><rect x="333" y="5" width="6" height="3" fill="#1B7A3D" transform="rotate(176 200 0)"/><rect x="22" y="-7" width="6" height="3" fill="#FFD45C" transform="rotate(127 200 0)"/><rect x="145" y="-19" width="6" height="3" fill="#1B7A3D" transform="rotate(50 200 0)"/><rect x="86" y="-8" width="6" height="3" fill="#fff" transform="rotate(138 200 0)"/><rect x="308" y="-30" width="6" height="3" fill="#1B7A3D" transform="rotate(147 200 0)"/><rect x="262" y="30" width="6" height="3" fill="#E8541E" transform="rotate(111 200 0)"/><rect x="162" y="-54" width="6" height="3" fill="#1B7A3D" transform="rotate(88 200 0)"/><rect x="24" y="-51" width="6" height="3" fill="#E8541E" transform="rotate(136 200 0)"/><rect x="117" y="31" width="6" height="3" fill="#fff" transform="rotate(86 200 0)"/><rect x="189" y="-11" width="6" height="3" fill="#E8541E" transform="rotate(144 200 0)"/><rect x="153" y="-69" width="6" height="3" fill="#1B7A3D" transform="rotate(146 200 0)"/><rect x="18" y="5" width="6" height="3" fill="#fff" transform="rotate(92 200 0)"/><rect x="200" y="-10" width="6" height="3" fill="#FFD45C" transform="rotate(81 200 0)"/><rect x="309" y="-6" width="6" height="3" fill="#E8541E" transform="rotate(97 200 0)"/><rect x="313" y="-30" width="6" height="3" fill="#E8541E" transform="rotate(122 200 0)"/><rect x="208" y="-39" width="6" height="3" fill="#E8541E" transform="rotate(5 200 0)"/><rect x="304" y="-3" width="6" height="3" fill="#FFD45C" transform="rotate(55 200 0)"/><rect x="363" y="-40" width="6" height="3" fill="#1B7A3D" transform="rotate(13 200 0)"/><rect x="296" y="4" width="6" height="3" fill="#fff" transform="rotate(161 200 0)"/><rect x="271" y="22" width="6" height="3" fill="#1B7A3D" transform="rotate(87 200 0)"/><rect x="45" y="-57" width="6" height="3" fill="#fff" transform="rotate(175 200 0)"/><rect x="217" y="-27" width="6" height="3" fill="#E8541E" transform="rotate(121 200 0)"/>  <animateTransform attributeName="transform" type="translate" values="0 -40;0 -40;0 210" keyTimes="0;.34;1" dur="3s" repeatCount="indefinite"/>  <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;.34;.37;.85;.95" dur="3s" repeatCount="indefinite"/></g><g transform="translate(200 86)"><g opacity="0">  <text x="0" y="20" text-anchor="middle" font-family="Archivo, Arial Black, sans-serif" font-weight="900" font-size="64" fill="#fff" stroke="#E8541E" stroke-width="3" paint-order="stroke">TOR!</text>  <animateTransform attributeName="transform" type="scale" values=".2;.2;1.18;1;1;1" keyTimes="0;.33;.4;.46;.9;1" dur="3s" repeatCount="indefinite"/>  <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.33;.38;.84;.9;1" dur="3s" repeatCount="indefinite"/></g></g><g><rect x="10" y="200" width="138" height="30" rx="6" fill="#0B1620" opacity=".85"/>  <text x="20" y="220" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="13" fill="#fff">VfL  2:1  TSV</text>  <text x="138" y="220" text-anchor="end" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="11" fill="#FFD45C">58'</text></g></svg>`;
 /* ---------- Mitfahren zu Auswärtsspielen ---------- */
@@ -2593,7 +2613,51 @@ function pstkHTML(x, big){
 const TEAM_TIT = {};
 const IND_TIT = {};
 // Fan-Titel: Erfolge aus Tipps, Fan-Liga und Check-ins
-const FAN_TIT = {du:[['trophy','Fan-Liga-Meister','2025/26 · Freunde'], ['star','Tippkönig','Spieltag 12'], ['bus','Auswärtsfahrer des Jahres','2025/26']]};
+const FAN_TIT = {du:[['trophy','Fan-Liga-Meister','Rückrunde 2025/26 · Freunde'], ['star','Tippkönig','Spieltag 12'], ['bus','Auswärtsfahrer des Jahres','2025/26']]};
+/* ---------- Fan-Abzeichen: höchstens 15, jede Saison neu ---------- */
+const ABZ_PR0 = [[3, 'Bratwurst oder Brezel am Kiosk'], [6, 'Freikarte für ein Heimspiel'], [10, 'Fan-Schal vom Verein'], [15, 'Ehrenanstoß beim letzten Heimspiel']];
+const abzPr = () => ABZ_PR0.map(([n, t], i) => [n, (S.abzPr || [])[i] || t]);
+const SER = {n:7, best:9, last:['x','x','-','x','x','x','x','x','x','x']};  // letzte 10 Spieltage: x dabei (Check-in oder Tipp), - verpasst
+try { if (+localStorage.getItem('stpmb-ser') === SER.n) S.usug.serie = 'posted'; } catch (e){}
+// [Icon, Name, Regel, erreicht (1/0) oder [Stand, Ziel], Vorsaisons]
+function abzList(){
+  const lg = ALB[0].st, exact = LAST.some(([,, a, b, t]) => tipPts(t, a, b) === 10);
+  return [
+    ['Am Platz', [['flame','Derby-Zeuge','Beim Derby eingecheckt.',1,1], ['goal','Torfestival','Ein Spiel mit 6 oder mehr Toren gesehen.',0], ['clock','Last Minute','Ein Tor ab der 88. Minute live erlebt.',1], ['trophy','Wende','Dein Team dreht einen Rückstand in einen Sieg, und du bist dabei.',0]]],
+    ['Wind und Wetter', [['rain','Wetterfest','Drei Spiele bei Regen.',1,1], ['snow','Frostbeule','Ein Spiel bei unter 0 °C.',0]]],
+    ['Plätze', [['flag','Ligakenner',`Alle ${lg.length} Plätze der Liga besucht.`,[lg.filter(x => x.v).length, lg.length]], ['users','Ganzer Verein','Ein Spiel der Jugend, der Frauen oder der Zweiten besucht.',1]]],
+    ['Treue', [['crown','Platzhirsch','9 Heimspiele in 90 Tagen.',[8, 9]], ['bus','Auswärtsfahrer','10 Auswärtsspiele in der Saison.',[6, 10]], ['calendar','Dranbleiber','10 Spieltage in Folge dabei, mit Check-in oder Tipp.',[SER.n, 10]]]],
+    ['Für den Verein', [['check','Ehrenamt','10 Helferstunden, bestätigt von deinen Schichtkollegen.',[Math.min(hstSum('ok'), 10), 10]], ['shield','Förderer','Leistungsprämie für die Erste, in der Gruppe „Förderer der Ersten“.',S.foe.on ? 1 : 0], ['ticket','Türöffner','Mit jemandem eingecheckt, der zum ersten Mal da ist.',0]]],
+    ['Tippen', [['star','Hellseher','Ein Ergebnis genau getippt oder im Duell vorhergesagt.',exact || S.nxW ? 1 : 0]]]];
+}
+const abzGot = v => Array.isArray(v) ? v[0] >= v[1] : !!v;
+function abzCard(){
+  const G = abzList(), all = G.flatMap(g => g[1]), n = all.filter(b => abzGot(b[3])).length, P = abzPr(), nx = P.find(p => p[0] > n);
+  const medal = b => { const ok = abzGot(b[3]), x = (b[4] || 0) + ok;
+    return `<button class="${ok ? '' : 'off'}" data-act="abz-sel" data-k="${b[1]}" aria-pressed="${S.abzSel === b[1]}"><div class="md">${ic(b[0],26)}${x > 1 ? `<i class="tro-n">${x}×</i>` : ''}</div>${b[1]}${!ok && Array.isArray(b[3]) ? `<small>${b[3][0]} von ${b[3][1]}</small>` : ''}</button>`; };
+  return `<section class="card pad" id="abz">${admHead('Abzeichen · Saison 2026/27', 'abz')}<h2 class="sec-t">${n} von ${all.length} gesammelt</h2>
+    ${nx ? `<div class="bar" style="margin-top:8px"><i style="width:${n / nx[0] * 100}%"></i></div><p class="note" style="margin-top:6px">Noch ${nx[0] - n} bis zur Prämie: ${esc(nx[1])}</p>` : '<p class="cs-ok">Alle Prämien dieser Saison geholt.</p>'}
+    ${G.map(([h, L]) => { const sel = L.find(b => b[1] === S.abzSel);
+      return `<p class="eyebrow" style="margin-top:14px">${h}</p><div class="tro abz">${L.map(medal).join('')}</div>${sel ? `<p class="abz-d"><b>${sel[1]}:</b> ${esc(sel[2])}</p>` : ''}`; }).join('')}
+    <p class="eyebrow" style="margin-top:18px">Prämien vom Verein</p>
+    <div class="abz-p">${P.map(([k, t]) => `<div class="${n >= k ? 'ok' : ''}"><b>${k}</b><span>${esc(t)}</span>${n >= k ? ic('check',16) : ''}</div>`).join('')}</div>
+    <p class="note">Jede Saison sammelst du neu. Abzeichen aus früheren Saisons zählen mit (2×, 3× …). Erreichte Prämien zeigst du am Kiosk oder am Eingang vor.</p></section>`;
+}
+function abzAdmin(){
+  return `<p class="eyebrow">Abzeichen</p><h3>Prämien für eure Fans</h3><p class="sub">Es gibt 15 Abzeichen pro Saison. Legt fest, was es ab wie vielen gibt.</p>
+    <div class="form">${abzPr().map(([n, t], i) => `<label for="abz-p${i}">Ab ${n} Abzeichen<input id="abz-p${i}" maxlength="70" value="${esc(t)}"></label>`).join('')}</div>
+    <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="abz-save">Speichern</button></div>
+    <p class="note">Keine Geldpreise. Gilt sofort für alle Fans.</p>`;
+}
+function serieCard(){
+  const x = USUG().find(u => u.k === 'serie'), done = S.usug.serie === 'posted', md0 = LG_MD - SER.last.length;
+  return `<section class="card pad"><p class="eyebrow">Spieltags-Serie</p>
+    <div class="ser"><div class="ser-n">${ic('flame',44)}<b>${SER.n}</b></div><div><h2 class="sec-t">Spieltage in Folge</h2><p class="sub">Rekord ${SER.best} · zählt mit Check-in oder Tipp</p></div></div>
+    <div class="ser-d" role="img" aria-label="Letzte ${SER.last.length} Spieltage, ${SER.last.filter(v => v === 'x').length} davon dabei">${SER.last.map((v, i) => `<span class="${v === 'x' ? 'on' : ''}">${md0 + i + 4}</span>`).join('')}</div>
+    <p class="note">In der Winterpause ruht die Serie und läuft im März weiter. Bei 10 gibt es das Abzeichen „Dranbleiber“.</p>
+    ${usGfx(x)}
+    <div class="gbtns" style="margin-top:12px">${done ? `<button class="btn sm" disabled>${ic('check',14)} Gepostet</button>` : `<button class="btn sm" data-act="us-post" data-k="serie">${ic('share',16)} Serie posten</button>`}</div></section>`;
+}
 const plTit = id => [...(IND_TIT[id] || []), ...awTro(id), ...(TEAM_TIT[(PLD[id] || {}).club] || [])];
 const troIc = i => i === 'gelb' ? '<span class="cd y big"></span>' : i === 'rot' ? '<span class="cd r big"></span>' : ic(i, 26);
 // gleiche Titel zusammenfassen: 2× Torschützenkönig · 2024/25, 2025/26
@@ -3194,7 +3258,7 @@ function tipMsg(){
 }
 // Admin-Einstellungen sitzen dort, wo sie wirken: Zahnrad an der Karte öffnet sie als Sheet
 const ADM = {poll:() => pollAdmin(), sds:() => sdsAdmin(), kasse:() => kasseAdmin(), spon:() => sponAdmin(), heft:() => heftUpCard(), wand:() => wandCard(),
-  ticket:() => ticketAdmin(), push:() => pushCard(), posts:() => cSugAdmin() + cAutoAdmin() + socialCard(), helfer:() => hevForm() + helferAdmin(), fb:() => fbAdmin(), gl:() => glAdmin(), foe:() => foeAdmin()};
+  ticket:() => ticketAdmin(), push:() => pushCard(), posts:() => cSugAdmin() + cAutoAdmin() + socialCard(), helfer:() => hevForm() + helferAdmin(), fb:() => fbAdmin(), abz:() => abzAdmin(), gl:() => glAdmin(), foe:() => foeAdmin()};
 const admCog = k => S.role === 'admin' ? `<button class="ib adm-cog" data-act="adm" data-k="${k}" aria-label="Einstellungen (nur Admins)" title="Einstellungen (nur Admins)">${ic('cog',18)}</button>` : '';
 const admHead = (t, k) => `<div class="adm-h"><p class="eyebrow">${t}</p>${admCog(k)}</div>`;
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${S.chat.length + 307} Nachrichten`, 'poll')}
@@ -3531,7 +3595,7 @@ const NET = {
     {id:'g:foe', img:'flutlicht', n:'Förderer der Ersten', c:'#1B7A3D', sub:'23 Mitglieder · Leistungsprämie pro Tor oder Punkt', mut:'Vom Verein gegründet', mem:['kai','mia'], invited:[],
       get desc(){ const c = {...FOE0, ...S.foeCfg}; return `Die Gruppe für alle, die die 1. Mannschaft mit der Leistungsprämie fördern. Du gibst einen festen Betrag pro Tor oder pro Punkt der Ersten, zum Beispiel 2 € pro Tor, und legst eine Obergrenze für die Saison fest. Abgerechnet wird nach dem letzten Spieltag. Als Dank ab ${eur(c.ab)} in der Saison: ${c.gl} Keine Wette: Das Geld geht in jedem Fall an den Verein, nur die Höhe hängt von der Leistung ab.`; }},
     {id:'g:hopper', img:'sonntag', n:'Groundhopper Franken', c:'#55606E', sub:'1.208 Mitglieder · 31 Plätze diese Saison', mut:'Tobi ist Mitglied', desc:'Wir sammeln Sportplätze in Franken, vom Dorfplatz bis zum Flutlichtstadion. Jeden Freitag Tipps fürs Wochenende, einmal im Monat eine gemeinsame Tour.', mem:['tobi','jonas','flo'], invited:[]},
-    {id:'g:tipp', img:'flutlicht', n:'Kreisliga-Tipper', c:'#E8541E', sub:'41 Mitglieder · Tipprunde mit Preisen', mut:'Lena ist Mitglied', desc:'Tipprunde für die Kreisklasse, ohne Einsatz. Wer am Saisonende vorn liegt, bekommt ein Trikot seines Lieblingsvereins.', mem:['lena','kai'], invited:[]},
+    {id:'g:tipp', img:'flutlicht', n:'Kreisliga-Tipper', c:'#E8541E', sub:'41 Mitglieder · Tipprunde mit Preisen', mut:'Lena ist Mitglied', desc:'Tipprunde für die Kreisklasse, ohne Einsatz. Wer am Ende der Hinrunde oder der Rückrunde vorn liegt, bekommt ein Trikot seines Lieblingsvereins.', mem:['lena','kai'], invited:[]},
     {id:'g:auswaerts', img:'bus', n:'Auswärtsbus VfL', c:'#1B7A3D', sub:'88 Mitglieder · Fahrten und Plätze im Bus', mut:'Organisiert von Tobi Meier', desc:'Gemeinsame Busfahrten zu den Auswärtsspielen des VfL Mönchberg. Plätze werden hier vergeben, Abfahrt immer am Sportheim.', mem:['tobi','lena','kai','mia'], invited:[]},
     {id:'g:halle', img:'halle', n:'Hallenturniere Winter', c:'#6D3FC0', sub:'63 Mitglieder · Termine Januar bis März', mut:'Neu in deiner Region', desc:'Alle Hallenturniere der Region von Januar bis März: Termine, Ergebnisse und Fahrgemeinschaften.', mem:['jonas'], invited:[]}
   ],
@@ -4151,7 +4215,7 @@ function ligaTable(g){
   const {rows, size} = ligaRows(q === 'verein' ? vid : q, g);
   return `<section class="card pad"><p class="eyebrow">Tabelle · ${GAMES.find(x => x[0] === g)[1]}</p>
     <div class="seg s${T.length} tbl-s" role="tablist" aria-label="Tabelle" style="margin-top:8px">${T.map(([x, l]) => `<button role="tab" aria-selected="${q === x}" data-act="tbl-l" data-t="${x}">${esc(l)}</button>`).join('')}</div>
-    <table class="lb"><thead><tr><th>#</th><th>Name</th><th>Spieltag 18</th><th>Saison</th></tr></thead><tbody>
+    <table class="lb"><thead><tr><th>#</th><th>Name</th><th>Spieltag 18</th><th>${HS}</th></tr></thead><tbody>
     ${rows.map(r => (r.gap ? '<tr><td colspan="4" style="text-align:center">…</td></tr>' : '') + `<tr class="${r.me ? 'me' : ''}"><td>${r.rank}</td><td>${r.pic} ${esc(r.name)}</td><td>${r.st}</td><td><b>${r.tot}</b></td></tr>`).join('')}</tbody></table>
     <p class="sub" style="margin-top:8px">${size.toLocaleString('de-DE')} Mitspieler${q === 'freunde' ? ' · deine Freunde' : q === 'verein' ? ` · Fans von ${esc(aName(k))}` : ` · ganze ${esc(lg)}`}</p></section>`;
 }
@@ -4161,6 +4225,7 @@ const USUG = () => { const got = Object.values(STK).filter(vis).length, rk = ALB
   return [
     big() && {k:'elf', l:topName(), big:'+10', lbl:'PLÄTZE GUTGEMACHT', sub:`Platz ${KREIS_DU.elf} im Kreis Aschaffenburg · ${elfPoints().st} Punkte am 18. Spieltag`, t:`Meine ${topName()} hat am 18. Spieltag 10 Plätze gutgemacht. Jetzt Platz ${KREIS_DU.elf} im Kreis Aschaffenburg!`},
     {k:'tipp', l:'Tippspiel', big:`${right}/${LAST.length}`, lbl:'TIPPS RICHTIG', sub:`+${lastTipPts()} Punkte am 18. Spieltag`, t:`${right} von ${LAST.length} Tipps richtig am 18. Spieltag, ${lastTipPts()} Punkte. Wer tippt besser?`},
+    {k:'serie', l:'Spieltags-Serie', big:String(SER.n), lbl:'SPIELTAGE IN FOLGE', sub:`Rekord ${SER.best} · Check-in oder Tipp an jedem Spieltag`, t:`${SER.n} Spieltage in Folge dabei. Wer hält länger durch?`},
     rk && {k:'album', l:'Stadion-Album', big:rk[1], lbl:'NEUER RANG', sub:`${got} von ${Object.keys(STK).length} Stickern${nx ? ` · ${nx[1]} ab ${nx[0]}` : ''}`, t:`Neuer Rang in meinem Stadion-Album: ${rk[1]}. ${got} Sticker gesammelt.`}].filter(Boolean); };
 const usGfx = x => `<div class="gfx"><div class="lbl">${x.lbl} · ${x.l.toUpperCase()}</div><div class="row">${av('du',40)}<div class="big" style="font-size:${x.big.length > 5 ? 28 : 44}px">${x.big}</div></div><div class="sc">${x.sub}</div></div>`;
 function usugCard(){
@@ -4535,8 +4600,6 @@ const SCREENS = {
     const rows = [['tobi',1,68.2],['du',...me],['lena',2,48.0],['mia',1,12.4],['kai',1,8.9]].sort((a,b) => b[2]-a[2]);
     const CH = [
       {id:'nov', i:'calendar', t:'November-Heimspiele', d:'Vier Heimspiele des VfL im November besuchen.', pz:'Abzeichen und eine Stadionbrezel', p:2 + (S.mine?1:0), g:4},
-      {id:'friend', i:'users', t:'Bring jemanden mit', d:'Zusammen mit jemandem einchecken, der zum ersten Mal am Wasen ist.', pz:'Freikarte für euch beide', p:0, g:1},
-      {id:'away', i:'bus', t:'Auswärts-Zehner', d:'Zehn Auswärtsspiele in dieser Saison.', pz:'Signiertes Trikot vom Verein', p:6, g:10}
     ];
     return `<div class="stack" style="padding-top:0">
       <section class="card" style="padding-top:0"><div class="band scn-fanblock" style="height:110px" role="img" aria-label="Fanblock des VfL Mönchberg"></div>
@@ -4554,13 +4617,12 @@ const SCREENS = {
           ${S.joined[c.id] ? `<div class="prog" style="margin-top:8px"><span>${c.p} von ${c.g}</span></div><div class="bar"><i style="width:${c.p/c.g*100}%"></i></div>` : ''}
           <button class="join" data-act="join" data-id="${c.id}" aria-pressed="${!!S.joined[c.id]}">${S.joined[c.id] ? 'Dabei' : 'Mitmachen'}</button></div></div>`).join('')}
       </section>
-      <section class="card pad"><p class="eyebrow">Tipprunde</p><h2 class="sec-t">Kreisliga-A-Tipprunde des VfL</h2><p class="sub">Rang 3 von 41 · 112 Punkte · Saisonpreis vom Verein: signiertes Trikot</p>
+      <section class="card pad"><p class="eyebrow">Tipprunde</p><h2 class="sec-t">Kreisliga-A-Tipprunde des VfL</h2><p class="sub">Rang 3 von 41 · ${Math.round(112 * HS_F)} Punkte · Preis für die ${HS}: signiertes Trikot</p>
         <button class="btn" style="margin-top:12px" data-act="tips">Tipps für Sonntag abgeben</button>
       </section>
     </div>`;
   }},
   du:{title:'Du', render(){
-    const tro = [['star','Hellseher',S.nxW ? 1 : 0],['check','Ehrenamt',hstSum('ok') >= 10 ? 1 : 0],['rain','Wetterfest',1],['bus','Auswärtsfahrer',1],['crown','Platzhirsch',0],['ball','25 Spiele',S.mine?0:0],['flag','10 Stadien',1]];
     const pl = S.player;
     const cv = pfCov(), dk = TICKETS.find(t => t.id === 'dk');
     const head = `<section class="card" style="padding-top:0"><div class="cover cv-${cv}"${cv === 'foto' ? ` style="background-image:url(${S.pf.foto})"` : ''}></div>
@@ -4587,13 +4649,12 @@ const SCREENS = {
       ${LF.length ? `<button class="pf-more" data-act="proftab" data-t="${LF[0].r}">${LF.length > 2 ? `Alle ${LF.length} Stationen anzeigen` : 'Laufbahn und Pokale ansehen'}</button>` : ''}</section>`;
     const erfolge = `<section class="card pad"><div class="side-h"><h2 class="sec-t">Erfolge</h2><button class="lnk" data-act="pf-open" data-t="steck" style="color:var(--accent);font-weight:600;font-size:13px">Auswahl ändern</button></div>
       ${vitrine() || '<p class="sub">Wähl bis zu drei Pokale oder Arena-Erfolge, die hier oben stehen.</p>'}
-      ${S.pfAll.tro ? `<p class="eyebrow" style="margin-top:18px">Trophäenschrank</p>${troShelf(FAN_TIT.du)}<p class="eyebrow" style="margin-top:18px">Abzeichen</p>
-        <div class="tro">${tro.map(([i,t,on]) => `<div class="${on?'':'off'}"><div class="md">${ic(i,26)}</div>${t}</div>`).join('')}</div>` : ''}
-      ${more('tro', 'Alle Trophäen und Abzeichen anzeigen')}</section>`;
+      ${S.pfAll.tro ? `<p class="eyebrow" style="margin-top:18px">Trophäenschrank</p>${troShelf(FAN_TIT.du)}` : ''}
+      ${more('tro', 'Alle Trophäen anzeigen')}</section>`;
     const saisonC = `<section class="card pad"><h2 class="sec-t">Saison 2026</h2>
         <div class="tot"><div><span>Events</span><b>${P.games}</b></div><div><span>Fan-Kilometer</span><b>${km(P.km)}</b></div><div><span>Stadien und Hallen</span><b>${P.grounds}</b></div><div><span>Tore gesehen</span><b>${P.goals}</b></div></div>
         ${more('rank', 'Punkte und Ranking anzeigen')}</section>`;
-    return `<div class="stack" style="${pfStyle()}">${head}${info}${erfolge}${saisonC}${S.pfAll.rank ? rankCard() : ''}${laufTeaser}${liveCard()}
+    return `<div class="stack" style="${pfStyle()}">${head}${info}${erfolge}${abzCard()}${serieCard()}${saisonC}${S.pfAll.rank ? rankCard() : ''}${laufTeaser}${liveCard()}
       ${rbTeaser()}
       <button class="lnk-r pf-set" data-act="pf-open" data-t="look">${ic('cog',16)} Profil gestalten und Einstellungen</button>
     </div>`;
@@ -5614,6 +5675,8 @@ document.addEventListener('click', e => {
   if (a === 'foe-on'){ S.foe.on = true; S.follow['g:foe'] = true; keepRender(); toast(`Danke! Du gibst ${eur(S.foe.amt)} pro ${S.foe.art === 'tor' ? 'Tor' : 'Punkt'}.`); return; }
   if (a === 'foe-off'){ S.foe.on = false; keepRender(); toast('Förderung beendet'); return; }
   if (a === 'foe-ab'){ S.foeCfg.gl = $('#foe-gl').value.trim() || S.foeCfg.gl || FOE0.gl; S.foeCfg.ab = +b.dataset.v; keepRender(); return; }
+  if (a === 'abz-sel'){ S.abzSel = S.abzSel === b.dataset.k ? null : b.dataset.k; keepRender(); return; }
+  if (a === 'abz-save'){ S.abzPr = [0, 1, 2, 3].map(i => $('#abz-p' + i).value.trim()); S.sheet = null; render(); toast('Prämien gespeichert'); return; }
   if (a === 'foe-save'){ S.foeCfg.gl = $('#foe-gl').value.trim() || FOE0.gl; S.sheet = null; render(); toast('Gegenleistung gespeichert'); return; }
   if (a === 'gl-save'){ S.gl = {id:$('#gl-p').value, o:+$('#gl-o').value, t:$('#gl-t').value.trim()}; S.sheet = null; render(); toast('Glückwunsch steht im Spielbericht'); return; }
   if (a === 'gl-rm'){ S.gl = null; S.sheet = null; render(); toast('Glückwunsch entfernt'); return; }
@@ -5796,7 +5859,7 @@ document.addEventListener('click', e => {
   else if (a === 'arena-k'){ S.arenaK = b.dataset.k; render(); }
   else if (a === 'arena-cat'){ const c = b.dataset.c; S.arenaCat = c; S.elf.pick = null; if (c !== 'musik') setSport(c); render(); }
   else if (a === 'tbl-l'){ S.tblL = b.dataset.t; render(); }
-  else if (a === 'us-post'){ S.usug[b.dataset.k] = 'posted'; render(); toast('Gepostet. Deine Freunde sehen es im Feed.'); }
+  else if (a === 'us-post'){ if (S.usug[b.dataset.k] === 'posted') return toast('Schon gepostet'); S.usug[b.dataset.k] = 'posted'; if (b.dataset.k === 'serie') try { localStorage.setItem('stpmb-ser', SER.n); } catch (e){} render(); toast('Gepostet. Deine Freunde sehen es im Feed.'); }
   else if (a === 'us-go'){ S.usI = Math.max(0, S.usI + +b.dataset.d); render(); }
   else if (a === 'us-x'){ S.usug[b.dataset.k] = 'gone'; render(); }
   else if (a === 'open-club'){ S.clubSel = b.dataset.k; location.hash = 'club'; }
@@ -6076,5 +6139,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=22aa596045'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=bfcd9a991e'));</script>
 </body></html>
