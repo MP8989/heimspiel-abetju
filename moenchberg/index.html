@@ -1021,8 +1021,14 @@ button:active,.pill:active,.qn:active,.chip:active{transform:scale(.97)}
 .rnd{display:inline-flex;align-items:center;gap:3px;color:var(--accent);font-weight:700}
 .lay .sportbar{padding-inline:0}
 .stk.self{outline:2px dashed color-mix(in srgb, var(--accent) 55%, transparent);outline-offset:-2px}
+.tor-f{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:12px}
+.tor-f select{flex:1;min-width:0;font:600 15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tor-f + .lg-t th:first-child,.tor-f + .lg-t td:first-child{width:32px}
 .tm-bar label{display:flex;align-items:center;gap:12px;font-weight:700}
-@media (max-width:560px){.tm-bar label{flex-direction:column;align-items:stretch;gap:6px}}
+@media (max-width:560px){.tor-f{display:flex;align-items:center;gap:10px;font-weight:700;margin-top:12px}
+.tor-f select{flex:1;min-width:0;font:600 15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tor-f + .lg-t th:first-child,.tor-f + .lg-t td:first-child{width:32px}
+.tm-bar label{flex-direction:column;align-items:stretch;gap:6px}}
 .tm-bar select{flex:1;min-width:0;font:600 15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .nx-f{margin-top:10px}
 .tick b.m{width:auto;min-width:34px}
@@ -4221,11 +4227,12 @@ function lgBody(k, t, me){
     body = `<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th class="xs">S</th>${bb ? '' : '<th class="xs">U</th>'}<th class="xs">N</th><th class="xs">${L.col || 'Tore'}</th><th>Diff</th><th>${bb ? 'Pkt' : 'Pkt'}</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr class="${r.k === me ? 'me ' : ''}${i === 0 ? 'up' : i >= n - 2 ? 'down' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td>${r.sp}</td><td class="xs">${r.w}</td>${bb ? '' : `<td class="xs">${r.d}</td>`}<td class="xs">${r.l}</td><td class="xs">${r.gf}:${r.ga}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</tbody></table>
       <p class="sub lg-key"><span class="up"></span>Aufstieg <span class="down"></span>Abstieg · Stand: bfv.de, Dezember 2026</p>`; }
-  else if (t === 'tor' && k === 'fussball'){ let rk = 0;
-    body = `<table class="lb lg-t"><thead><tr><th>#</th><th>Spieler</th><th>Tore</th></tr></thead><tbody>
-      ${TOR.map(([c, g, n], i) => { if (i === 0 || TOR[i - 1][1] !== g) rk = i + 1; const p = PL.find(x => x.n === n && x.club === c);
+  else if (t === 'tor' && k === 'fussball'){ let rk = 0; const tc = S.torC || '', rows = TOR.map((x, i) => { if (i === 0 || TOR[i - 1][1] !== x[1]) rk = i + 1; return [...x, rk]; }).filter(x => !tc || x[0] === tc);
+    body = `<label class="tor-f" for="tor-c">Team<select id="tor-c"><option value="">Alle Teams</option>${[...new Set(TOR.map(x => x[0]))].sort((a, b) => CLUBS[a].s.localeCompare(CLUBS[b].s, 'de')).map(c => `<option value="${c}"${c === tc ? ' selected' : ''}>${CLUBS[c].s}</option>`).join('')}</select></label>
+      <table class="lb lg-t"><thead><tr><th>#</th><th>Spieler</th><th>Tore</th></tr></thead><tbody>
+      ${rows.map(([c, g, n, rk]) => { const p = PL.find(x => x.n === n && x.club === c);
         return `<tr class="${c === me ? 'me' : ''}"><td>${rk}</td><td>${crest(c,20)}<span class="lg-n">${p ? `<button class="lnk" data-act="pstk" data-id="${p.id}">${n}</button>` : n}<small>${CLUBS[c].s}</small></span></td><td><b>${g}</b></td></tr>`; }).join('')}</tbody></table>
-      <p class="sub lg-key">${TOR.length} Torschützen · Stand: bfv.de, 15.12.2026</p>`; }
+      <p class="sub lg-key">${rows.length} ${rows.length === 1 ? 'Torschütze' : 'Torschützen'} · Stand: bfv.de, 15.12.2026</p>`; }
   else if (t === 'tor'){ const list = lgScorers(k);
     body = `<table class="lb"><thead><tr><th>#</th><th>Spieler</th><th>${L.u}</th></tr></thead><tbody>
       ${list.map((x, i) => `<tr class="${x.c === me ? 'me' : ''}"><td>${i + 1}</td><td>${crest(x.c,20)}<span class="lg-n">${x.id ? `<button class="lnk" data-act="pstk" data-id="${x.id}">${x.n}</button>` : x.n}<small>${CLUBS[x.c].s}</small></span></td><td><b>${x.g}</b></td></tr>`).join('')}</tbody></table>
@@ -4374,7 +4381,8 @@ document.addEventListener('change', e => { if (e.target.id !== 'er-st') return;
 document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'tkt-c' && S.postTkt) S.postTkt.id = t.value;
   if (t.id === 'tkt-n' && S.postTkt) S.postTkt.n = +t.value;
-  if (t.id === 'post-aud') S.postAud = t.value; });
+  if (t.id === 'post-aud') S.postAud = t.value;
+  if (t.id === 'tor-c'){ S.torC = t.value; keepRender(); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'reg-ku-in' && e.key === 'Enter'){ e.preventDefault(); kuAdd(); } });
 document.addEventListener('input', e => {
   const t = e.target;
