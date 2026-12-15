@@ -3083,10 +3083,13 @@ function skCard(n){
     <div class="sk-g">${[['Zuschauer', A.zu.toLocaleString('de-DE')], ['Fans eingecheckt', A.ci[0] + ':' + A.ci[1]], ['Dein Check-in', 'Nr. ' + A.nr], ['Tore gesehen', A.tore]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
     <div class="sk-f">${PEOPLE.du.n} · ${A.besuch}. Besuch am Wasen · Fan-Duell gewonnen</div></div>`;
 }
+const skKey = () => [SKD.h, SKD.g, SKD.lg].join('|');
+const skSave = () => { try { localStorage.setItem('stpmb-sk', JSON.stringify({m:skKey(), sk:S.sk})); } catch (e){} };
+try { const x = JSON.parse(localStorage.getItem('stpmb-sk') || 'null'); if (x && x.m === skKey() && x.sk && x.sk.st === 'shared') S.sk = x.sk; } catch (e){}
 function autoDraft(){
   if (S.sk) return '';
   return `<section class="card pad auto-d"><p class="eyebrow">Fertig für dich · ${SKD.when}</p><h2 class="sec-t">Dein Spieltag ist fertig</h2>
-    <p class="sub">Aus deinem Check-in gebaut. Nur noch teilen.</p>
+    <p class="sub">Aus deinem Check-in gebaut. Teilen geht einmal pro Spieltag.</p>
     ${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg + ' · ' + SKD.zu + ' Zuschauer'])}
     <div class="auto-get">${[['star','Karte fürs Album'],['bus','Zählt für deine Fan-Tour'],['thumb','10 Applaus: Silber · 25: Gold']].map(([i, t]) => `<span>${ic(i,15)}${t}</span>`).join('')}</div>
     <input id="auto-txt" class="auto-in" maxlength="120" placeholder="Ein Satz dazu? Geht auch ohne." aria-label="Ein Satz zu deinem Spieltag">
@@ -3108,7 +3111,7 @@ function autoClap(){
     const was = autoTier(A.n)[2];
     A.n = Math.min(27, A.n + 1 + Math.floor(Math.random() * 3));
     if (A.likers.length < CLAP.length) A.likers.push(CLAP[A.likers.length]);
-    if (['feed','album'].includes(current())) keepRender();
+    skSave(); if (['feed','album'].includes(current())) keepRender();
     const now = autoTier(A.n)[2];
     if (now !== was) toast(`Deine Spieltagskarte ist jetzt ${now}!`);
     else if (A.likers.length === 1) toast(`${first(A.likers[0])} applaudiert für deinen Spieltag`);
@@ -5500,7 +5503,8 @@ document.addEventListener('click', e => {
   if (a === 'k-set'){ S.kasse = b.dataset.k || null; render(); toast(S.kasse ? `Beim Heimspiel wird gesammelt für: ${KASSE_P[S.kasse].t}` : 'Keine Spendenaktion beim Spiel'); return; }
   if (a === 'cauto'){ S.cAuto = b.dataset.v; S.cAutoOk = false; render(); toast({voll:'Ergebnisse gehen ab jetzt automatisch raus', frei:'Der Beitrag wartet ab jetzt auf deine Freigabe', aus:'Automatische Ergebnisse aus'}[S.cAuto]); return; }
   if (a === 'cauto-ok'){ S.cAutoOk = true; render(); toast('Gepostet'); return; }
-  if (a === 'auto-share'){ const t = ($('#auto-txt') || {}).value || ''; S.sk = {st:'shared', n:0, likers:[], txt:t.trim()}; render(); toast('Geteilt · Karte im Album'); autoClap(); return; }
+  if (a === 'auto-share'){ if (S.sk && S.sk.st === 'shared'){ toast('Schon geteilt. Jeder Spieltag lässt sich nur einmal teilen.'); return; }
+    const t = ($('#auto-txt') || {}).value || ''; S.sk = {st:'shared', n:0, likers:[], txt:t.trim()}; skSave(); render(); toast('Geteilt · Karte im Album'); autoClap(); return; }
   if (a === 'auto-skip'){ S.sk = {st:'skip'}; render(); toast('Okay. Ohne Teilen gibt es keine Karte fürs Album.'); return; }
   if (a === 'art'){ S.artist = b.dataset.k; render(); return; }
   if (a === 'art-go'){ S.artist = b.dataset.k; S.cTab = 'tour'; return; }
