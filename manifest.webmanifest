@@ -1,6 +1,6 @@
 {
- "name": "Stammplatz",
- "short_name": "Stammplatz",
+ "name": "Heimspiel",
+ "short_name": "Heimspiel",
  "lang": "de",
  "description": "Prototyp: Fan-App für den Amateurfußball, Demo mit dem VfL Mönchberg. Tabelle und Tore der laufenden Saison von bfv.de, alles andere Beispieldaten.",
  "start_url": "./",
