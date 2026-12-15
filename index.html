@@ -470,6 +470,10 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .sw-b[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
 .pf-bio{margin:8px 0 0;font-size:15px;line-height:1.45}
 .inf-r{margin-top:14px}
+.fb-hero{margin:0 16px;padding:18px 16px;border-radius:12px;background:linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 55%,#000));color:#fff;display:grid;gap:2px}
+.fb-hero .fb-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.fb-hero b{font:700 24px/1.15 var(--f-head)}.fb-hero span:last-child{font-size:13px;opacity:.9}
+.fb-qa{margin:0}.fb-qa dt{font-weight:700;margin-top:14px}.fb-qa dt:first-child{margin-top:0}.fb-qa dd{margin:4px 0 0;padding-left:12px;border-left:3px solid var(--accent);color:var(--ink)}
+.gl-b{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft)}.gl-b>svg{color:#B7791F;flex:none}.gl-b div{display:grid}.gl-b span{font-size:13px;color:var(--mute)}
 .erf-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.erf-l li{display:flex;align-items:center;gap:8px;font-weight:600}.erf-l svg{color:#B7791F;flex:none}
 .erf-f{display:grid;gap:8px}.erf-f>span{font-size:13px;font-weight:700}.erf-f .chips{margin-top:2px;display:flex;flex-wrap:wrap;gap:6px}.erf-f .chip{width:auto}.inf-r>span{display:block;font-size:12.5px;font-weight:700;color:var(--mute)}.inf-r .fav{margin-top:6px}
 #kasse{scroll-margin-top:76px}
@@ -1815,7 +1819,6 @@ const POSTS = [
    ach:[['crown','Platzhirsch am Sportplatz am Hang: 9 Besuche in 90 Tagen'],['rain','Abzeichen „Wetterfest“: drittes Spiel bei Regen']],
    map:3, photos:['ph0','ph1'], kudos:23, com:4, likers:['tobi','jonas','mia']},
   {id:'c1', club:'svf', when:'Gestern, 17:10', text:'Derbysieg vor 412 Zuschauern. Danke an alle, die bei dem Wetter am Hang standen!', kudos:88, com:12, likers:['lena','du','kai']},
-  {id:'g1', gif:true, who:'tobi', when:'Gestern, 16:58', text:'Wenzel zum 2:1 in der 58. Minute. Ich krieg mich heute nicht mehr ein!', kudos:57, com:11, likers:['lena','kai','mia']},
   {id:'e1', ev:{heft:true, img:'flutlicht', h:'asv', g:'tsk', tag:'FLUTLICHT', eyebrow:'Kreisklasse · 16. Spieltag', head:'Flutlicht-<br>spiel',
     d:'Fr, 4. Dez., 19:00 bis 20:45', t:'Flutlichtspiel: ASV Kleinreuth gegen TSV Kieferngrund', org:'ASV Kleinreuth', place:'Waldstadion Kleinreuth',
     int:186, go:74, fr:['tobi','kai'], ctx:['tobi','nimmt teil']}},
@@ -2080,8 +2083,8 @@ function actCard(p){
 function clubCard(p){
   const c = CLUBS[p.club];
   return `<article class="card">
-    <div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>Verein · ${p.when}</span></div></div>
-    <div class="pad"><p class="act-d" style="margin-top:12px">${esc(p.text)}</p>
+    <div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>Verein · ${p.when}</span></div>${p.id === 'c1' ? admCog('gl') : ''}</div>
+    <div class="pad"><p class="act-d" style="margin-top:12px">${esc(p.text)}</p>${p.id === 'c1' ? glBlock() : ''}
       <div class="gfx" role="img" aria-label="Spieltagsgrafik: SV Frankenhöhe gegen TSV Kieferngrund 3 zu 1">
         <div class="lbl">ENDSTAND · KREISLIGA A</div>
         <div class="row">${crest('svf',54)}<div class="big">3:1</div>${crest('tsk',54)}</div>
@@ -2668,6 +2671,7 @@ function sheetHTML(){
   if (s.t === 'duel') return duelSheet(s);
   if (s.t === 'pstk') return pstkSheet(s);
   if (s.t === 'gm') return gmSheet(s);
+  if (s.t === 'fb') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spielerfragebogen"><div class="grab"></div>${fbPost(fbList().find(x => x.id === s.id))}</div>`;
   if (s.t === 'adm') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="grab"></div>${ADM[s.k]()}</div>`;
   if (s.t === 'pokal') return pokalSheet(s);
   if (s.t === 'rollen') return rollenSheet(s);
@@ -3117,7 +3121,7 @@ function tipMsg(){
 }
 // Admin-Einstellungen sitzen dort, wo sie wirken: Zahnrad an der Karte öffnet sie als Sheet
 const ADM = {poll:() => pollAdmin(), sds:() => sdsAdmin(), kasse:() => kasseAdmin(), spon:() => sponAdmin(), heft:() => heftUpCard(), wand:() => wandCard(),
-  ticket:() => ticketAdmin(), push:() => pushCard(), posts:() => cSugAdmin() + cAutoAdmin() + socialCard(), helfer:() => hevForm() + helferAdmin()};
+  ticket:() => ticketAdmin(), push:() => pushCard(), posts:() => cSugAdmin() + cAutoAdmin() + socialCard(), helfer:() => hevForm() + helferAdmin(), fb:() => fbAdmin(), gl:() => glAdmin()};
 const admCog = k => S.role === 'admin' ? `<button class="ib adm-cog" data-act="adm" data-k="${k}" aria-label="Einstellungen (nur Admins)" title="Einstellungen (nur Admins)">${ic('cog',18)}</button>` : '';
 const admHead = (t, k) => `<div class="adm-h"><p class="eyebrow">${t}</p>${admCog(k)}</div>`;
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${S.chat.length + 307} Nachrichten`, 'poll')}
@@ -3329,7 +3333,7 @@ function clubScreen(){
         </div>
       ${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label></section>
-    ${S.team === '1' ? clubStats(sk, key) + teamStatsCard(key) : ''}
+    ${S.team === '1' ? clubStats(sk, key) + teamStatsCard(key) : ''}${fbClub()}
     <section class="card pad"><p class="eyebrow">Spiele · ${T[1]}</p><h2 class="sec-t">${T[2]}</h2>
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${TEAMS.find(t => t[0] === e.tm)[1]} · ${e.s} · ${e.km}</span></div>${evBtn(e, i)}</div>`;
@@ -3425,7 +3429,7 @@ function postScreen(){
       <label for="pp-d">Läuft<select id="pp-d"><option>1 Tag</option><option selected>3 Tage</option><option>1 Woche</option></select></label></div>` : ''}
     <div class="ptools">
       <button class="chip" data-act="p-tag" aria-pressed="${S.postTags.length > 0}">${ic('users',16)} Markieren</button>
-      <button class="chip" data-act="p-photo" aria-pressed="${S.postPhoto}">${ic('camera',16)} Foto</button><button class="chip" data-act="p-gif" aria-pressed="${!!S.postGif}"><b style="font-size:11px;letter-spacing:.04em">GIF</b> Torjubel</button>
+      <button class="chip" data-act="p-photo" aria-pressed="${S.postPhoto}">${ic('camera',16)} Foto</button>
       <button class="chip" data-act="p-match" aria-pressed="${S.postMatch}">${ic('ball',16)} Spiel verknüpfen</button>
       ${S.role === 'admin' ? '' : `<button class="chip" data-act="p-tkt" aria-pressed="${!!S.postTkt}">${ic('ticket',16)} Ticket</button>
       <button class="chip" data-act="share-arena" aria-pressed="${!!S.postArena}">${ic('trophy',16)} Arena</button>`}
@@ -4411,12 +4415,12 @@ const SCREENS = {
       + (more ? `<button class="btn ghost feed-more" data-act="feed-more">${more} weitere Beiträge</button>` : '');
     if (S.role === 'admin') return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>${clubAuto()}${gratzCard()}${cSugPosts()}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 4px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · alle Namen, Bilder und Zahlen sind erfunden</p></div>
+      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>${clubAuto()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 4px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · alle Namen, Bilder und Zahlen sind erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${composer()}${autoDraft()}${S.rbX ? '' : rbTeaser(true)}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>` : ''}${clubAuto()}${usugCard()}${uSugPosts()}${gratzCard()}${cSugPosts()}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · alle Namen, Bilder und Zahlen sind erfunden</p></div>
+      <div class="stack">${composer()}${fbInbox()}${autoDraft()}${S.rbX ? '' : rbTeaser(true)}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>` : ''}${clubAuto()}${usugCard()}${uSugPosts()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · alle Namen, Bilder und Zahlen sind erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
   }},
@@ -4473,7 +4477,7 @@ const SCREENS = {
         <div class="pst-r" role="tablist" aria-label="Profilbereich: Fan, Spieler oder Trainer">${profStatus()}</div>
         <div class="follow"><span><b>112</b> Follower</span><span><b>87</b> folgt</span><span><b>${P.grounds}</b> Stadien</span></div>
       </div></section>`;
-    if (S.profTab === 'spieler') return `<div class="stack" style="${pfStyle()}">${head}${vereinZahlen()}${laufCard('spieler')}${pokaleRow('spieler')}${wxCard('spieler')}${S.player ? `<button class="lnk-r" data-act="spl-rm" style="margin:4px auto 0">Als Spieler austragen</button>` : ''}</div>`;
+    if (S.profTab === 'spieler') return `<div class="stack" style="${pfStyle()}">${head}${fbInbox()}${vereinZahlen()}${laufCard('spieler')}${pokaleRow('spieler')}${wxCard('spieler')}${S.player ? `<button class="lnk-r" data-act="spl-rm" style="margin:4px auto 0">Als Spieler austragen</button>` : ''}</div>`;
     if (S.profTab === 'trainer') return `<div class="stack" style="${pfStyle()}">${head}${laufCard('trainer')}${pokaleRow('trainer')}${trainerTab()}${wxCard('trainer')}</div>`;
     const pfx = (x => x ? `<button data-act="pstk" data-id="${x.id}">${ini(x.n, CLUBS[x.club].c1, 24)} ${esc(x.n)}</button>` : '')(PLD[S.pf.sp]), pfb = (a => a ? `<button data-act="go-art" data-k="${S.pf.band}">${ini(a.n, a.c, 24)} ${esc(a.n)}</button>` : '')(ARTISTS[S.pf.band]);
     const info = `<section class="card pad"><div class="side-h"><h2 class="sec-t">Über mich</h2><button class="ib" data-act="pf-open" aria-label="Über mich bearbeiten" title="Bearbeiten">${ic('cog',18)}</button></div>
@@ -4592,6 +4596,59 @@ function gratzCard(){
       <p class="sub" style="margin-top:10px">${d ? 'Du, Lena, Kai' : 'Lena, Kai'} und ${n - (d ? 3 : 2)} weitere Fans haben gratuliert. Max sieht alle Glückwünsche in seinem Spielerprofil.</p>
       <button class="lnk" data-act="pstk" data-id="wenzel" style="color:var(--you);font-weight:700;margin-top:6px">Karriere von Max Wenzel</button></div></article>`;
 }
+/* ---------- Spielerfragebogen und Glückwunsch im Spielbericht ---------- */
+// Der Verein schickt bis zu 5 Fragen an eine Mannschaft oder einen Spieler. Antworten gehen ohne Freigabe als „5 Fragen an …“ in Feed und Teamseite.
+const FB_Q = ['Wie bist du zum Verein gekommen?', 'Dein Spitzname in der Kabine?', 'Dein schönstes Tor oder Spiel?', 'Wer ist der Lauteste in der Kabine?',
+  'Was läuft vor dem Spiel in deinen Kopfhörern?', 'Dein Ritual vor dem Anpfiff?', 'Bratwurst oder Steak nach dem Spiel?', 'Dein Vorbild als Fußballer?',
+  'Was ist dein Ziel für diese Saison?', 'Was machst du, wenn du nicht am Platz bist?'];
+const FB0 = [{id:'wenzel', when:'Mittwoch', a:[[0, 'Mit sechs Jahren, mein Opa hat mich mitgenommen. Seitdem stehe ich am Hang.'], [1, '„Wenze“. Kreativ sind wir in der Kabine nicht.'],
+  [2, 'Der Fallrückzieher gegen Kleinreuth 2023. Der kam nie wieder so raus.'], [3, 'Simon Brandl, mit Abstand. Auch nach Niederlagen.'], [6, 'Bratwurst mit Senf. Alles andere ist Verrat.']]}];
+const GL_O = ['Erstes Tor für den Verein', 'Erstes Spiel für den Verein', '100. Spiel für den Verein', 'Doppelpack', 'Comeback nach Verletzung', 'Geburtstag'];
+Object.assign(S, {fbSel:[0, 1, 2, 3, 6], fbSent:null, fbMine:null, gl:PLD.brandl ? {id:'brandl', o:0, t:''} : null});
+const fbList = () => [...(S.fbMine ? [S.fbMine] : []), ...FB0];
+const fbWho = x => { const p = PLD[x.id], m = S.player || {};
+  return p ? {n:p.n, pos:POS[p.pos], nr:p.nr, club:p.club} : {n:PEOPLE.du.n, pos:m.pos, nr:m.nr, club:m.club || 'svf'}; };
+const glTxt = o => GL_O[o].replace('den Verein', 'den ' + CLUBS.svf.s);
+function fbPost(x){
+  const p = fbWho(x), c = CLUBS[p.club];
+  return `<article class="card"><div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>Verein · Spielerfragebogen · ${x.when}</span></div></div>
+    <div class="fb-hero" style="--c1:${c.c1}"><span class="fb-k">${x.a.length} ${x.a.length === 1 ? 'Frage' : 'Fragen'} an</span><b>${esc(p.n)}</b><span>${[p.pos, p.nr ? 'Nr. ' + p.nr : ''].filter(Boolean).join(' · ')}</span></div>
+    <div class="pad"><dl class="fb-qa">${x.a.map(([q, t]) => `<dt>${FB_Q[q]}</dt><dd>${esc(t)}</dd>`).join('')}</dl></div>
+    ${kudosRow(x.id === 'wenzel' ? {id:'fb-wenzel', kudos:73, com:15, likers:['lena','kai','mia']} : {id:'fb-' + x.id, kudos:0, com:0, likers:[]})}</article>`;
+}
+function fbInbox(){
+  if (!S.player || !S.fbSent || S.fbMine) return '';
+  const Q = S.fbSent.qs;
+  return `<section class="card pad"><p class="eyebrow">Fragebogen vom Verein</p><h2 class="sec-t">${Q.length} ${Q.length === 1 ? 'Frage' : 'Fragen'} an dich</h2>
+    <p class="sub">Deine Antworten erscheinen im Feed und auf der Teamseite. Lass leer, was du nicht beantworten willst.</p>
+    <div class="form" style="margin-top:10px">${Q.map(q => `<label for="fb-a${q}">${FB_Q[q]}<textarea id="fb-a${q}" rows="2" maxlength="200"></textarea></label>`).join('')}</div>
+    <button class="btn" data-act="fb-ans" style="margin-top:12px">Antworten senden</button></section>`;
+}
+function fbClub(){
+  const L = fbList(), F = S.fbSent;
+  return `<section class="card pad">${admHead('Spielerfragebogen', 'fb')}<h2 class="sec-t">${L.length ? 'Fragen an die Mannschaft' : 'Noch kein Fragebogen beantwortet'}</h2>
+    ${L.map(x => `<div class="sugg"><div class="tx"><b>${x.a.length} Fragen an ${esc(fbWho(x).n)}</b><span class="mut">${x.when}</span></div><button class="fol" data-act="fb-read" data-id="${x.id}">Lesen</button></div>`).join('')}
+    ${F ? `<p class="cs-ok">${ic('check',15)} ${F.qs.length} Fragen verschickt an ${F.to}${S.fbMine ? ' · 1 Antwort da' : ''}</p>${S.player ? '' : '<p class="note">Zum Ausprobieren: Wechsle zu „Ich“ und trag dich im Profil als Spieler ein. Dort wartet der Fragebogen.</p>'}` : ''}
+    ${S.role === 'admin' ? '<button class="btn ghost" style="margin-top:12px" data-act="adm" data-k="fb">+ Fragebogen verschicken</button>' : ''}</section>`;
+}
+function fbAdmin(){
+  const n = S.fbSel.length, P = PL.filter(x => x.club === 'svf' && !x.auto);
+  return `<p class="eyebrow">Spielerfragebogen</p><h3>Fragen auswählen · ${n} von 5</h3>
+    ${FB_Q.map((q, i) => { const on = S.fbSel.includes(i); return `<div class="sugg"><div class="tx"><b>${q}</b></div><button class="fol" data-act="fb-q" data-i="${i}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Dazu'}</button></div>`; }).join('')}
+    <div class="form" style="margin-top:14px"><label for="fb-to">An wen?<select id="fb-to">${TEAMS.map(([k, t]) => `<option value="${esc(t)}">Ganze ${esc(t)}</option>`).join('')}${P.map(x => `<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('')}</select></label></div>
+    <button class="btn" data-act="fb-send" style="margin-top:14px"${n ? '' : ' disabled'}>Fragebogen verschicken</button>
+    <p class="note">Spieler beantworten die Fragen in der App. Jede Antwort erscheint ohne Freigabe als „Fragen an …“ im Feed und auf der Teamseite.</p>`;
+}
+function glAdmin(){
+  const g = S.gl || {}, P = PL.filter(x => x.club === 'svf' && !x.auto);
+  return `<p class="eyebrow">Spielbericht · Glückwunsch</p><h3>Wem gratuliert der Verein?</h3>
+    <div class="form"><label for="gl-p">Spieler<select id="gl-p">${P.map(x => `<option value="${x.id}"${g.id === x.id ? ' selected' : ''}>${esc(x.n)}</option>`).join('')}</select></label>
+      <label for="gl-o">Anlass<select id="gl-o">${GL_O.map((t, i) => `<option value="${i}"${g.o === i ? ' selected' : ''}>${glTxt(i)}</option>`).join('')}</select></label>
+      <label for="gl-t">Eigene Worte (optional)<input id="gl-t" maxlength="80" value="${esc(g.t || '')}" placeholder="z. B. Und dann gleich so ein Strahl!"></label></div>
+    <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="gl-save">Im Spielbericht zeigen</button>${S.gl ? '<button class="btn ghost" data-act="gl-rm">Entfernen</button>' : ''}</div>
+    <p class="note">Live-Stand und Tore laufen nur im Platz-Chat. Im Spielbericht nach Abpfiff kann der Verein einzelnen Spielern gratulieren.</p>`;
+}
+const glBlock = () => { const g = S.gl, p = g && PLD[g.id]; return p ? `<div class="gl-b">${ic('star',18)}<div><b>Glückwunsch, ${esc(p.n)}!</b><span>${glTxt(g.o)}${g.t ? ' · ' + esc(g.t) : ''}</span></div></div>` : ''; };
 /* ---------- Auszeichnungen, Teamstatistik, Spieler auf der Fan-Tour ---------- */
 // Logik: Alle Werte kommen aus den Spielberichten (Karriere-Zeilen je Saison). Abgeschlossene Saisons vergeben Auszeichnungen,
 // in der laufenden Saison steht nur, wer gerade vorn liegt. Team = Spieler desselben Vereins in dieser Saison (mind. 3 in der App,
@@ -5279,6 +5336,14 @@ document.addEventListener('click', e => {
   if (a === 'alb-pg'){ S.albPage = b.dataset.id; render(); return; }
   if (a === 'stk'){ S.sheet = {t:'stk', id:b.dataset.id}; render(); return; }
   if (a === 'gm'){ S.sheet = {t:'gm', id:b.dataset.id}; render(); return; }
+  if (a === 'fb-q'){ const i = +b.dataset.i, L = S.fbSel; if (L.includes(i)) L.splice(L.indexOf(i), 1); else if (L.length >= 5){ toast('Höchstens 5 Fragen'); return; } else L.push(i); L.sort((x, y) => x - y); keepRender(); return; }
+  if (a === 'fb-send'){ const to = $('#fb-to').value; S.fbSent = {qs:S.fbSel.slice(), to}; S.fbMine = null; S.sheet = null; render(); toast(`Fragebogen an ${to} verschickt`); return; }
+  if (a === 'fb-read'){ S.sheet = {t:'fb', id:b.dataset.id}; render(); return; }
+  if (a === 'fb-ans'){ const A = S.fbSent.qs.map(q => [q, $('#fb-a' + q).value.trim()]).filter(x => x[1]);
+    if (!A.length){ toast('Beantworte mindestens eine Frage'); return; }
+    S.fbMine = {id:S.player.id || 'du', when:'Gerade eben', a:A}; render(); toast('Danke! Deine Antworten stehen jetzt im Feed.'); return; }
+  if (a === 'gl-save'){ S.gl = {id:$('#gl-p').value, o:+$('#gl-o').value, t:$('#gl-t').value.trim()}; S.sheet = null; render(); toast('Glückwunsch steht im Spielbericht'); return; }
+  if (a === 'gl-rm'){ S.gl = null; S.sheet = null; render(); toast('Glückwunsch entfernt'); return; }
   if (a === 'adm'){ S.sheet = {t:'adm', k:b.dataset.k}; render(); return; }
   if (a === 'rl-sw'){ const v = b.dataset.v; if (S.role === v) return; try { localStorage.setItem('stp-ansicht', v); } catch (e){}
     const neu = v === 'admin' && !hasR('admin'); if (neu) setRollen([...(S.konto.rollen || []), 'admin']); S.role = v; S.sheet = null;
@@ -5743,5 +5808,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=1bd3500b27'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=c871e4ad88'));</script>
 </body></html>
