@@ -1662,7 +1662,6 @@ const IC = {
   stick:'<path d="M7 3l6 14a3 3 0 0 0 4.2 1.4L19 17"/><circle cx="9" cy="20" r="1.8"/>',
   check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
   chev:'<path d="M9 6l6 6-6 6"/>',
 };
 const ic = (n, s=22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -1861,7 +1860,7 @@ const POSTS = [
    desc:'Zur Pause 1:1 und alle nass. Nach der Pause das 1:2, in der 90. Minute gleicht Haumer aus.',
    match:['svf',2,2,'tsk','Kreisklasse · 18. Spieltag · 120 Zuschauer'],
    stats:[['Anreise','12,4 km'],['Am Platz','2:05 h'],['Tore gesehen','4']],
-   ach:[['crown','Platzhirsch am Sportplatz am Wasen: 9 Besuche in 90 Tagen'],['rain','Abzeichen „Wetterfest“: drittes Spiel bei Regen']],
+   ach:[['crown','Platzhirsch am Sportplatz am Wasen: 9 Besuche in 90 Tagen'],['clock','Abzeichen „Last Minute“: Tor in der 90. Minute live erlebt']],
    map:3, photos:['ph0','ph1'], kudos:23, com:4, likers:['tobi','jonas','mia']},
   {id:'c1', club:'svf', when:'Gestern, 17:10', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Blick_Auf_M%C3%B6nchberg_%28191228415%29.jpeg/960px-Blick_Auf_M%C3%B6nchberg_%28191228415%29.jpeg', text:'Spätes 2:2 gegen Kirchzell vor 120 Zuschauern. Danke an alle, die bei dem Wetter am Wasen standen!', kudos:88, com:12, likers:['lena','du','kai']},
   {id:'e1', ev:{heft:true, img:'flutlicht', h:'asv', g:'tsk', tag:'FLUTLICHT', eyebrow:'Kreisklasse · 16. Spieltag', head:'Flutlicht-<br>spiel',
@@ -2615,14 +2614,16 @@ const SER = {n:7, best:9, last:['x','x','-','x','x','x','x','x','x','x']};  // l
 try { if (+localStorage.getItem('stpmb-ser') === SER.n) S.usug.serie = 'posted'; } catch (e){}
 // [Icon, Name, Regel, erreicht (1/0) oder [Stand, Ziel], Vorsaisons]
 function abzList(){
-  const lg = ALB[0].st, exact = LAST.some(([,, a, b, t]) => tipPts(t, a, b) === 10);
+  const lg = ALB[0].st, exact = LAST.some(([,, a, b, t]) => tipPts(t, a, b) === 10), elfAll = slotKeys().flat(), elfN = elfAll.filter(k => S.elf.slots[k]).length,
+    duW = S.duels.filter(d => d.st === 'done' && d.res[0] > d.res[1]).length;
   return [
     ['Am Platz', [['flame','Derby-Zeuge','Beim Derby eingecheckt.',1,1], ['goal','Torfestival','Ein Spiel mit 6 oder mehr Toren gesehen.',0], ['clock','Last Minute','Ein Tor ab der 88. Minute live erlebt.',1], ['trophy','Wende','Dein Team dreht einen Rückstand in einen Sieg, und du bist dabei.',0]]],
-    ['Wind und Wetter', [['rain','Wetterfest','Drei Spiele bei Regen.',1,1], ['snow','Frostbeule','Ein Spiel bei unter 0 °C.',0]]],
+    ['Gaming', [['star','Hellseher','Ein Ergebnis genau getippt oder im Duell vorhergesagt.',exact || S.nxW ? 1 : 0,1],
+      ['shield','Volle Elf','Alle Positionen deiner Elf mit Spielern besetzt, die du live gesehen hast.',[elfN, elfAll.length]],
+      ['duel','Duellkönig','5 Duelle gewonnen.',[Math.min(duW, 5), 5]]]],
     ['Plätze', [['flag','Ligakenner',`Alle ${lg.length} Plätze der Liga besucht.`,[lg.filter(x => x.v).length, lg.length]], ['users','Ganzer Verein','Ein Spiel der Jugend, der Frauen oder der Zweiten besucht.',1]]],
     ['Treue', [['crown','Platzhirsch','9 Heimspiele in 90 Tagen.',[8, 9]], ['bus','Auswärtsfahrer','10 Auswärtsspiele in der Saison.',[6, 10]], ['calendar','Dranbleiber','10 Spieltage in Folge dabei, mit Check-in oder Tipp.',[SER.n, 10]]]],
-    ['Für den Verein', [['check','Ehrenamt','10 Helferstunden, bestätigt von deinen Schichtkollegen.',[Math.min(hstSum('ok'), 10), 10]], ['shield','Förderer','Leistungsprämie für die Erste, in der Gruppe „Förderer der Ersten“.',S.foe.on ? 1 : 0], ['ticket','Türöffner','Mit jemandem eingecheckt, der zum ersten Mal da ist.',0]]],
-    ['Tippen', [['star','Hellseher','Ein Ergebnis genau getippt oder im Duell vorhergesagt.',exact || S.nxW ? 1 : 0]]]];
+    ['Für den Verein', [['check','Ehrenamt','10 Helferstunden, bestätigt von deinen Schichtkollegen.',[Math.min(hstSum('ok'), 10), 10]], ['shield','Förderer','Leistungsprämie für die Erste, in der Gruppe „Förderer der Ersten“.',S.foe.on ? 1 : 0], ['ticket','Türöffner','Mit jemandem eingecheckt, der zum ersten Mal da ist.',0]]]];
 }
 const abzGot = v => Array.isArray(v) ? v[0] >= v[1] : !!v;
 function abzCard(){
@@ -2735,13 +2736,13 @@ const RB = () => [
   {c:['#5B2C83','#1E0F2E'], k:'Dein Stammplatz', big:'14 Besuche', t:'Sportplatz am Wasen, Block B.', s:`Insgesamt ${P.grounds} Plätze und Hallen, 9 davon zum ersten Mal.`},
   {c:['#F2C230','#A86B00'], ink:'#1D1E21', k:'Glücksbringer', big:'61 %', t:'So oft gewinnt der SV, wenn du da bist.', s:'Ohne dich sind es 44 %. Eigentlich müsste dir der Verein die Dauerkarte schenken.'},
   {c:['#0B2545','#000000'], k:'Moment des Jahres', big:`${P.goals} Tore`, t:'hast du gesehen. Am lautesten war dieses:', s:'Haumer trifft in der 90. Minute zum 2:2 gegen Kirchzell.', gif:true},
-  {c:['#55606E','#16171A'], k:'Dein Fan-Typ', big:'Wetterfest', t:'6 Spiele bei Regen, 2 bei Schnee.', s:'Nur 4 % der Fans sind so hart im Nehmen wie du.'},
+  {c:['#55606E','#16171A'], k:'Dein Fan-Typ', big:'Stammgast', t:'14 Heimspiele, 6 Auswärtsfahrten.', s:'Nur 4 % der Fans waren öfter am Platz als du.'},
   {c:['#E8541E','#1D1E21'], k:'Zum Teilen', sum:true}];
 function rbHTML(){
   const L = RB(), i = S.story, d = L[i];
   const body = d.sum ? `<div class="rb-card"><p class="rb-logo"><span>Stamm</span>platz · Saison 2026</p>
       <div class="rb-grid"><div><b>${P.games}</b>Spiele live</div><div><b>${kmR()}</b>Fan-Kilometer</div><div><b>${P.grounds}</b>Plätze und Hallen</div><div><b>61 %</b>Siege mit dir</div></div>
-      <p>Fan-Typ Wetterfest · Stammplatz am Wasen · ${P.goals} Tore gesehen</p></div>
+      <p>Fan-Typ Stammgast · Stammplatz am Wasen · ${P.goals} Tore gesehen</p></div>
     <div class="rb-acts"><button data-act="rb-share" data-l="Instagram-Story">In Instagram-Story teilen</button><button class="gh" data-act="rb-share" data-l="WhatsApp">Per WhatsApp schicken</button><button class="gh" data-act="rb-again">Nochmal ansehen</button></div>`
     : `<p class="rb-k">${d.k}</p><p class="rb-big">${d.big}</p><p class="rb-t">${d.t}</p>${d.gif ? `<div class="rb-gif">${GIF_SVG}</div>` : ''}<p class="rb-s">${d.s}</p>`;
   return `<div class="rb" role="dialog" aria-modal="true" aria-label="Saison-Rückblick, Seite ${i + 1} von ${L.length}" style="--c1:${d.c[0]};--c2:${d.c[1]};--rbi:${d.ink || '#fff'}">
