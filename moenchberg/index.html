@@ -470,6 +470,9 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .fb-hero{margin:0 16px;padding:18px 16px;border-radius:12px;background:linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 55%,#000));color:#fff;display:grid;gap:2px}
 .fb-hero .fb-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.fb-hero b{font:700 24px/1.15 var(--f-head)}.fb-hero span:last-child{font-size:13px;opacity:.9}
 .fb-qa{margin:0}.fb-qa dt{font-weight:700;margin-top:14px}.fb-qa dt:first-child{margin-top:0}.fb-qa dd{margin:4px 0 0;padding-left:12px;border-left:3px solid var(--accent);color:var(--ink)}
+.fb-rl{display:grid;gap:2px;margin-top:14px;padding:12px;border-radius:10px;background:var(--soft)}.fb-rl .sub{margin-top:8px}
+.fb-bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.fb-bar i{display:block;height:100%;background:var(--accent);min-width:4px}
+.fb-st{display:block;width:min(240px,70%);aspect-ratio:9/16;margin:6px auto 0;border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.25)}
 .gl-b{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft)}.gl-b>svg{color:#B7791F;flex:none}.gl-b div{display:grid}.gl-b span{font-size:13px;color:var(--mute)}
 .erf-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}.erf-l li{display:flex;align-items:center;gap:8px;font-weight:600}.erf-l svg{color:#B7791F;flex:none}
 .erf-f{display:grid;gap:8px}.erf-f>span{font-size:13px;font-weight:700}.erf-f .chips{margin-top:2px;display:flex;flex-wrap:wrap;gap:6px}.erf-f .chip{width:auto}.inf-r>span{display:block;font-size:12.5px;font-weight:700;color:var(--mute)}.inf-r .fav{margin-top:6px}
@@ -2693,6 +2696,10 @@ function sheetHTML(){
   if (s.t === 'duel') return duelSheet(s);
   if (s.t === 'pstk') return pstkSheet(s);
   if (s.t === 'gm') return gmSheet(s);
+  if (s.t === 'fbst'){ const x = fbList().find(y => y.id === s.id); return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Als Story teilen"><div class="grab"></div><h3>Als Story teilen</h3>
+    <img class="fb-st" src="${fbStory(x)}" alt="Story-Bild: ${x.a.length} Fragen an ${esc(fbWho(x).n)}">
+    <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="fb-st-save" data-id="${x.id}">${ic('share',16)} Teilen oder speichern</button></div>
+    <p class="note">Hochformat 1080 × 1920 für Instagram, WhatsApp-Status und Facebook-Story.</p></div>`; }
   if (s.t === 'fb') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spielerfragebogen"><div class="grab"></div>${fbPost(fbList().find(x => x.id === s.id))}</div>`;
   if (s.t === 'adm') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="grab"></div>${ADM[s.k]()}</div>`;
   if (s.t === 'pokal') return pokalSheet(s);
@@ -4596,7 +4603,8 @@ function career0(id, club, pos){
   const ab = /Abwehr|Verteid/.test(pos), tw = pos === 'Tor';
   rows.forEach(x => { const q = t => hsh(id + x.se + t);
     x.y = Math.round(x.sp * (ab ? .22 : tw ? .04 : .12) * (.3 + 1.4 * q('y'))); x.r = q('r') < (ab ? .2 : .07) ? 1 : 0;
-    x.ga = Math.round(x.sp * (.7 + 1.3 * q('ga'))); x.z = tw || ab ? Math.round(x.sp * (.1 + .3 * q('z'))) : 0; });
+    x.ga = Math.round(x.sp * (.7 + 1.3 * q('ga'))); x.z = tw || ab ? Math.round(x.sp * (.1 + .3 * q('z'))) : 0;
+    x.alt = +x.se.slice(0, 4) - (1983 + Math.floor(hsh(id + 'geb') * 19)); });
   const tot = rows.reduce((t, x) => ({sp:t.sp + x.sp, g:t.g + x.g, v:t.v + x.v}), {sp:0, g:0, v:0});
   return {sk, rows, youth, tot, clubs:[...new Set(rows.map(x => x.k))]};
 }
@@ -4649,6 +4657,7 @@ const FB_Q = ['Wie bist du zum Verein gekommen?', 'Dein Spitzname in der Kabine?
 const FB0 = [];
 const FB0_ = [{id:'wenzel', when:'Mittwoch', a:[[0, 'Mit sechs Jahren, mein Opa hat mich mitgenommen. Seitdem stehe ich am Wasen.'], [1, '„Wenze“. Kreativ sind wir in der Kabine nicht.'],
   [2, 'Der Fallrückzieher gegen Röllfeld 2023. Der kam nie wieder so raus.'], [3, 'Romario Haumer, mit Abstand. Auch nach Niederlagen.'], [6, 'Bratwurst mit Senf. Alles andere ist Verrat.']]}];
+const FB_N0 = FB_Q.length;  // ab hier eigene Fragen des Admins
 const GL_O = ['Erstes Tor für den Verein', 'Erstes Spiel für den Verein', '100. Spiel für den Verein', 'Doppelpack', 'Comeback nach Verletzung', 'Geburtstag'];
 Object.assign(S, {fbSel:[0, 1, 2, 3, 6], fbSent:null, fbMine:null, gl:null});
 const fbList = () => [...(S.fbMine ? [S.fbMine] : []), ...FB0];
@@ -4659,29 +4668,61 @@ function fbPost(x){
   const p = fbWho(x), c = CLUBS[p.club];
   return `<article class="card"><div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>Verein · Spielerfragebogen · ${x.when}</span></div></div>
     <div class="fb-hero" style="--c1:${c.c1}"><span class="fb-k">${x.a.length} ${x.a.length === 1 ? 'Frage' : 'Fragen'} an</span><b>${esc(p.n)}</b><span>${[p.pos, p.nr ? 'Nr. ' + p.nr : ''].filter(Boolean).join(' · ')}</span></div>
-    <div class="pad"><dl class="fb-qa">${x.a.map(([q, t]) => `<dt>${FB_Q[q]}</dt><dd>${esc(t)}</dd>`).join('')}</dl></div>
+    <div class="pad"><dl class="fb-qa">${x.a.map(([q, t]) => `<dt>${esc(FB_Q[q])}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
+      <button class="btn sm ghost" data-act="fb-st" data-id="${x.id}" style="margin-top:14px">${ic('share',15)} Als Story teilen</button></div>
     ${kudosRow(x.id === 'wenzel' ? {id:'fb-wenzel', kudos:73, com:15, likers:['lena','kai','mia']} : {id:'fb-' + x.id, kudos:0, com:0, likers:[]})}</article>`;
+}
+// Story-Bild im Hochformat (Instagram, WhatsApp-Status). Schrift wird kleiner, bis alle Antworten passen.
+function fbStory(x){
+  const p = fbWho(x), c = CLUBS[p.club], W = 1080, H = 1920, cv = document.createElement('canvas'), g = cv.getContext('2d');
+  cv.width = W; cv.height = H;
+  const fam = getComputedStyle(document.body).fontFamily || 'sans-serif';
+  const wrap = (t, x0, y, max, lh) => { let l = ''; for (const w of String(t).split(/\s+/)){ const n = l ? l + ' ' + w : w; if (g.measureText(n).width > max && l){ g.fillText(l, x0, y); y += lh; l = w; } else l = n; } g.fillText(l, x0, y); return y + lh; };
+  const draw = (f, off = 0) => {
+    const gr = g.createLinearGradient(0, 0, W * .4, H); gr.addColorStop(0, c.c1); gr.addColorStop(1, '#0B1A12');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = '#FFFFFF';
+    g.globalAlpha = .85; g.font = `700 40px ${fam}`; g.fillText(c.n.toUpperCase(), 90, 160);
+    g.save(); g.translate(0, off); g.font = `700 46px ${fam}`; g.fillText(`${x.a.length} ${x.a.length === 1 ? 'FRAGE' : 'FRAGEN'} AN`, 90, 320); g.globalAlpha = 1;
+    g.font = `800 112px ${fam}`; let y = wrap(p.n, 90, 440, 900, 120);
+    g.globalAlpha = .85; g.font = `500 44px ${fam}`; g.fillText([p.pos, p.nr ? 'Nr. ' + p.nr : ''].filter(Boolean).join(' · '), 90, y - 30); g.globalAlpha = 1; y += 90;
+    for (const [q, t] of x.a){
+      g.font = `700 ${Math.round(46 * f)}px ${fam}`; y = wrap(FB_Q[q], 90, y, 900, Math.round(58 * f));
+      const y0 = y - Math.round(44 * f); g.font = `400 ${Math.round(44 * f)}px ${fam}`; g.globalAlpha = .92; y = wrap(t, 130, y + 6, 860, Math.round(58 * f)); g.globalAlpha = 1;
+      g.fillRect(90, y0 + 6, 8, y - y0 - Math.round(58 * f) + 10); y += Math.round(44 * f);
+    }
+    g.restore(); g.globalAlpha = .7; g.font = `600 36px ${fam}`; g.fillText('Stammplatz · deine Fan-App', 90, H - 100); g.globalAlpha = 1;
+    return y;
+  };
+  let f = 1.4, y; while ((y = draw(f)) > H - 170 && f > .5) f -= .08;
+  if (y < H - 170) draw(f, Math.min(220, (H - 170 - y) / 2));  // wenig Text: mittiger setzen
+  return cv.toDataURL('image/png');
 }
 function fbInbox(){
   if (!S.player || !S.fbSent || S.fbMine) return '';
   const Q = S.fbSent.qs;
   return `<section class="card pad"><p class="eyebrow">Fragebogen vom Verein</p><h2 class="sec-t">${Q.length} ${Q.length === 1 ? 'Frage' : 'Fragen'} an dich</h2>
     <p class="sub">Deine Antworten erscheinen im Feed und auf der Teamseite. Lass leer, was du nicht beantworten willst.</p>
-    <div class="form" style="margin-top:10px">${Q.map(q => `<label for="fb-a${q}">${FB_Q[q]}<textarea id="fb-a${q}" rows="2" maxlength="200"></textarea></label>`).join('')}</div>
+    <div class="form" style="margin-top:10px">${Q.map(q => `<label for="fb-a${q}">${esc(FB_Q[q])}<textarea id="fb-a${q}" rows="2" maxlength="200"></textarea></label>`).join('')}</div>
     <button class="btn" data-act="fb-ans" style="margin-top:12px">Antworten senden</button></section>`;
 }
 function fbClub(){
   const L = fbList(), F = S.fbSent;
   return `<section class="card pad">${admHead('Spielerfragebogen', 'fb')}<h2 class="sec-t">${L.length ? 'Fragen an die Mannschaft' : 'Noch kein Fragebogen beantwortet'}</h2>
     ${L.map(x => `<div class="sugg"><div class="tx"><b>${x.a.length} Fragen an ${esc(fbWho(x).n)}</b><span class="mut">${x.when}</span></div><button class="fol" data-act="fb-read" data-id="${x.id}">Lesen</button></div>`).join('')}
-    ${F ? `<p class="cs-ok">${ic('check',15)} ${F.qs.length} Fragen verschickt an ${F.to}${S.fbMine ? ' · 1 Antwort da' : ''}</p>${S.player ? '' : '<p class="note">Zum Ausprobieren: Wechsle zu „Ich“ und trag dich im Profil als Spieler ein. Dort wartet der Fragebogen.</p>'}` : ''}
+    ${F ? (() => { const ans = S.fbMine ? 1 : 0, open = F.n - ans, mine = S.fbMine && S.fbMine.id, rest = F.ids ? F.ids.filter(id => id !== mine).map(id => PLD[id].n.split(' ').slice(-1)[0]) : [];
+      return `<div class="fb-rl"><b>${F.qs.length} Fragen an ${esc(F.to)}</b><span class="mut">${ans} von ${F.n} ${ans === 1 || F.n === 1 ? 'hat' : 'haben'} geantwortet</span>
+        <div class="fb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${F.n}" aria-valuenow="${ans}" aria-label="Rücklauf"><i style="width:${Math.round(ans / F.n * 100)}%"></i></div>
+        ${S.role === 'admin' && open > 0 ? `${rest.length ? `<p class="sub">Noch offen: ${rest.slice(0, 8).join(', ')}${rest.length > 8 ? ` und ${rest.length - 8} weitere` : ''}</p>` : ''}
+          <button class="btn sm ghost" data-act="fb-rem" style="margin-top:8px"${F.rem ? ' disabled' : ''}>${F.rem ? ic('check',14) + ' Erinnerung verschickt' : ic('bell',14) + ` ${open} Spieler erinnern`}</button>` : ''}</div>`; })() + (S.player ? '' : '<p class="note">Zum Ausprobieren: Wechsle zu „Ich“ und trag dich im Profil als Spieler ein. Dort wartet der Fragebogen.</p>') : ''}
     ${S.role === 'admin' ? '<button class="btn ghost" style="margin-top:12px" data-act="adm" data-k="fb">+ Fragebogen verschicken</button>' : ''}</section>`;
 }
 function fbAdmin(){
   const n = S.fbSel.length, P = PL.filter(x => x.club === 'svf' && !x.auto);
   return `<p class="eyebrow">Spielerfragebogen</p><h3>Fragen auswählen · ${n} von 5</h3>
-    ${FB_Q.map((q, i) => { const on = S.fbSel.includes(i); return `<div class="sugg"><div class="tx"><b>${q}</b></div><button class="fol" data-act="fb-q" data-i="${i}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Dazu'}</button></div>`; }).join('')}
-    <div class="form" style="margin-top:14px"><label for="fb-to">An wen?<select id="fb-to">${TEAMS.map(([k, t]) => `<option value="${esc(t)}">Ganze ${esc(t)}</option>`).join('')}${P.map(x => `<option value="${esc(x.n)}">${esc(x.n)}</option>`).join('')}</select></label></div>
+    ${FB_Q.map((q, i) => { const on = S.fbSel.includes(i); return `<div class="sugg"><div class="tx"><b>${esc(q)}</b>${i >= FB_N0 ? '<span class="mut">Eigene Frage</span>' : ''}</div><button class="fol" data-act="fb-q" data-i="${i}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Dazu'}</button></div>`; }).join('')}
+    <div class="form" style="margin-top:12px"><label for="fb-own">Eigene Frage<input id="fb-own" maxlength="80" placeholder="z. B. Dein Lieblingsplatz in der Liga?"></label></div>
+    <button class="btn sm ghost" data-act="fb-own" style="margin-top:8px">${ic('plus',15)} Frage hinzufügen</button>
+    <div class="form" style="margin-top:14px"><label for="fb-to">An wen?<select id="fb-to">${TEAMS.map(([k, t]) => `<option value="t:${k}">Ganze ${esc(t)}</option>`).join('')}${P.map(x => `<option value="p:${x.id}">${esc(x.n)}</option>`).join('')}</select></label></div>
     <button class="btn" data-act="fb-send" style="margin-top:14px"${n ? '' : ' disabled'}>Fragebogen verschicken</button>
     <p class="note">Spieler beantworten die Fragen in der App. Jede Antwort erscheint ohne Freigabe als „Fragen an …“ im Feed und auf der Teamseite.</p>`;
 }
@@ -4714,14 +4755,20 @@ const AW = [
   {k:'abt', i:'goal', t:'Torgefährlichster Abwehrspieler', l:'Torgefährlichster Abwehrspieler der Liga', v:x => x.g, u:'Tore', pos:'ABW'},
   {k:'wand', i:'shield', t:'Abwehrchef', l:'Abwehrchef der Liga', v:x => x.ga / x.sp, u:'Gegentore pro Spiel', pos:'ABW', low:true, q:true},
   {k:'null', i:'shield', t:'Weiße Weste', l:'Weiße Weste der Liga', v:x => x.z, u:'Spiele zu null', pos:'TW'},
+  {k:'alt', i:'users', t:'Ältester Feldspieler', l:'Ältester Feldspieler der Liga', v:x => x.alt, u:'Jahre', not:'TW'},
+  {k:'altTw', i:'shield', t:'Ältester Torhüter', l:'Ältester Torhüter der Liga', v:x => x.alt, u:'Jahre', pos:'TW'},
+  {k:'jung', i:'star', t:'Jüngster Spieler', l:'Jüngster Spieler der Liga', v:x => x.alt, u:'Jahre', low:true},
+  {k:'atr', i:'goal', t:'Ältester Torschütze', l:'Ältester Torschütze der Liga', v:x => x.alt, u:'Jahre', f:x => x.g > 0, skip:'alt'},
+  {k:'jtr', i:'goal', t:'Jüngster Torschütze', l:'Jüngster Torschütze der Liga', v:x => x.alt, u:'Jahre', low:true, f:x => x.g > 0, skip:'jung'},
   {k:'rup', i:'gelb', t:'Rüpel', l:'Rüpel der Liga', v:x => x.y + 3 * x.r, u:'Kartenpunkte', d:x => `${x.y} Gelb${x.r ? `, ${x.r} Rot` : ''}`}];
+const awFor = (a, pos) => (!a.pos || a.pos === pos) && a.not !== pos;  // pos: nur diese Position, not: alle außer dieser
 const awFmt = (a, x) => a.d ? a.d(x) : a.q ? `${a.v(x).toFixed(2).replace('.', ',')} ${a.u}` : `${a.v(x)} ${a.u}`;
 const awIc = i => i === 'gelb' ? '<span class="cd y"></span>' : ic(i, 16);
 // Konkurrenten in Team oder Liga für eine Wertung und Saison, Bester zuerst
 function awRank(a, se, p, sc){
   const me = carOf(p).rows.find(x => x.se === se);
-  const L = awPool().filter(q => !a.pos || q.pos === a.pos).map(q => ({p:q, x:carOf(q).rows.find(r => r.se === se)}))
-    .filter(o => o.x && o.x.sp && (sc === 'liga' || o.x.k === me.k));
+  const L = awPool().filter(q => awFor(a, q.pos)).map(q => ({p:q, x:carOf(q).rows.find(r => r.se === se)}))
+    .filter(o => o.x && o.x.sp && (!a.f || a.f(o.x)) && (sc === 'liga' || o.x.k === me.k));
   const min = a.q ? Math.ceil(Math.max(0, ...L.map(o => o.x.sp)) / 3) : 1;
   return L.filter(o => o.x.sp >= min).sort((A, B) => (a.low ? 1 : -1) * (a.v(A.x) - a.v(B.x)) || A.x.sp - B.x.sp || A.p.n.localeCompare(B.p.n));
 }
@@ -4729,9 +4776,10 @@ function awardsOf(p){
   const out = [];
   if (!p) return out;
   carOf(p).rows.forEach(x => { if (!x.sp) return;
-    AW.forEach(a => { if (a.pos && a.pos !== p.pos) return;
+    AW.forEach(a => { if (!awFor(a, p.pos) || (a.u === 'Jahre' && !x.cur)) return;  // Alter zählt nur in der laufenden Saison, sonst wiederholt es sich jedes Jahr
       for (const sc of ['liga', 'team']){ const L = awRank(a, x.se, p, sc);
         if (L.length < (sc === 'liga' || !a.pos ? 3 : 2) || L[0].p.id !== p.id || !(a.low || a.v(x) > 0)) continue;
+        if (a.skip && out.some(o => o.se === x.se && o.a.k === a.skip)) continue;  // kein Doppeltitel (ältester Spieler = ältester Torschütze)
         out.push({a, se:x.se, sc, k:x.k, x, cur:x.cur}); break; } }); });
   return out;
 }
@@ -4752,7 +4800,8 @@ function awBlock0(p){
       : `<p class="sub" style="margin-top:10px">Noch keine Auszeichnung in einer abgeschlossenen Saison.</p>`)
       + `<p class="note">Vergeben am Saisonende. Team: bester Wert im eigenen Kader, Liga: bester Wert aller Spieler der Liga. Quoten wie Gegentore pro Spiel zählen ab einem Drittel der Spiele.</p>`; }
   const x = carOf(p).rows.slice(-1)[0], lead = aw.filter(o => o.cur);
-  const rows = AW.filter(a => !a.pos || a.pos === p.pos).map(a => { const rk = sc => awRank(a, CUR_SE, p, sc).findIndex(o => o.p.id === p.id) + 1, rt = rk('team'), rl = rk('liga');
+  const rows = AW.filter(a => awFor(a, p.pos) && (!a.f || a.f(x))).map(a => { const rk = sc => awRank(a, CUR_SE, p, sc).findIndex(o => o.p.id === p.id) + 1, rt = rk('team'), rl = rk('liga');
+    if (a.u === 'Jahre' && !(rt === 1 || (rl && rl <= 3))) return '';  // Alter nur zeigen, wenn es eine Rolle spielt
     return `<tr class="${rt === 1 || rl === 1 ? 'me' : ''}"><td><span class="aw-n">${awIc(a.i)}${a.t}</span></td><td>${awFmt(a, x)}</td><td>${rt ? rt + '.' : '–'}</td><td>${rl ? rl + '.' : '–'}</td></tr>`; }).join('');
   return seg + (lead.length ? `<p class="cs-ok" style="margin-top:10px">${ic('trophy',15)} Führt gerade: ${lead.map(o => o.sc === 'liga' ? o.a.l : `${o.a.t} im Team`).join(', ')}</p>` : '')
     + `<table class="lb aw-t"><thead><tr><th>Wertung</th><th>Wert</th><th>Team</th><th>Liga</th></tr></thead><tbody>${rows}</tbody></table>
@@ -5397,7 +5446,19 @@ document.addEventListener('click', e => {
   if (a === 'stk'){ S.sheet = {t:'stk', id:b.dataset.id}; render(); return; }
   if (a === 'gm'){ S.sheet = {t:'gm', id:b.dataset.id}; render(); return; }
   if (a === 'fb-q'){ const i = +b.dataset.i, L = S.fbSel; if (L.includes(i)) L.splice(L.indexOf(i), 1); else if (L.length >= 5){ toast('Höchstens 5 Fragen'); return; } else L.push(i); L.sort((x, y) => x - y); keepRender(); return; }
-  if (a === 'fb-send'){ const to = $('#fb-to').value; S.fbSent = {qs:S.fbSel.slice(), to}; S.fbMine = null; S.sheet = null; render(); toast(`Fragebogen an ${to} verschickt`); return; }
+  if (a === 'fb-send'){ const [ty, k] = $('#fb-to').value.split(':'), P = PL.filter(x => x.club === 'svf' && !x.auto);
+    // ponytail: Kaderlisten gibt es nur für die 1. Mannschaft, andere Teams zählen pauschal 15 Spieler
+    const ids = ty === 'p' ? [k] : k === '1' ? P.map(x => x.id) : null, to = ty === 'p' ? PLD[k].n : TEAMS.find(t => t[0] === k)[1];
+    S.fbSent = {qs:S.fbSel.slice(), to, ids, n:ids ? ids.length : 15, rem:false}; S.fbMine = null; S.sheet = null; render(); toast(`Fragebogen an ${to} verschickt`); return; }
+  if (a === 'fb-own'){ const v = $('#fb-own').value.trim(); if (!v){ toast('Schreib zuerst deine Frage'); return; }
+    FB_Q.push(v); if (S.fbSel.length < 5) S.fbSel.push(FB_Q.length - 1); keepRender(); toast(S.fbSel.includes(FB_Q.length - 1) ? 'Frage hinzugefügt und ausgewählt' : 'Frage hinzugefügt. Für die Auswahl erst eine andere abwählen.'); return; }
+  if (a === 'fb-rem'){ const F = S.fbSent, open = F.n - (S.fbMine ? 1 : 0); F.rem = true; render(); toast(`Erinnerung an ${open} Spieler geschickt`); return; }
+  if (a === 'fb-st'){ S.sheet = {t:'fbst', id:b.dataset.id}; render(); return; }
+  if (a === 'fb-st-save'){ const x = fbList().find(y => y.id === b.dataset.id), url = fbStory(x), name = `fragen-an-${fbWho(x).n.toLowerCase().replace(/[^a-z0-9äöüß]+/g, '-')}.png`;
+    fetch(url).then(r => r.blob()).then(bl => { const f = new File([bl], name, {type:'image/png'});
+      if (navigator.canShare && navigator.canShare({files:[f]})) return navigator.share({files:[f], title:`Fragen an ${fbWho(x).n}`}).catch(() => {});
+      const l = document.createElement('a'); l.href = url; l.download = name; document.body.appendChild(l); l.click(); l.remove(); toast('Bild gespeichert'); });
+    return; }
   if (a === 'fb-read'){ S.sheet = {t:'fb', id:b.dataset.id}; render(); return; }
   if (a === 'fb-ans'){ const A = S.fbSent.qs.map(q => [q, $('#fb-a' + q).value.trim()]).filter(x => x[1]);
     if (!A.length){ toast('Beantworte mindestens eine Frage'); return; }
