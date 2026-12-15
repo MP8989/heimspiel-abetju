@@ -4721,6 +4721,7 @@ const tabPl = (sk, k, se, cur) => { const n = Math.max(8, LG[sk].t.length + 6);
   if (cur && LG[sk].t.includes(k)) return lgRank(sk, k);
   if ((TEAM_TIT[k] || []).some(([, t, j]) => t === 'Meister' && j === se)) return 1;
   return 2 + Math.floor(hsh(k + se + 'pl') * (n - 1)); };
+const minF = n => n.toLocaleString('de-DE') + ' Min.';
 function career(id, club, pos){ const C = career0(id, club, pos), p = PLD[id], t = p && p.club === 'svf' && !p.auto ? (TOR.find(r => r[0] === 'svf' && r[2] === p.n) || ['svf', '0']) : null;
   if (t){ const x = C.rows.slice(-1)[0], d = +t[1] - x.g; x.g += d; C.tot.g += d; }
   return C; }
@@ -4744,6 +4745,7 @@ function career0(id, club, pos){
   rows.forEach(x => { const q = t => hsh(id + x.se + t);
     x.y = Math.round(x.sp * (ab ? .22 : tw ? .04 : .12) * (.3 + 1.4 * q('y'))); x.r = q('r') < (ab ? .2 : .07) ? 1 : 0;
     x.ga = Math.round(x.sp * (.7 + 1.3 * q('ga'))); x.z = tw || ab ? Math.round(x.sp * (.1 + .3 * q('z'))) : 0;
+    x.min = Math.round(x.sp * (tw ? 86 + 4 * q('min') : 50 + 40 * q('min')));  // Spielminuten, höchstens 90 je Spiel
     x.alt = +x.se.slice(0, 4) - (1983 + Math.floor(hsh(id + 'geb') * 19)); });
   const tot = rows.reduce((t, x) => ({sp:t.sp + x.sp, g:t.g + x.g, v:t.v + x.v}), {sp:0, g:0, v:0});
   return {sk, rows, youth, tot, clubs:[...new Set(rows.map(x => x.k))]};
@@ -4889,7 +4891,7 @@ const CAR_M = {};
 const carOf = p => CAR_M[p.id + p.club + p.pos] ||= career(p.id, p.club, POS[p.pos]);
 const AW = [
   {k:'tor', i:'goal', t:'Top-Torschütze', l:'Torschützenkönig', v:x => x.g, u:'Tore'},
-  {k:'dau', i:'flag', t:'Dauerbrenner', l:'Dauerbrenner der Liga', v:x => x.sp, u:'Spiele'},
+  {k:'dau', i:'flag', t:'Dauerbrenner', l:'Dauerbrenner der Liga', v:x => x.min, u:'Minuten', d:x => minF(x.min)},
   {k:'abt', i:'goal', t:'Torgefährlichster Abwehrspieler', l:'Torgefährlichster Abwehrspieler der Liga', v:x => x.g, u:'Tore', pos:'ABW'},
   {k:'wand', i:'shield', t:'Abwehrchef', l:'Abwehrchef der Liga', v:x => x.ga / x.sp, u:'Gegentore pro Spiel', pos:'ABW', low:true, q:true},
   {k:'null', i:'shield', t:'Weiße Weste', l:'Weiße Weste der Liga', v:x => x.z, u:'Spiele zu null', pos:'TW'},
@@ -4972,10 +4974,10 @@ function teamAgg(k, ses){
   const w = G.filter(g => g.f > g.a).length, d = G.filter(g => g.f === g.a).length;
   const top = G.filter(g => g.f > g.a).sort((A, B) => (B.f - B.a) - (A.f - A.a) || B.f - A.f)[0];
   const P = awPool().map(p => { const R = carOf(p).rows.filter(x => x.k === k && ses.includes(x.se)), s = f => R.reduce((t, x) => t + f(x), 0);
-    return {p, sp:s(x => x.sp), g:s(x => x.g), y:s(x => x.y), r:s(x => x.r)}; }).filter(o => o.sp);
+    return {p, sp:s(x => x.sp), min:s(x => x.min), g:s(x => x.g), y:s(x => x.y), r:s(x => x.r)}; }).filter(o => o.sp);
   const by = f => P.slice().sort((A, B) => f(B) - f(A) || A.p.n.localeCompare(B.p.n))[0];
   return {n:G.length, w, d, l:G.length - w - d, gf:G.reduce((t, g) => t + g.f, 0), ga:G.reduce((t, g) => t + g.a, 0), run:best, runSe:bestSe,
-    zero:G.filter(g => !g.a).length, top, sc:by(o => o.g), dau:by(o => o.sp), rup:by(o => o.y + 3 * o.r)};
+    zero:G.filter(g => !g.a).length, top, sc:by(o => o.g), dau:by(o => o.min), rup:by(o => o.y + 3 * o.r)};
 }
 const plLnk = p => p.id === 'du' ? 'Du' : `<button class="lnk" data-act="pstk" data-id="${p.id}">${p.n}</button>`;
 function teamStatsCard(k){ const r = REAL_TAB.find(x => x[0] === k); if (!r) return teamStatsCard0(k);
@@ -4994,7 +4996,7 @@ function teamStatsCard0(k){
       <div><span>Längste Siegesserie</span><b>${T.run}</b><span>${T.run ? (all ? 'Saison ' + T.runSe : 'Siege in Folge') : 'noch kein Sieg'}</span></div><div><span>Zu null</span><b>${T.zero}</b><span>Spiele ohne Gegentor</span></div></div>
     ${T.top ? row(ic('trophy',18), `Höchster Sieg: ${T.top.f}:${T.top.a}`, `${T.top.home ? 'gegen' : 'bei'} ${CLUBS[T.top.o].s} · ${all ? 'Saison ' + T.top.se + ', ' : ''}${T.top.m}. Spieltag`) : ''}
     ${T.sc && T.sc.g ? row(ic('goal',18), `${all ? 'Rekordtorschütze' : 'Bester Torschütze'}: ${plLnk(T.sc.p)}`, `${T.sc.g} Tore in ${T.sc.sp} Spielen`) : ''}
-    ${T.dau ? row(ic('flag',18), `${all ? 'Rekordspieler' : 'Dauerbrenner'}: ${plLnk(T.dau.p)}`, `${T.dau.sp} Einsätze`) : ''}
+    ${T.dau ? row(ic('flag',18), `${all ? 'Rekordspieler' : 'Dauerbrenner'}: ${plLnk(T.dau.p)}`, `${minF(T.dau.min)} in ${T.dau.sp} Spielen`) : ''}
     ${T.rup && T.rup.y + T.rup.r ? row('<span class="cd y big"></span>', `Kartenkönig: ${plLnk(T.rup.p)}`, `${T.rup.y} Gelb${T.rup.r ? `, ${T.rup.r} Rot` : ''}`) : ''}
     <p class="note">${se === CUR_SE ? `Stand nach ${LG_MD - 1} Spieltagen. ` : ''}Spielerwerte: alle Spieler des Kaders in der App. Seit 2025/26 aus den Spielberichten, ältere Saisons aus dem Archiv des Vereins.${all || se === '2020/21' ? ' Saison 2020/21 abgebrochen.' : ''}</p></section>`;
 }
@@ -5081,7 +5083,7 @@ const trSheet = k => { const t = trOf(k);
     <p class="eyebrow" style="margin-top:14px">Bilanz im Amt</p><span class="bsp">Beispieldaten</span>${trBilanz(t)}</div>`; };
 // Ranglisten auf der Teamseite
 const RL_SC = [['team', 'Team']];
-const RL_M = [['Tore', 'goal', o => o.g], ['Einsätze', 'flag', o => o.sp], ['Spiele zu null', 'shield', o => o.z], ['Karten', 'gelb', o => o.y + 3 * o.r, o => `${o.y} Gelb${o.r ? `, ${o.r} Rot` : ''}`]];
+const RL_M = [['Tore', 'goal', o => o.g], ['Spielminuten', 'flag', o => o.min, o => minF(o.min)], ['Spiele zu null', 'shield', o => o.z], ['Karten', 'gelb', o => o.y + 3 * o.r, o => `${o.y} Gelb${o.r ? `, ${o.r} Rot` : ''}`]];
 const FOE0 = {gl:'Mannschaftsessen im Sportheim: Das Team kocht und bedient seine Förderer, nach dem letzten Heimspiel.', ab:50, n:23, tor:38, punkt:27};
 function foeCard(){
   const f = S.foe, c = {...FOE0, ...S.foeCfg}, A = trAgg('svf', [CUR_SE]), ges = 2 * (REAL_TAB.length - 1);  // Kreisklasse: 16 Vereine, 30 Spiele
@@ -5117,7 +5119,7 @@ function rlCard(k){
   let body;
   if (T === 'spieler'){
     const P = awPool().map(p => { const R = carOf(p).rows.filter(x => (all || x.se === se) && (sc === 'liga' || x.k === k)), f = g => R.reduce((t, x) => t + g(x), 0);
-      return {p, sp:f(x => x.sp), g:f(x => x.g), z:f(x => x.z), y:f(x => x.y), r:f(x => x.r)}; }).filter(o => o.sp);
+      return {p, sp:f(x => x.sp), min:f(x => x.min), g:f(x => x.g), z:f(x => x.z), y:f(x => x.y), r:f(x => x.r)}; }).filter(o => o.sp);
     body = (RL_SC.length > 1 ? `<div class="chips" role="group" aria-label="Bereich" style="margin-top:10px">${RL_SC.map(([v, l]) => `<button class="chip" data-act="rl-sc" data-v="${v}" aria-pressed="${sc === v}">${l === 'Team' ? CLUBS[k].s : 'Ganze Liga'}</button>`).join('')}</div>` : '') + sel
       + RL_M.map(([l, i, v, d]) => { const L = P.filter(o => v(o) > 0).sort((A, B) => v(B) - v(A) || A.p.n.localeCompare(B.p.n)).slice(0, 3);
         return L.length ? `<p class="eyebrow rl-h">${awIc(i)} ${l}</p><ol class="rl-l">${L.map((o, n) => `<li><span class="rk">${n + 1}.</span><span>${plLnk(o.p)}${sc === 'liga' ? `<small> · ${CLUBS[o.p.club].s}</small>` : ''}</span><b>${d ? d(o) : v(o)}</b></li>`).join('')}</ol>` : ''; }).join('')
