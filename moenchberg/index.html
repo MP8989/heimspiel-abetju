@@ -211,6 +211,8 @@ body:has(.ev-dock) .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .sk-don .tx b{display:block;font-size:14px}
 .sk-don .tx span{font-size:12.5px;color:var(--mute)}
 .sk-don .pbar{margin:6px 0 4px}
+.sp-hd .sp-cd{display:block;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
+.sp-hd small{display:block;font-size:12px;color:var(--mute)}
 .us-ctl{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);white-space:nowrap}
 .us-nav{width:34px;height:34px;border:1px solid var(--line);border-radius:50%}
 .us-nav:first-child svg{transform:rotate(180deg)}
@@ -1010,7 +1012,9 @@ button:active,.pill:active,.qn:active,.chip:active{transform:scale(.97)}
 .abt-r .tx b{font-size:14px}
 .abt-r .n{font:800 16px var(--f-head);font-variant-numeric:tabular-nums}
 .club-band{background:#1B7A3D url('https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/M%C3%B6nchberg_Landschaft.jpg/1280px-M%C3%B6nchberg_Landschaft.jpg') center 60%/cover}
-.lg-t .lg-n{white-space:normal;overflow-wrap:anywhere}
+.lg-t .lg-n{white-space:normal;overflow-wrap:break-word}
+.lg-t th:first-child,.lg-t td:first-child{width:22px}
+.lg-t td:nth-child(2){gap:6px}
 .foto-q{font-size:11.5px;color:var(--mute);margin:10px 0 0}
 .foto-q a{color:inherit}
 .ev .date b svg{vertical-align:-3px}
@@ -1934,8 +1938,8 @@ function lgTable(k){
   return Object.values(T).sort((a, b) => b.p - a.p || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf); }
 
 // Echte Tabelle Kreisklasse Aschaffenburg Gr. 2, Saison 2026/27 (bfv.de, Stand 14.12.2026)
-[['mb1','FC Kleinwallstadt/Hausen','KLH','#7A1F3D'], ['mb2','RW Weibersbrunn','WEI','#C8102E'], ['mb3','SG Eichelsbach-Sommerau','EIS','#0E7C7B'],
- ['mb4','SG Wintersbach/Krausenbach','WIK','#3B3B3B'], ['mb5','FSV Wörth','WÖR','#D97706'], ['mb6','TSV Olympia Eisenbach','EIB','#5B21B6']]
+[['mb1','FC Kleinwallstadt/​Hausen','KLH','#7A1F3D'], ['mb2','RW Weibersbrunn','WEI','#C8102E'], ['mb3','SG Eichelsbach-Sommerau','EIS','#0E7C7B'],
+ ['mb4','SG Wintersbach/​Krausenbach','WIK','#3B3B3B'], ['mb5','FSV Wörth','WÖR','#D97706'], ['mb6','TSV Olympia Eisenbach','EIB','#5B21B6']]
   .forEach(([k, n, ab, c1]) => { CLUBS[k] = {n, s:n, ab, c1, c2:'#FFFFFF'}; });
 const REAL_TAB = [['fu1',18,14,3,1,57,24,45],['fu2',18,14,2,2,78,17,44],['fu3',17,12,3,2,52,22,39],['asv',16,11,2,3,48,22,35],['djk',18,10,3,5,42,29,33],
   ['mb1',18,8,5,5,46,39,29],['fu4',17,8,3,6,41,30,27],['fu5',17,8,1,8,27,28,25],['fu6',15,6,5,4,40,33,23],['svf',17,6,4,7,34,30,22],
@@ -2952,7 +2956,19 @@ const ivTeaser = () => `<article class="card pad"><div class="act-h">${ini('Loui
   <p class="act-d" style="margin-top:12px">Am Mittwoch um 19:00 bin ich live und beantworte eure Fragen, egal zu welchem Thema. Stellt sie schon jetzt!</p>
   <a class="btn" href="#live" style="text-align:center;text-decoration:none;margin-top:12px">Frage stellen</a></article>`;
 /* ---------- Spenden ---------- */
-const PROJ = {t:'Neues Flutlicht am Wasen', goal:8000, have:3400, backers:86, days:24};
+const PROJ = {t:'Neues Flutlicht am Wasen', goal:8000, have:3400, backers:86, end:new Date(2027, 0, 31, 23, 59, 59),
+  get days(){ return Math.max(0, Math.ceil((this.end - Date.now()) / 864e5)); }};
+const spCd = end => { const t = Math.max(0, end - Date.now()); if (!t) return 'Spendenaktion beendet';
+  const d = Math.floor(t / 864e5), p = n => String(n).padStart(2, '0');
+  return `Endet in ${d} ${d === 1 ? 'Tag' : 'Tagen'} ${p(Math.floor(t / 36e5) % 24)}:${p(Math.floor(t / 6e4) % 60)}:${p(Math.floor(t / 1e3) % 60)}`; };
+let spEnd = false;
+setInterval(() => { document.querySelectorAll('.sp-cd[data-end]').forEach(e => e.textContent = spCd(+e.dataset.end));
+  if (!spEnd && !PROJ.days){ spEnd = true; render(); } }, 1000);
+const spHead = () => { const have = PROJ.have + S.donated, off = !PROJ.days;
+  return `<div class="sk-don sp-hd"><div class="tx"><b>Spendenprojekt: ${PROJ.t}</b><div class="pbar"><i style="width:${Math.min(100, Math.round(have / PROJ.goal * 100))}%"></i></div>`
+    + `<span>${eur(have)} von ${eur(PROJ.goal)} · ${PROJ.backers + (S.donated ? 1 : 0)} Unterstützer</span>`
+    + `<span class="sp-cd" data-end="${+PROJ.end}" role="timer">${spCd(+PROJ.end)}</span><small>Läuft bis ${PROJ.end.toLocaleDateString('de-DE')}</small></div>`
+    + `<button class="btn sm" data-act="spende"${off ? ' disabled' : ''}>Spenden</button></div>`; };
 const donBox = () => { const have = PROJ.have + S.donated;
   return `<div class="sk-don">${crest('svf',30)}<div class="tx"><b>Spendenaufruf: ${PROJ.t}</b><div class="pbar"><i style="width:${Math.min(100, Math.round(have / PROJ.goal * 100))}%"></i></div><span>${eur(have)} von ${eur(PROJ.goal)} · noch ${PROJ.days} Tage</span></div><button class="btn sm" data-act="spende">Spenden</button></div>`; };
 function spendeCard(club){
@@ -3338,9 +3354,9 @@ function clubScreen(){
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
       <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg} · Abteilung seit ${A.since}` : 'Sportverein · gegründet 1920'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
-      <div class="gbtns"><a class="btn sm ghost" href="#shop">${ic('bag',16)} Vereinsshop</a><button class="btn sm ghost" data-act="spende">${ic('star',16)} Spenden</button><button class="btn sm ghost" data-act="club-fol" aria-expanded="${!!S.clubFol}">${ic('users',16)} Follower</button>
+      <div class="gbtns"><a class="btn sm ghost" href="#shop">${ic('bag',16)} Vereinsshop</a><button class="btn sm ghost" data-act="club-fol" aria-expanded="${!!S.clubFol}">${ic('users',16)} Follower</button>
         </div>
-      <p class="foto-q"><b>Inoffizielle Fan-App-Demo, nicht vom VfL Mönchberg.</b> Fotos: Tilman AB (gemeinfrei), Gela Cr (CC BY 3.0), <a href="https://commons.wikimedia.org/wiki/Category:M%C3%B6nchberg" target="_blank" rel="noopener">Wikimedia Commons</a>. Tabelle, 18. Spieltag und Spielernamen: bfv.de, mit Freigabe des VfL. Positionen, Nummern, Statistiken und Zitate sind Platzhalter.</p>${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
+      ${spHead()}${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label></section>
     ${S.team === '1' ? clubStats(sk, key) : ''}
     <section class="card pad"><p class="eyebrow">Spiele · ${T[1]}</p><h2 class="sec-t">${T[2]}</h2>
@@ -3352,6 +3368,7 @@ function clubScreen(){
       ${HEV.length ? `<p class="eyebrow" style="margin-top:16px">Weitere Helfer-Einsätze</p>${hevRows(false)}` : ''}
       ${S.role === 'admin' ? '<button class="btn ghost" style="margin-top:12px" data-act="adm" data-k="helfer">+ Helfer-Event einstellen</button>' : ''}
       <button class="lnk-r" data-act="pf-all" data-k="helfC" aria-expanded="${!!S.pfAll.helfC}">${ic('check',16)} Deine Helferstunden: ${hstSum('ok')} Std. bestätigt${S.hstReq.length ? ` · ${S.hstReq.length} Anfrage zum Bestätigen` : ''}</button></section>${S.pfAll.helfC ? helfCard() : ''}` : ''}
+    <section class="card pad"><p class="foto-q"><b>Inoffizielle Fan-App-Demo, nicht vom VfL Mönchberg.</b> Fotos: Tilman AB (gemeinfrei), Gela Cr (CC BY 3.0), <a href="https://commons.wikimedia.org/wiki/Category:M%C3%B6nchberg" target="_blank" rel="noopener">Wikimedia Commons</a>. Tabelle, 18. Spieltag und Spielernamen: bfv.de, mit Freigabe des VfL. Positionen, Nummern, Statistiken und Zitate sind Platzhalter.</p></section>
   </div>`;
 }
 function setSport(k){
@@ -5296,7 +5313,7 @@ document.addEventListener('click', e => {
   else if (a === 'live-remind') toast(`Wir erinnern dich ${b.dataset.w}, wenn ${b.dataset.n} live geht`);
   else if (a === 'live-replay') toast('Aufzeichnung startet');
   else if (a === 'iv-remind') toast('Wir erinnern dich am Mittwoch um 19:00, wenn Louis live geht');
-  else if (a === 'spende'){ S.sheet = {t:'spende', id:'sp'}; render(); }
+  else if (a === 'spende'){ if (!PROJ.days){ toast('Die Spendenaktion ist beendet.'); return; } S.sheet = {t:'spende', id:'sp'}; render(); }
   else if (a === 'sp-amt'){ S.spAmt = +b.dataset.n; render(); }
   else if (a === 'sp-do'){ S.donated += S.spAmt; S.sheet = null; render(); toast(`Danke für ${S.spAmt} €!`); }
   else if (a === 'proj-edit') toast('Ziel, Text und Bild anpassen');
