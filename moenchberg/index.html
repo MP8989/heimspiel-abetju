@@ -466,6 +466,7 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .sw-b[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
 .pf-bio{margin:8px 0 0;font-size:15px;line-height:1.45}
 .inf-r{margin-top:14px}
+.bsp{display:inline-block;background:#FFF1C2;color:#6B4E00;font-size:11.5px;font-weight:700;letter-spacing:.02em;padding:2px 8px;border-radius:999px;margin:6px 0 2px}
 .fb-hero{margin:0 16px;padding:18px 16px;border-radius:12px;background:linear-gradient(135deg,var(--c1),color-mix(in srgb,var(--c1) 55%,#000));color:#fff;display:grid;gap:2px}
 .fb-hero .fb-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.85}.fb-hero b{font:700 24px/1.15 var(--f-head)}.fb-hero span:last-child{font-size:13px;opacity:.9}
 .fb-qa{margin:0}.fb-qa dt{font-weight:700;margin-top:14px}.fb-qa dt:first-child{margin-top:0}.fb-qa dd{margin:4px 0 0;padding-left:12px;border-left:3px solid var(--accent);color:var(--ink)}
@@ -1034,6 +1035,7 @@ button:active,.pill:active,.qn:active,.chip:active{transform:scale(.97)}
 .aw-s{display:block;font-size:12px;font-weight:400;color:var(--mute)}
 .aw-t td{vertical-align:top}
 .aw-t td:not(:first-child),.aw-t th:not(:first-child){padding-left:8px;white-space:nowrap}
+.aw-t td:nth-child(2){white-space:normal}
 .tor-f + .lg-t th:first-child,.tor-f + .lg-t td:first-child{width:32px}
 .tm-bar label{display:flex;align-items:center;gap:12px;font-weight:700}
 @media (max-width:560px){.tm-bar label{flex-direction:column;align-items:stretch;gap:6px}}
@@ -2581,7 +2583,7 @@ function pstkSheet(s_){
     ${(m => m ? `<p class="note">${x.auto ? 'Automatisch angelegt aus' : 'Steht in'} der Aufstellung für ${CLUBS[m.h].s} – ${CLUBS[m.g].s}, ${m.l.split(' · ')[1]}.</p>` : '')(aufstM(x.id))}
     ${troCard(plTit(x.id), 'Trophäen')}
     ${awP(x.id) ? `<p class="eyebrow" style="margin-top:14px">Auszeichnungen</p>${awBlock(awP(x.id))}` : ''}
-    ${MB_CAR(x.id, x.club) ? `<p class="eyebrow" style="margin-top:14px">Karriere</p>${MB_CAR_TXT}` : `<p class="eyebrow" style="margin-top:14px">Karriere · ${career(x.id, x.club, POS[x.pos]).tot.sp} Spiele</p>${careerHTML(x.id, x.club, POS[x.pos])}`}
+    <p class="eyebrow" style="margin-top:14px">Karriere · ${career(x.id, x.club, POS[x.pos]).tot.sp} Spiele</p><span class="bsp">Beispieldaten</span>${careerHTML(x.id, x.club, POS[x.pos])}
     ${S.claims[x.id] === 'ok' ? `<div class="sugg" style="margin-top:12px"><div class="tx"><b style="display:flex;align-items:center;gap:4px">${ic('check',14)} Profil vom Spieler übernommen</b><span class="mut">${20 + x.pts + (S.follow[x.id] ? 1 : 0)} Fans folgen</span></div>${folBtn(x.id)}</div>`
       : !S.player && !S.claims[x.id] ? `<p class="sub" style="margin-top:12px;text-align:center">Bist du das? <button class="lnk" style="color:var(--you);font-weight:700" data-act="claim-go" data-id="${x.id}">Profil beanspruchen</button></p>` : ''}</div>`;
 }
@@ -4612,11 +4614,8 @@ function careerHTML(id, club, pos){
       <tbody>${body}</tbody><tfoot><tr><td>Gesamt</td><td>${C.clubs.length} Vereine</td>${td(tot)}${sz ? `<td>${rows.filter(x => x.pl === 1).length ? rows.filter(x => x.pl === 1).length + '×&nbsp;1.' : ''}</td><td></td>` : ''}</tr></tfoot></table>
     <p class="note">${sz ? 'Pl.: Tabellenplatz der Mannschaft am Saisonende, in der laufenden Saison der aktuelle Platz. Note: Fan-Note nach dem Spiel, 1 bis 6 wie in der Schule. *Saison 2020/21 abgebrochen. ' : ''}Seit 2025/26 aus den Spielberichten, ältere Saisons hat der Verein aus seinem Archiv eingetragen.</p>`;
 }
-const MB_CAR = (id, club) => PLD[id] && !PLD[id].auto && club === 'svf';
-const MB_CAR_TXT = `<p class="note">Spiele, Tore und Vorlagen aller Saisons trägt der Verein aus Spielberichten und Archiv ein. Für die Demo sind sie noch nicht erfasst, nur die Tore 2026/27 von bfv.de.</p>`;
-const careerCard = (id, club, pos) => MB_CAR(id, club) ? `<section class="card pad"><p class="eyebrow">Karriere · Leistungsdaten</p>${MB_CAR_TXT}</section>` : careerCard0(id, club, pos);
-const careerCard0 = (id, club, pos) => { const {sk, tot} = career(id, club, pos);
-  return `<section class="card pad"><p class="eyebrow">Karriere · Leistungsdaten</p><h2 class="sec-t">${tot.sp} Spiele · ${tot.g} ${LG[sk].u}</h2>${careerHTML(id, club, pos)}
+const careerCard = (id, club, pos) => { const {sk, tot} = career(id, club, pos);
+  return `<section class="card pad"><p class="eyebrow">Karriere · Leistungsdaten</p><span class="bsp">Beispieldaten</span><h2 class="sec-t">${tot.sp} Spiele · ${tot.g} ${LG[sk].u}</h2>${careerHTML(id, club, pos)}
     <button class="btn ghost" data-act="car-miss" style="margin-top:12px">Fehlende Station melden</button></section>`; };
 // Meilensteine: Fans bekommen eine Mitteilung und können gratulieren
 const MS_SP = [50,100,150,200,250,300,400,500];
@@ -4726,8 +4725,7 @@ function awRank(a, se, p, sc){
   const min = a.q ? Math.ceil(Math.max(0, ...L.map(o => o.x.sp)) / 3) : 1;
   return L.filter(o => o.x.sp >= min).sort((A, B) => (a.low ? 1 : -1) * (a.v(A.x) - a.v(B.x)) || A.x.sp - B.x.sp || A.p.n.localeCompare(B.p.n));
 }
-function awardsOf(p){ return []; }
-function awardsOf0(p){
+function awardsOf(p){
   const out = [];
   if (!p) return out;
   carOf(p).rows.forEach(x => { if (!x.sp) return;
@@ -4741,10 +4739,10 @@ const awTro = id => [];
 const awTro0 = id => { const p = awP(id); return awardsOf(p).filter(o => !o.cur).map(o => [o.a.i, o.sc === 'liga' ? o.a.l : o.a.t, o.se + (o.k !== p.club ? ' · ' + CLUBS[o.k].ab : '')]); };
 function awBlock(p){ if (!p) return ''; const t = TOR.find(x => x[0] === p.club && x[2] === p.n), g = t ? +t[1] : 0, T = TOR.filter(x => x[0] === p.club);
   const rk = L => g ? L.findIndex(x => +x[1] === g) + 1 : 0, rt = rk(T), rl = rk(TOR);
-  return `<div class="tot" style="margin-top:10px"><div><span>Tore 2026/27</span><b>${g}</b><span>laut bfv.de</span></div><div><span>Im Team</span><b>${rt ? rt + '.' : '–'}</b><span>von ${T.length} Torschützen</span></div>`
+  return (t || p.club === 'svf' ? `<div class="tot" style="margin-top:10px"><div><span>Tore 2026/27</span><b>${g}</b><span>laut bfv.de</span></div><div><span>Im Team</span><b>${rt ? rt + '.' : '–'}</b><span>von ${T.length} Torschützen</span></div>`
     + `<div><span>In der Liga</span><b>${rl ? rl + '.' : '–'}</b><span>von ${TOR.length} Torschützen</span></div></div>`
-    + (rt === 1 ? `<p class="cs-ok">${ic('trophy',15)} Führt gerade: Top-Torschütze im Team</p>` : '')
-    + `<p class="note">Wertungen wie Dauerbrenner, Abwehrchef oder Karten und die Auszeichnungen früherer Saisons kommen aus den Spielberichten in der App. Für die Demo sind sie noch nicht erfasst.</p>`; }
+    + (rt === 1 ? `<p class="cs-ok">${ic('trophy',15)} Führt gerade: Top-Torschütze im Team</p>` : '') : '')
+    + `<p class="eyebrow" style="margin-top:16px">Weitere Wertungen</p><span class="bsp">Beispieldaten</span>${awBlock0(p)}`; }
 function awBlock0(p){
   if (!p) return '';
   const t = S.awTab || 'saison', aw = awardsOf(p);
@@ -4784,17 +4782,17 @@ function teamAgg(k, ses){
     zero:G.filter(g => !g.a).length, top, sc:by(o => o.g), dau:by(o => o.sp), rup:by(o => o.y + 3 * o.r)};
 }
 const plLnk = p => p.id === 'du' ? 'Du' : `<button class="lnk" data-act="pstk" data-id="${p.id}">${p.n}</button>`;
-function teamStatsCard(k){ const r = REAL_TAB.find(x => x[0] === k); if (!r) return '';
+function teamStatsCard(k){ const r = REAL_TAB.find(x => x[0] === k); if (!r) return teamStatsCard0(k);
   const [, sp, w, d, l, gf, ga] = r, T = TOR.filter(x => x[0] === k), top = T[0], pl = top && PL.find(x => x.n === top[2] && x.club === k);
   return `<section class="card pad"><p class="eyebrow">Teamstatistik · ${CLUBS[k].s}</p><h2 class="sec-t">Saison 2026/27</h2>
     <div class="tot" style="margin-top:12px"><div><span>Bilanz</span><b>${w}-${d}-${l}</b><span>${sp} Spiele</span></div><div><span>Tore</span><b>${gf}:${ga}</b><span>${gf - ga > 0 ? '+' : ''}${gf - ga}</span></div>
       <div><span>Torschützen</span><b>${T.length}</b><span>verschiedene Spieler</span></div><div><span>Tore pro Spiel</span><b>${(gf / sp).toFixed(1).replace('.', ',')}</b><span>Gegentore ${(ga / sp).toFixed(1).replace('.', ',')}</span></div></div>
     ${top ? `<div class="tl">${ic('goal',18)}<div class="tx"><b>Bester Torschütze: ${pl ? plLnk(pl) : top[2]}</b><span>${top[1]} Tore · Platz ${TOR.findIndex(x => x[1] === top[1]) + 1} der Liga</span></div></div>` : ''}
-    <p class="note">Stand: bfv.de, Dezember 2026. Siegesserie, Spiele zu null, höchster Sieg, Einsätze, Karten und ältere Saisons kommen aus den Spielberichten in der App. Für die Demo sind sie noch nicht erfasst.</p></section>`; }
+    <p class="note">Stand: bfv.de, Dezember 2026.</p></section>${teamStatsCard0(k)}`; }
 function teamStatsCard0(k){
-  const se = S.tsSe || CUR_SE, all = se === 'alle', T = teamAgg(k, all ? SEAS : [se]);
+  const se = S.tsSe || 'alle', all = se === 'alle', T = teamAgg(k, all ? SEAS : [se]);
   const row = (i, b, sp) => `<div class="tl">${i}<div class="tx"><b>${b}</b><span>${sp}</span></div></div>`;
-  return `<section class="card pad"><p class="eyebrow">Teamstatistik · ${CLUBS[k].s}</p>
+  return `<section class="card pad"><p class="eyebrow">Teamstatistik · ${CLUBS[k].s} · Historie</p><span class="bsp">Beispieldaten</span>
     <label class="tor-f" for="ts-se" style="margin-top:4px">Zeitraum<select id="ts-se"><option value="alle"${all ? ' selected' : ''}>Alle Saisons seit 2019</option>${[...SEAS].reverse().map(s => `<option value="${s}"${s === se ? ' selected' : ''}>Saison ${s}${s === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>
     <div class="tot" style="margin-top:12px"><div><span>Bilanz</span><b>${T.w}-${T.d}-${T.l}</b><span>${T.n} Spiele</span></div><div><span>Tore</span><b>${T.gf}:${T.ga}</b><span>${T.gf - T.ga > 0 ? '+' : ''}${T.gf - T.ga}</span></div>
       <div><span>Längste Siegesserie</span><b>${T.run}</b><span>${T.run ? (all ? 'Saison ' + T.runSe : 'Siege in Folge') : 'noch kein Sieg'}</span></div><div><span>Zu null</span><b>${T.zero}</b><span>Spiele ohne Gegentor</span></div></div>
@@ -4816,11 +4814,12 @@ function tourPl(p, all){
   return {p, seen, g, y, won, pc:seen ? Math.round(won / seen * 100) : 0};
 }
 function tourPlCard(k){
-  const all = false, L = awPool().filter(p => p.club === k && p.id !== 'du').map(p => tourPl(p, all)).sort((A, B) => B.seen - A.seen || B.g - A.g);
+  const all = S.tourSe === 'alle', L = awPool().filter(p => p.club === k && p.id !== 'du').map(p => tourPl(p, all)).sort((A, B) => B.seen - A.seen || B.g - A.g);
   if (!L.length) return '';
   const top = f => L.slice().sort((A, B) => f(B) - f(A))[0], ms = top(o => o.seen), mg = top(o => o.g), luck = L.filter(o => o.seen >= 3).sort((A, B) => B.pc - A.pc)[0];
   const never = L.filter(o => !o.seen).length, row = (i, b, sp) => `<div class="tl">${i}<div class="tx"><b>${b}</b><span>${sp}</span></div></div>`;
   return `<section class="card pad"><p class="eyebrow">Fan-Tour · Spieler</p><h2 class="sec-t">Wen du live gesehen hast</h2>
+    <div class="seg" role="tablist" aria-label="Zeitraum" style="margin-top:10px">${[['saison','Diese Saison'],['alle','Alle Saisons']].map(([q, l]) => `<button role="tab" aria-selected="${(all ? 'alle' : 'saison') === q}" data-act="tour-se" data-t="${q}">${l}</button>`).join('')}</div>
     ${ms.seen ? row(ic('users',18), `Am häufigsten gesehen: ${plLnk(ms.p)}`, `${ms.seen} Spiele mit dir am Platz`) : ''}
     ${mg.g ? row(ic('goal',18), `Die meisten Tore vor deinen Augen: ${plLnk(mg.p)}`, `${mg.g} ${mg.g === 1 ? 'Tor' : 'Tore'} live gesehen`) : ''}
     ${luck ? row(ic('star',18), `Dein Glücksbringer: ${plLnk(luck.p)}`, `${luck.pc} % Siege, wenn ihr beide da seid`) : ''}
@@ -4835,15 +4834,14 @@ function vereinZahlen(){
   if (!pl) return `<section class="card pad"><p class="eyebrow">Deine Zahlen beim Verein</p><h2 class="sec-t">Spielst oder spieltest du im Verein?</h2>
     <p class="sub">Such dich im Kader und tipp auf „Das bin ich“. Dann siehst du alle Spiele, Tore und Auszeichnungen, die du je für den Verein gesammelt hast.</p>${claimList()}</section>`;
   const p = awP(pl.id || 'du'); if (!p) return '';
-  if (true) return `<section class="card pad"><p class="eyebrow">Für ${CLUBS[pl.club].n}</p><h2 class="sec-t">Deine Zahlen beim Verein</h2>${awBlock(p)}</section>${careerCard(p.id, p.club, POS[p.pos])}`;
   const k = pl.club, mine = q => carOf(q).rows.filter(x => x.k === k), sum = (R, f) => R.reduce((t, x) => t + f(x), 0), R = mine(p);
   const sp = sum(R, x => x.sp), g = sum(R, x => x.g), v = sum(R, x => x.v);
   const E = awPool().map(q => { const Q = mine(q); return {id:q.id, sp:sum(Q, x => x.sp), g:sum(Q, x => x.g)}; }).filter(o => o.sp);
   const rk = f => E.filter(o => f(o) > f({sp, g})).length + 1;
-  return `<section class="card pad"><p class="eyebrow">Für ${CLUBS[k].n} · alle Saisons</p><h2 class="sec-t">${sp} Spiele · ${g} Tore</h2>
+  return `<section class="card pad"><p class="eyebrow">Für ${CLUBS[k].n} · alle Saisons</p><h2 class="sec-t">${sp} Spiele · ${g} Tore</h2><span class="bsp">Beispieldaten</span>
     <div class="tot" style="margin-top:12px"><div><span>Spiele</span><b>${sp}</b><span>Platz ${rk(o => o.sp)} der ewigen Liste</span></div><div><span>Tore</span><b>${g}</b><span>Platz ${rk(o => o.g)} der ewigen Liste</span></div>
       <div><span>Vorlagen</span><b>${v}</b><span>${sp ? (g / sp).toFixed(2).replace('.', ',') + ' Tore pro Spiel' : ''}</span></div><div><span>Im Verein</span><b>${R.length}</b><span>${R.length === 1 ? 'Saison' : 'Saisons'} seit ${R.length ? R[0].se : '–'}</span></div></div>
-    <p class="note">Ewige Liste: alle Spieler des Vereins mit Profil in der App. Seit 2025/26 aus den Spielberichten, ältere Saisons hat der Verein aus seinem Archiv eingetragen.</p></section>
+    <p class="note">Beispieldaten: Spiele, Vorlagen und ältere Saisons rechnet die Demo aus, bis der Verein Spielberichte und Archiv einträgt. Echt sind nur die Tore 2026/27 laut bfv.de.</p></section>
     ${awCard(p)}${careerCard(p.id, p.club, POS[p.pos])}`;
 }
 /* ---------- Trainer: Kader mit Saisonzahlen, Training, Bilanz ---------- */
@@ -4863,7 +4861,7 @@ const pfSync = () => { [['satz','pf-satz'], ['sp','pf-sp'], ['band','pf-band']].
   if ($('#pf-erf0')) S.pf.erf = [0, 1, 2].map(i => $('#pf-erf' + i).value.trim()).filter(Boolean); pfSave(); };
 // Vorschläge für „Größte Erfolge“: Pokale aus der Laufbahn, Auszeichnungen und Zahlen als Spieler
 const erfSugg = () => { const p = S.player && awP(S.player.id || 'du'), out = S.erf.map(e => `${e.t} ${e.y}`);
-  if (p && false){ awardsOf(p).filter(o => !o.cur).forEach(o => out.push(`${o.sc === 'liga' ? o.a.l : o.a.t} ${o.se}`));
+  if (p){ awardsOf(p).filter(o => !o.cur).forEach(o => out.push(`${o.sc === 'liga' ? o.a.l : o.a.t} ${o.se}`));
     const R = carOf(p).rows.filter(x => x.k === S.player.club), g = R.reduce((t, x) => t + x.g, 0), sp = R.reduce((t, x) => t + x.sp, 0);
     if (g) out.unshift(`${g} Tore für ${CLUBS[S.player.club].s}`); if (sp) out.unshift(`${sp} Spiele für ${CLUBS[S.player.club].s}`); }
   return [...new Set(out)].filter(t => !(S.pf.erf || []).includes(t)).slice(0, 6); };
