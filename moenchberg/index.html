@@ -3587,6 +3587,11 @@ const DUEL_FR = ['tobi','lena','kai','mia','jonas'], DUEL_RIV = ['flo','sven'];
 const STAKES = [['Ehre'],
   ['Bratwurst', w => `${w} spendiert dir beim nächsten Mal eine Bratwurst. Das macht ihr unter euch aus.`, w => `Du spendierst ${w} beim nächsten Mal eine Bratwurst. Das macht ihr unter euch aus.`],
   ['Bier', w => `${w} gibt dir das nächste Bier aus. Das macht ihr unter euch aus.`, w => `Du gibst ${w} das nächste Bier aus. Das macht ihr unter euch aus.`]];
+const STAKE_OWN = STAKES.length;  // Index für „Eigener Einsatz“
+const stTxt = d => d.stake === STAKE_OWN ? (d.own || 'Eigener Einsatz') : STAKES[d.stake || 0][0];
+const stRes = (d, w, win) => d.stake === STAKE_OWN ? (win ? `${w} schuldet dir: ${d.own}. Das macht ihr unter euch aus.` : `Du schuldest ${w}: ${d.own}. Das macht ihr unter euch aus.`) : STAKES[d.stake][win ? 1 : 2](w);
+// ponytail: Wortliste gegen Geld-Einsätze; fängt Umschreibungen nicht, reicht für den Prototyp
+const GELD_RX = /\d\s*(€|eur|euro|cent|ct\b|\$|chf)|€|\$|\b(euro|eur|cent|geld|kohle|knete|kröten|moneten|cash|bezahl\w*|überweis\w*|paypal|wette\w*)\b/i;
 const DKIND = {tipp:'Tipp-Duell', elf:'Top-Elf-Duell', nx:'Nächstes Ereignis'};
 // Nächstes Ereignis: beide tippen, was als Nächstes passiert. Sport: Torschütze, Karte, Elfmeter ...; Konzert: das nächste Lied
 const nxSp = k => ['tennis','tischtennis'].includes(k) ? 'fussball' : k;
@@ -3627,7 +3632,7 @@ const duelSub = d => d.kind === 'elf' ? 'Punkte eurer Top-Elf am Spieltag 19' : 
 const tipTxt = t => t ? `${t[0]}:${t[1]}` : '–';
 function duelCard(d){
   const ms = duelMs(d), head = `<div class="act-h">${av(d.who,40)}<div class="who"><b>${duelTitle(d)}</b><span>${duelSub(d)}</span></div>${d.kind === 'nx' ? `<span class="duel-tag">${d.konz ? ic('music',13) + ' Lied' : ic('goal',13) + ' Ereignis'}</span>` : ''}</div>
-    <p class="sub" style="margin-top:8px">Einsatz: ${STAKES[d.stake || 0][0]}</p>`;
+    <p class="sub" style="margin-top:8px">Einsatz: ${esc(stTxt(d))}</p>`;
   let body = '';
   if (d.st === 'in') body = `<p class="note">${first(d.who)} fordert dich heraus. ${d.kind === 'elf' ? 'Ihr stellt eure Top-Elf auf, wer mehr Punkte holt, gewinnt.' : d.kind === 'nx' ? `${first(d.who)} tippt: <b>${esc(nxSay(d, nxOpp(d)))}</b>` : 'Ihr tippt dieselben Spiele, wer mehr Punkte holt, gewinnt.'}</p>
     <div class="pick-a"><button class="btn" data-act="duel-yes" data-id="${d.id}">Annehmen</button><button class="btn ghost" data-act="duel-no" data-id="${d.id}">Ablehnen</button></div>`;
@@ -3648,7 +3653,7 @@ function duelCard(d){
     body = `${d.kind === 'nx' ? `<p class="sub" style="margin-top:8px">Du: ${esc(nxSay(d, d.pick))}<br>${first(d.who)}: ${esc(nxSay(d, nxOpp(d)))}</p><p class="sub">${d.out === 'du' ? 'Dein Tipp ist eingetreten.' : d.out === 'opp' ? `Der Tipp von ${first(d.who)} ist eingetreten.` : 'Keiner lag richtig.'}</p>` : d.kind === 'elf' ? `<p class="sub" style="margin-top:8px">Top-Elf-Punkte am Spieltag 19: du ${a}, ${first(d.who)} ${b}.</p>` : `<table class="dt"><thead><tr><th>Spiel</th><th>Ergebnis</th><th>Du</th><th>${first(d.who)}</th></tr></thead><tbody>${ms.map(m => { const r = RES15[m.id], t1 = getTipM(m.id), t2 = oppTip(d, m);
       return `<tr><td>${CLUBS[m.h].ab} – ${CLUBS[m.g].ab}</td><td><b>${r[0]}:${r[1]}</b></td><td>${tipTxt(t1)} <small>${tipPts(t1, r[0], r[1]) * (S.joker === m.id ? 2 : 1)}</small></td><td>${tipTxt(t2)} <small>${tipPts(t2, r[0], r[1])}</small></td></tr>`; }).join('')}</tbody></table>`}
     <div class="duel-res ${w}"><b>${a} : ${b}</b><span>${w === 'win' ? (d.kind === 'nx' ? 'Gewonnen! Abzeichen „Hellseher“' : 'Gewonnen!') : w === 'loss' ? 'Verloren' : 'Unentschieden'}</span></div>
-    ${d.stake && w !== 'draw' ? `<p class="note">${STAKES[d.stake][w === 'win' ? 1 : 2](first(d.who))}</p>` : ''}
+    ${d.stake && w !== 'draw' ? `<p class="note">${esc(stRes(d, first(d.who), w === 'win'))}</p>` : ''}
     <div class="pick-a">${w === 'loss' ? `<button class="btn" data-act="duel-again" data-id="${d.id}">Revanche</button><button class="btn ghost" data-act="share">Teilen</button>` : `<button class="btn" data-act="share">Ergebnis teilen</button><button class="btn ghost" data-act="duel-again" data-id="${d.id}">Nochmal</button>`}</div>`; }
   return `<div class="dcard">${head}${body}<p class="sub" style="margin-top:10px">Bilanz gegen ${first(d.who)}: ${bil(d.who)}</p></div>`;
 }
@@ -3715,10 +3720,11 @@ function duelSheet(s_){
     <p class="sub" style="margin-top:8px">${first(who)} tippt danach etwas anderes. Wer richtig liegt, gewinnt.</p>
     <button class="btn" style="margin-top:14px;width:100%" data-act="duel-step" data-s="4">Weiter zum Einsatz</button>`; }
   else body = `<p class="eyebrow">Worum spielt ihr?</p>
-    <div class="chips wrap">${STAKES.map((t, i) => `<button class="chip" data-act="duel-stake" data-i="${i}" aria-pressed="${s_.stake === i}">${t[0]}</button>`).join('')}</div>
-    <div class="d-sum" style="margin-top:14px">${av(who,36)}<div><b>${first(who)} · ${K.find(x => x[0] === s_.kind)[1]}</b><span>${s_.kind === 'nx' ? `Dein Tipp: ${esc(nxSay({sp:nxSp(S.sport), txt:s_.txt}, s_.pick))}<br>` : ''}Einsatz: ${STAKES[s_.stake][0]}</span></div></div>
+    <div class="chips wrap">${[...STAKES.map(t => t[0]), 'Eigener Einsatz'].map((t, i) => `<button class="chip" data-act="duel-stake" data-i="${i}" aria-pressed="${s_.stake === i}">${i === STAKE_OWN ? ic('plus',14) + ' ' : ''}${t}</button>`).join('')}</div>
+    ${s_.stake === STAKE_OWN ? `<div class="form" style="margin-top:10px"><label for="duel-own">Euer Einsatz<input id="duel-own" maxlength="40" autocomplete="off" value="${esc(s_.own || '')}" placeholder="z. B. Kuchen fürs Team, Auto waschen"></label></div>` : ''}
+    <div class="d-sum" style="margin-top:14px">${av(who,36)}<div><b>${first(who)} · ${K.find(x => x[0] === s_.kind)[1]}</b><span>${s_.kind === 'nx' ? `Dein Tipp: ${esc(nxSay({sp:nxSp(S.sport), txt:s_.txt}, s_.pick))}<br>` : ''}Einsatz: <span id="duel-own-v">${esc(s_.stake === STAKE_OWN ? (s_.own || 'noch offen') : STAKES[s_.stake][0])}</span></span></div></div>
     <button class="btn" style="margin-top:14px;width:100%" data-act="duel-send">${first(who)} herausfordern</button>
-    <p class="sub" style="margin-top:8px">Ohne Geld: Es geht um Ehre, Bratwurst oder Bier.</p>`;
+    <p class="sub" style="margin-top:8px">Ohne Geld: Ehre, Bratwurst, Bier oder was ihr selbst festlegt, etwa einen Kuchen fürs Team.</p>`;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Zum Duell herausfordern"><div class="grab"></div><h3>Zum Duell herausfordern</h3>${steps}${body}</div>`;
 }
 /* ---------- Live-Duell am Platz ---------- */
@@ -4421,6 +4427,10 @@ document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'ts-se'){ S.tsSe = t.value; keepRender(); }
   if (t.id === 'tor-c'){ S.torC = t.value; keepRender(); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'reg-ku-in' && e.key === 'Enter'){ e.preventDefault(); kuAdd(); } });
+document.addEventListener('input', e => {
+  if (e.target.id !== 'duel-own' || !S.sheet) return;
+  S.sheet.own = e.target.value; const v = $('#duel-own-v'); if (v) v.textContent = e.target.value.trim() || 'noch offen';
+});
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'reg-ku-in' && (e.inputType === 'insertReplacementText' || !e.inputType) && KU_LIST.includes(t.value)) kuAdd();   // aus der Liste gewählt
@@ -5513,11 +5523,14 @@ document.addEventListener('click', e => {
     s_.step = n; render(); return; }
   if (a === 'duel-who'){ const s_ = S.sheet, x = b.dataset.k; s_.who = x;
     if (!duelOk(s_, x, s_.kind)) s_.kind = duelKinds(s_).map(k => k[0]).find(k => duelOk(s_, x, k)); s_.step = 2; render(); return; }
-  if (a === 'duel-stake'){ S.sheet.stake = +b.dataset.i; render(); return; }
+  if (a === 'duel-stake'){ S.sheet.own = $('#duel-own')?.value ?? S.sheet.own; S.sheet.stake = +b.dataset.i; render(); if (S.sheet.stake === STAKE_OWN) $('#duel-own')?.focus(); return; }
   if (a === 'duel-send' || a === 'duel-again'){
     const src = a === 'duel-send' ? S.sheet : S.duels.find(x => x.id === b.dataset.id);
+    if (a === 'duel-send' && src.stake === STAKE_OWN){ src.own = ($('#duel-own')?.value || '').trim().replace(/\s+/g, ' ');
+      if (!src.own){ toast('Schreib kurz, worum ihr spielt.'); $('#duel-own')?.focus(); return; }
+      if (GELD_RX.test(src.own)){ toast('Ohne Geld: Nimm etwas wie einen Kuchen fürs Team oder eine Runde Kicker.'); $('#duel-own')?.focus(); return; } }
     if (duelOpen() >= 3){ toast('Du hast schon 3 eigene Duelle offen. Erst eins abschließen.'); return; }
-    const d = {id:'d' + (++S.duelN), who:src.who, kind:src.kind, sp:a === 'duel-send' ? (src.kind === 'nx' ? nxSp(S.sport) : S.sport) : src.sp, konz:src.konz || null, cd:src.konz ? (nextDate(ARTISTS[src.konz]) || [src.cd])[0] : null, st:'out', stake:src.stake};
+    const d = {id:'d' + (++S.duelN), who:src.who, kind:src.kind, sp:a === 'duel-send' ? (src.kind === 'nx' ? nxSp(S.sport) : S.sport) : src.sp, konz:src.konz || null, cd:src.konz ? (nextDate(ARTISTS[src.konz]) || [src.cd])[0] : null, st:'out', stake:src.stake, own:src.own || ''};
     if (d.kind === 'nx' && a === 'duel-send'){ d.pick = src.pick; d.txt = src.pick === 't' ? src.txt : ''; d.opp = nxOpp(d); }
     S.duels.unshift(d); S.sheet = null; render(); toast(`${first(d.who)} ist herausgefordert`);
     setTimeout(() => { if (d.st !== 'out') return; d.st = 'run'; if (d.kind === 'nx' && !d.opp) d.opp = nxOpp(d); if (['arena','liga','duelle'].includes(current())) render(); toast(`${first(d.who)} nimmt dein Duell an`); }, 2500);
