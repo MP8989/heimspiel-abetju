@@ -495,6 +495,14 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .vt .vt-i{background:rgba(255,255,255,.18);color:#fff}
 .vt-i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;flex:none}
 .vt-b{font:900 22px/1.1 var(--f-head);margin-top:6px}.vt-t{font:700 12.5px/1.25 var(--f-body);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.vt small{font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-gl{display:grid;gap:8px}
+.lv-g{position:relative;display:grid;gap:2px;padding:10px 40px 10px 14px;border-radius:12px;background:linear-gradient(135deg,#1D1E21,#3A3D44);color:#fff;border-left:5px dashed #F2C230;text-align:left;font:inherit}
+.lv-gw{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#F2C230}
+.lv-g b{font-size:15px;line-height:1.25}.lv-g em{font-style:normal;font-weight:800;padding:0 5px}
+.lv-g small{font-size:12px;opacity:.75}
+.lv-g .lv-x{color:#fff;opacity:.75}
+.lv-g.lv-add{background:none;color:var(--accent);border:1px dashed var(--line);min-height:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:12px;font-weight:700;cursor:pointer}
+.follow{flex-wrap:wrap;row-gap:4px}
 .lv-h{display:flex;align-items:center;gap:6px;margin:14px 0 8px;font-weight:700}
 .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .lv-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;min-width:0;font:inherit}
@@ -2074,7 +2082,19 @@ const aufstM = id => TM.find(m => Object.values(AUFST[m.id]).some(l => l.include
 // Registrierung vorerst aus: Die App startet direkt mit dem Demo-Konto. Auf true setzen, dann kommt wieder zuerst der Startbildschirm.
 const REG_AKTIV = false;
 const DEMO_KONTO = {vorname:'Alex', nachname:'Rauh', handle:'alex.am.hang', email:'alex.rauh@example.test', jahr:'1991', plz:'', ort:'Mönchberg', sport:['fussball'], kuenstler:[], rollen:['fan'], sicht:'oeffentlich', eltern:false, standort:true, news:true, agb:'2026-12', angelegt:'2025-08-02T18:00:00.000Z'};
-const LV0 = {spieler:['wenzel','lang'], band:[]};
+const LV0 = {spieler:['wenzel','lang'], band:[], spiel:['wm10hf', 'em24er']};
+// Große Spiele zum Antippen; alles andere trägt man als eigenen Text ein ('x:…')
+const TOPSP = {
+  wm10hf:{a:'Deutschland', b:'Spanien', r:'0:1', w:'WM 2010 · Halbfinale', o:'Durban'},
+  em24vf:{a:'Spanien', b:'Deutschland', r:'2:1 n. V.', w:'EM 2024 · Viertelfinale', o:'Stuttgart'},
+  em24er:{a:'Deutschland', b:'Schottland', r:'5:1', w:'EM 2024 · Eröffnungsspiel', o:'München'},
+  em08f:{a:'Deutschland', b:'Spanien', r:'0:1', w:'EM 2008 · Finale', o:'Wien'},
+  wm14hf:{a:'Brasilien', b:'Deutschland', r:'1:7', w:'WM 2014 · Halbfinale', o:'Belo Horizonte'},
+  wm14f:{a:'Deutschland', b:'Argentinien', r:'1:0 n. V.', w:'WM 2014 · Finale', o:'Rio de Janeiro'},
+  wm06vf:{a:'Deutschland', b:'Argentinien', r:'1:1, 4:2 i. E.', w:'WM 2006 · Viertelfinale', o:'Berlin'},
+  wm06hf:{a:'Deutschland', b:'Italien', r:'0:2 n. V.', w:'WM 2006 · Halbfinale', o:'Dortmund'},
+  cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
+const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017']};
 const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', evCi:{}, elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, chatF:'alle', role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019}],
@@ -2099,7 +2119,7 @@ try { const x = JSON.parse(localStorage.getItem('stpmb-duel')); if (x){ S.dBil =
 const REPLIES = [['flo','asv',false,'Mal sehen, ob ihr nach dem Spiel auch noch so laut seid.'],['lena','svf',true,'Genau so! Komm rüber zu Block B.'],['sven','asv',false,'Bus ist angekommen. Jetzt wird das Duell spannend.']];
 const PLAYERS = [['Elter','Sturm, Nr. 9',31],['Haumer','Mittelfeld, Nr. 10',18],['Bohn','Abwehr, Nr. 4',12],['Zöller','Tor, Nr. 1',9]];
 const R = {st:'idle', min:0, h:0, g:0, ev:[], ph:0, iv:null};
-const P = {games:23, km:1836.4, grounds:31, goals:71, weeks:[24.0,0,68.2,12.4,36.8,92.5,0,15.3,48.0,12.4,80.1,24.4]};
+const P = {live:148, games:23, km:1836.4, grounds:31, goals:71, weeks:[24.0,0,68.2,12.4,36.8,92.5,0,15.3,48.0,12.4,80.1,24.4]};
 const hangVisits = () => 7 + (S.mine ? 1 : 0);
 const checkedIn = () => R.st !== 'idle' || !!S.mine;
 const fansSvf = () => 96 + (checkedIn() ? 1 : 0);
@@ -4632,7 +4652,7 @@ const SCREENS = {
         <h2 class="pname">${PEOPLE.du.n}</h2>
         <p class="phl">${pl ? `Fan und Spieler des ${CLUBS[pl.club].n} · ${pl.team}${pl.pos ? ', ' + pl.pos : ''}` : PEOPLE.du.h}</p>
         <div class="pst-r" role="tablist" aria-label="Profilbereich: Fan, Spieler oder Trainer">${profStatus()}</div>
-        <div class="follow"><span><b>112</b> Follower</span><span><b>87</b> folgt</span><span><b>${P.grounds}</b> Stadien</span></div>
+        <div class="follow"><span><b>${lvTotal()}</b> Spiele live</span><span><b>${P.grounds}</b> Stadien</span><span><b>112</b> Follower</span><span><b>87</b> folgt</span></div>
       </div></section>`;
     if (S.profTab === 'spieler') return `<div class="stack" style="${pfStyle()}">${head}${fbInbox()}${vereinZahlen()}${laufCard('spieler')}${pokaleRow('spieler')}${wxCard('spieler')}${S.player ? `<button class="lnk-r" data-act="spl-rm" style="margin:4px auto 0">Als Spieler austragen</button>` : ''}</div>`;
     if (S.profTab === 'trainer') return `<div class="stack" style="${pfStyle()}">${head}${laufCard('trainer')}${pokaleRow('trainer')}${trainerTab()}${wxCard('trainer')}</div>`;
@@ -5145,26 +5165,35 @@ function pfSheet(){
     ` + foot;
 }
 // Live gesehen: Spieler und Bands trägt jeder freiwillig selbst ein, ohne Zählung; eigene Namen gehen auch ('x:Name')
-const lvSave = () => { try { localStorage.setItem('stpmb-live', JSON.stringify({spieler:S.live.spieler, band:S.live.band})); } catch (e){} };
-const lvName = (t, k) => k.startsWith('x:') ? k.slice(2) : t === 'spieler' ? PLD[k].n : ARTISTS[k].n;
+const lvSave = () => { try { localStorage.setItem('stpmb-live', JSON.stringify({spieler:S.live.spieler, band:S.live.band, spiel:S.live.spiel})); } catch (e){} };
+const lvName = (t, k) => k.startsWith('x:') ? k.slice(2) : t === 'spieler' ? PLD[k].n : t === 'spiel' ? `${TOPSP[k].a} – ${TOPSP[k].b} (${TOPSP[k].w})` : ARTISTS[k].n;
+const lvTotal = () => P.live + S.live.spiel.length;  // Check-ins plus selbst eingetragene große Spiele
+const lvKeys = t => t === 'spieler' ? PL.map(x => x.id) : t === 'spiel' ? Object.keys(TOPSP) : Object.keys(ARTISTS);
 const lvPic = (t, k) => k.startsWith('x:') ? ini(k.slice(2), '#55606E', 42) : t === 'spieler' ? ini(PLD[k].n, CLUBS[PLD[k].club].c1, 42) : ini(ARTISTS[k].n, ARTISTS[k].c, 42);
 const lvSub = (t, k) => k.startsWith('x:') ? '' : t === 'spieler' ? CLUBS[PLD[k].club].s : '';
 function liveCard(){
   const P_ = S.live.spieler, B = S.live.band;
   const row = t => `<div class="lv">${S.live[t].map(k => `<div class="lv-c">${lvPic(t, k)}<b>${esc(lvName(t, k))}</b>${lvSub(t, k) ? `<small>${esc(lvSub(t, k))}</small>` : ''}<button class="lv-x" data-act="lv-rm" data-t="${t}" data-k="${esc(k)}" aria-label="${esc(lvName(t, k))} entfernen">×</button></div>`).join('')}
     <button class="lv-c lv-add" data-act="lv-add" data-t="${t}">${ic('plus',22)}<b>${t === 'spieler' ? 'Spieler' : 'Band'}</b></button></div>`;
-  return `<section class="card pad"><p class="eyebrow">Live gesehen</p><h2 class="sec-t">${P_.length} Spieler</h2>
-    <p class="lv-h">${ic('ball',16)} Spieler</p>${row('spieler')}
+  const game = k => { const g = TOPSP[k], x = `<button class="lv-x" data-act="lv-rm" data-t="spiel" data-k="${esc(k)}" aria-label="${esc(lvName('spiel', k))} entfernen">×</button>`;
+    return g ? `<div class="lv-g"><span class="lv-gw">${esc(g.w)}</span><b>${esc(g.a)}<em>${g.r}</em>${esc(g.b)}</b><small>${esc(g.o)}</small>${x}</div>`
+      : `<div class="lv-g"><span class="lv-gw">Selbst eingetragen</span><b>${esc(k.slice(2))}</b>${x}</div>`; };
+  return `<section class="card pad"><p class="eyebrow">Live gesehen</p><h2 class="sec-t">${lvTotal()} Spiele live</h2>
+    <p class="sub">${P.live} mit Check-in in Heimspiel, ${S.live.spiel.length} selbst eingetragen</p>
+    <p class="lv-h">${ic('trophy',16)} Große Spiele</p><div class="lv-gl">${S.live.spiel.map(game).join('')}<button class="lv-g lv-add" data-act="lv-add" data-t="spiel">${ic('plus',18)} Spiel eintragen</button></div>
+    <p class="lv-h">${ic('ball',16)} Spieler · ${P_.length}</p>${row('spieler')}
     <p class="note">Freiwillig. Andere sehen es in deinem Profil.</p></section>`;
 }
 function lvSheet(t){
-  const sp = t === 'spieler', L = S.live[t], all = sp ? PL.map(x => x.id) : Object.keys(ARTISTS);
-  const sug = (sp ? PL.filter(x => x.seen).sort((a, b) => b.seen - a.seen).map(x => x.id) : all).filter(k => !L.includes(k)).slice(0, 8);
-  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${sp ? 'Spieler' : 'Band'} hinzufügen"><div class="grab"></div><h3>${sp ? 'Spieler' : 'Band'} hinzufügen</h3>
-    <div class="form"><label for="lv-q">${sp ? 'Welchen Spieler hast du live gesehen?' : 'Welche Band hast du live gesehen?'}<input id="lv-q" list="lv-l" maxlength="50" autocomplete="off" placeholder="${sp ? 'zum Beispiel Louis Elter' : 'zum Beispiel Die Flutlichter'}"></label>
+  const sp = t === 'spieler', L = S.live[t], all = lvKeys(t);
+  const [nm, q, ph] = {spieler:['Spieler', 'Welchen Spieler hast du live gesehen?', 'zum Beispiel Louis Elter'], band:['Band', 'Welche Band hast du live gesehen?', 'zum Beispiel Die Flutlichter'],
+    spiel:['Spiel', 'Welches Spiel hast du live im Stadion gesehen?', 'zum Beispiel Halbfinale Deutschland – Spanien, WM 2010']}[t];
+  const sug = (sp ? [...PL.filter(x => x.seen).sort((a, b) => b.seen - a.seen).map(x => x.id).slice(0, 6), ...STARS.map(n => 'x:' + n)] : all).filter(k => !L.includes(k)).slice(0, 12);
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${nm} hinzufügen"><div class="grab"></div><h3>${nm} hinzufügen</h3>
+    <div class="form"><label for="lv-q">${q}<input id="lv-q" list="lv-l" maxlength="70" autocomplete="off" placeholder="${ph}"></label>
       <datalist id="lv-l">${[...new Set(all.map(k => lvName(t, k)))].map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <button class="btn" data-act="lv-save" data-t="${t}">Hinzufügen</button></div>
-    ${sug.length ? `<p class="eyebrow" style="margin-top:16px">Vorschläge</p><div class="chips wrap">${sug.map(k => `<button class="chip" data-act="lv-pick" data-t="${t}" data-k="${k}">${ic('plus',14)} ${esc(lvName(t, k))}</button>`).join('')}</div>` : ''}
+    ${sug.length ? `<p class="eyebrow" style="margin-top:16px">${t === 'spiel' ? 'Große Spiele' : sp ? 'Vorschläge, auch bekannte Spieler' : 'Vorschläge'}</p><div class="chips wrap">${sug.map(k => `<button class="chip" data-act="lv-pick" data-t="${t}" data-k="${k}">${ic('plus',14)} ${esc(lvName(t, k))}</button>`).join('')}</div>` : ''}
     </div>`;
 }
 const lvAdd = (t, k) => { if (S.live[t].includes(k)){ toast('Steht schon bei „Live gesehen“'); return; }
@@ -5936,7 +5965,7 @@ document.addEventListener('click', e => {
   else if (a === 'lv-add'){ S.sheet = {t:'lv', k:b.dataset.t}; render(); $('#lv-q').focus(); }
   else if (a === 'lv-pick') lvAdd(b.dataset.t, b.dataset.k);
   else if (a === 'lv-save'){ const t = b.dataset.t, v = $('#lv-q').value.trim().replace(/\s+/g, ' '); if (!v){ toast('Bitte einen Namen eintippen'); return; }
-    const k = (t === 'spieler' ? PL.map(x => x.id) : Object.keys(ARTISTS)).find(x => lvName(t, x).toLowerCase() === v.toLowerCase());
+    const k = lvKeys(t).find(x => lvName(t, x).toLowerCase() === v.toLowerCase());
     lvAdd(t, k || 'x:' + v); }
   else if (a === 'lv-rm'){ const t = b.dataset.t, k = b.dataset.k; S.live[t] = S.live[t].filter(x => x !== k); lvSave(); render(); toast(`${lvName(t, k)} entfernt`); }
   else if (a === 'go-art'){ S.artist = b.dataset.k; S.cTab = 'tour'; location.hash = 'kuenstler'; }
@@ -6140,5 +6169,5 @@ addEventListener('appinstalled', () => document.getElementById('inst')?.remove()
 if (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone && !localStorage.getItem('stp-ios')) {
   const b = document.createElement('button'); b.id = 'inst'; b.textContent = 'Als App: unten auf Teilen, dann „Zum Home-Bildschirm“  ✕';
   b.onclick = () => { b.remove(); localStorage.setItem('stp-ios', '1'); }; document.body.append(b); }</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=3515520869'));</script>
+<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=8f2b44b58d'));</script>
 </body></html>
