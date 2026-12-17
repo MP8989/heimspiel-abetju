@@ -31,6 +31,7 @@ body{color:var(--ink);font:400 15px/1.45 var(--f-body);-webkit-font-smoothing:an
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+body{margin:0}
 .app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h2,h3{text-wrap:balance}
@@ -176,9 +177,7 @@ body:has(.ev-dock) .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .ev-old[open] summary svg{transform:rotate(-90deg)}
 .ev-old .ev{opacity:.6}
 @media (max-width:999px){
-  .card{margin-inline:10px;border:1px solid var(--line);border-radius:12px}
-  .card .card,.sheet .card{margin-inline:0}
-  .rec-panel{margin:8px 10px 0;border:1px solid var(--line);border-radius:12px}
+  .rec-panel{margin-top:8px;border-bottom:1px solid var(--line)}
 }
 .eyebrow,.live-top{text-transform:none !important;letter-spacing:0 !important;font-weight:600;font-size:13px}
 .rec-panel .evr{margin-top:0}
@@ -1313,7 +1312,7 @@ a.pill{text-decoration:none;color:var(--ink)}
 .lg-m b{min-width:52px;text-align:center;font:800 15px var(--f-head);font-variant-numeric:tabular-nums}
 .lg-m b.tm{font:600 13px var(--f-body);color:var(--mute)}.lg-m b.live{color:var(--accent)}
 .lg-m.me{font-weight:700}
-.feed-more{width:100%}
+.feed-more{width:calc(100% - 32px);margin-inline:16px}
 .rb-tz{position:relative}
 .rb-x{position:absolute;top:6px;right:8px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 #lbar{position:fixed;left:0;right:0;bottom:calc(var(--navh,56px) + env(safe-area-inset-bottom,0px));z-index:6;pointer-events:none}
@@ -4613,7 +4612,7 @@ const SCREENS = {
       + (more ? `<button class="btn ghost feed-more" data-act="feed-more">${more} weitere Beiträge</button>` : '');
     if (S.role === 'admin') return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>${clubAuto()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 4px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>${clubAuto()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
     return `<div class="lay pad">
