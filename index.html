@@ -226,10 +226,10 @@ body:has(.ev-dock) .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 .sk-don .pbar{margin:6px 0 4px}
 .sp-hd .sp-cd{display:block;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px}
 .sp-hd small{display:block;font-size:12px;color:var(--mute)}
-.us-ctl{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);white-space:nowrap}
-.us-nav{width:34px;height:34px;border:1px solid var(--line);border-radius:50%}
-.us-nav:first-child svg{transform:rotate(180deg)}
-.us-nav:disabled{opacity:.35}
+
+
+
+
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sugg.fr .tx span{display:block}
 hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
@@ -317,7 +317,20 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .gfx .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .gfx .big{font:800 46px/1 var(--f-head);font-variant-numeric:tabular-nums}
 .gfx .sc{font-size:13px;opacity:.9;margin-top:10px}
-.tick-c{display:flex;align-items:center;gap:12px;padding:16px 14px}.tick-c>span{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}.tick-c b{display:block;font:800 17px/1.2 var(--f-head)}.tick-c small{display:block;margin-top:4px;font-size:13px;opacity:.9}
+.us-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:12px -16px -2px;padding:0 16px 4px;scrollbar-width:none}.us-s::-webkit-scrollbar{display:none}
+.us-s .us-t{flex:0 0 78%;max-width:290px;margin:0;scroll-snap-align:start}.us-s.solo .us-t{flex-basis:100%;max-width:none}
+.us-t{position:relative;overflow:hidden;margin-top:12px;padding:16px;border-radius:16px;color:#fff;background:linear-gradient(140deg,var(--c))}
+.us-w{position:absolute;right:-18px;top:14px;opacity:.16;pointer-events:none;transform:rotate(-10deg)}
+.us-t small{display:block;position:relative;font:600 13px/1.2 var(--f-body);opacity:.9}
+.us-n{position:relative;display:flex;align-items:center;gap:12px;height:48px;margin-top:10px;font:800 44px/1 var(--f-head);font-variant-numeric:tabular-nums}
+.us-l{display:block;position:relative;margin-top:4px;font:700 17px/1.25 var(--f-body)}
+.us-v{position:relative;display:flex;align-items:center;gap:5px;height:40px;margin-top:4px;font-size:14px}
+.us-v i{font-style:normal}.us-k{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:rgba(255,255,255,.2)}.us-k.ok{background:#fff;color:#12357A;font-weight:800}.us-k+b{margin-left:5px}
+.us-d{width:12px;height:12px;border-radius:50%;border:2px solid rgba(255,255,255,.6)}.us-d.ok{background:#fff;border-color:#fff}
+.us-bar{flex:1;max-width:150px;height:8px;margin-right:5px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}.us-bar u{display:block;height:100%;background:#fff}
+.us-v input{width:100%;min-width:0;height:38px;padding:0 12px;border:1px solid rgba(255,255,255,.45);border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:400 16px var(--f-body)}.us-v input::placeholder{color:rgba(255,255,255,.85)}
+.us-b{position:relative;width:100%;min-height:44px;margin-top:12px;border:0;border-radius:22px;background:#fff;color:#14171C;font:700 15px var(--f-body);cursor:pointer}
+.us-x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:#fff;font-size:22px;line-height:1;cursor:pointer}
 .gfx .sp{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);font-size:13px;opacity:.85}
 .ad{display:flex;gap:12px;align-items:center}
 .ad .logo{width:46px;height:46px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font:800 18px/1 var(--f-head);flex:none}
@@ -1398,7 +1411,7 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 .rules-d summary::-webkit-details-marker{display:none}
 .rules-d summary::after{content:'+';font-size:20px;color:var(--mute)}
 .rules-d[open] summary::after{content:'–'}
-.cs.us{padding-bottom:12px}
+
 .ttl-rim{display:inline-block;border-radius:50%;padding:3px;background:conic-gradient(#F2A900,#1B7A3D,#F2A900)}
 .ttl-rim>*{display:block}
 .ttl-l{list-style:none;margin:12px 0 0;padding:0}
@@ -1484,7 +1497,7 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 .sk-g span{display:block;font-size:12px;opacity:.88}
 .sk-g b{font:800 20px/1.2 var(--f-head)}
 .sk-f{margin-top:10px;font-size:12.5px;opacity:.88}
-.auto-in{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+
 .auto-lv{margin-top:8px}
 .art-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;border:3px solid var(--card)}
 .art-av.sm{width:40px;height:40px;border:0}
@@ -2114,7 +2127,7 @@ const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Ne
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
 const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', evCi:{}, elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, chatF:'alle', role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015, liga:'Kreisklasse', sp:112, g:31}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019, liga:'A-Klasse', sp:64, g:12}],
-  erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, usI:0, polls:[], pollTpl:'tor', pollForm:false, spon:'brunner', sponFmt:'anim', sponAt:{spiel:1, wand:1, chat:1, feed:1}, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
+  erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, polls:[], pollTpl:'tor', pollForm:false, spon:'brunner', sponFmt:'anim', sponAt:{spiel:1, wand:1, chat:1, feed:1}, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
   foe:{art:'tor', amt:2, cap:100, on:false}, foeCfg:{},
   evt:{}, sort:'top', sport:'fussball', elfs:{}, reports:[], reporter:0, mode:(() => { try { return localStorage.getItem('stpmb-mode') || 'gross'; } catch (e){ return 'gross'; } })(), theme:(() => { try { return localStorage.getItem('stpmb-theme') || 'hell'; } catch (e){ return 'hell'; } })(), clubC:(() => { try { const v = localStorage.getItem('stpmb-club'); return v == null ? 'svf' : v; } catch (e){ return 'svf'; } })(), auto:{aufst:true, tor:true, grafik:true, sds:false, tipps:true}, chan:{ig:true, fb:true, wa:false, web:true}, heftUp:'', ivq:[], ivv:{}, spAmt:10, donated:0, sheet:null, comments:{}, q:'', qf:'Alles', seenNotif:false, gImg:'fanblock', cart:0, cartSum:0, shopView:'fan', shopProds:{schal:true, shirt:true, tasse:true, muetze:false}, margin:5, shopLive:false, game:'elf', ligaTab:'ligen', ligaL:'freunde', tips:{}, story:null, alb:{}, albPage:'kreis', albTeam:'svf', lastPl:null, helf:{}, pushAud:'alle', pushes:[], claimClub:'svf', duels:[{id:'d1', who:'tobi', kind:'tipp', sp:'fussball', st:'run', stake:1}, {id:'d2', who:'flo', kind:'nx', sp:'fussball', st:'in', stake:1}], dBil:{tobi:[4,1,2], lena:[2,0,1], flo:[1,0,2]}, nxW:0, duelN:3, ld:null, lgSp:null, lgTab:'tab', lgMd:15, artist:'keller', cTab:'tour', goC:{}, claims:{lang:'ok', brandl:'ok', wenzel:'ok', yilmaz:'ok', frank:'ok', vogel:'ok', dorn:'req', huber:'req'}, away:'a1', rideReq:{}, myRide:{}, seek:{}, rSeats:3, rCost:3, randT:{}, autoTip:false, clubAbt:'alle', joker:null, gInv:{}, grp:null, grpInv:false,
   elf:{form:'4-3-3', cap:'wenzel', pick:null, slots:{TW0:'lang', ABW0:'yilmaz', ABW1:'becker', ABW2:'vogel', MF0:'brandl', MF1:'wolf', MF2:'simon', ST0:'wenzel', ST1:'arslan'}}, conv:null, inboxF:'Alle', inboxQ:'', typing:null, profTab:'fan', player:null, playerForm:false, playerOk:false,
@@ -2153,7 +2166,6 @@ function kudosRow(p){
   return `<div class="acts pad">
     <button class="${on?'on':''}${S.pop === p.id ? ' pop' : ''}" data-act="kudo" data-id="${p.id}" aria-pressed="${on}" aria-label="Applaus, ${n}">${ic('thumb',20)}${n || ''}</button>
     <button data-act="comment" data-id="${p.id}" aria-label="Kommentare, ${com}">${ic('comment',20)}${com || ''}</button>
-    <button data-act="share" data-id="${p.id}" aria-label="Teilen">${ic('share',20)}</button>
     <span class="avs">${likers.map(k => av(k,24)).join('')}</span>
   </div>`;
 }
@@ -4249,21 +4261,20 @@ function ligaTable(g){
 const ALB_RANK = [[5, 'Einsteiger'], [12, 'Sammler'], [20, 'Kenner'], [27, 'Vollständig']];
 const USUG = () => { const got = Object.values(STK).filter(vis).length, rk = ALB_RANK.filter(r => got >= r[0]).pop(), nx = ALB_RANK.find(r => r[0] > got), right = LAST.filter(([,, a, b, t]) => tipPts(t, a, b) > 0).length;
   return [
-    big() && {k:'elf', i:'users', t:'10 Plätze gutgemacht', s:`${topName()} · Platz ${KREIS_DU.elf} im Kreis`},
-    {k:'tipp', i:'check', t:`${right} von ${LAST.length} Tipps richtig`, s:`Tippspiel · +${lastTipPts()} Punkte`},
-    {k:'serie', i:'flame', t:`${SER.n} Spieltage in Folge`, s:`Spieltags-Serie · Rekord ${SER.best}`},
-    rk && {k:'album', i:'star', t:`Neuer Rang: ${rk[1]}`, s:`Stadion-Album · ${got} von ${Object.keys(STK).length} Stickern`}].filter(Boolean); };
-const usGfx = x => `<div class="gfx tick-c"><span>${ic(x.i,26)}</span><div><b>${x.t}</b><small>${x.s}</small></div></div>`;
+    big() && {k:'elf', i:'users', c:'#0E5A2E,#2A8F50', l:topName(), big:'10', t:'Plätze gutgemacht', v:`Platz ${KREIS_DU.elf + 10} → <b>${KREIS_DU.elf}</b> im Kreis`},
+    {k:'tipp', i:'ball', c:'#12357A,#2B6BD0', l:'Tippspiel', big:`${right}/${LAST.length}`, t:'Tipps richtig', v:LAST.map(([,, a, b, t]) => `<i class="us-k${tipPts(t, a, b) > 0 ? ' ok' : ''}">${tipPts(t, a, b) > 0 ? '✓' : '✗'}</i>`).join('') + `<b>+${lastTipPts()}</b> Punkte`},
+    {k:'serie', i:'flame', c:'#7A2400,#C2510C', l:'Spieltags-Serie', big:String(SER.n), t:'Spieltage in Folge', v:SER.last.map(x => `<i class="us-d${x === 'x' ? ' ok' : ''}"></i>`).join('')},
+    rk && {k:'album', i:'star', c:'#3C1A78,#7A43C8', l:'Stadion-Album', big:rk[1], t:'Neuer Rang', v:`<i class="us-bar"><u style="width:${Math.round(got / Object.keys(STK).length * 100)}%"></u></i>${got}/${Object.keys(STK).length}`}].filter(Boolean); };
+// btn: Schließen und Posten; im Beitrag und im Profil steht das Ticket ohne Knöpfe
+const usGfx = (x, btn = '') => `<div class="us-t" style="--c:${x.c}">${x.i ? `<span class="us-w">${ic(x.i,120)}</span>` : ''}<small>${x.l}</small><div class="us-n">${x.big}</div><b class="us-l">${x.t}</b><div class="us-v">${x.v}</div>${btn}</div>`;
 function usugCard(){
   // Der Spieltag aus dem Check-in steht vorn, solange er nicht geteilt ist
-  const L = [...(S.sk ? [] : [{k:'spieltag', i:'ball', t:`${SKD.s[0]}:${SKD.s[1]} gegen ${CLUBS[SKD.g].s}`, s:'Dein Spieltag · Karte fürs Album'}]), ...USUG().filter(x => !S.usug[x.k])];
+  const L = [...(S.sk ? [] : [{k:'spieltag', c:'#0B2340,#1B7A3D', l:'Dein Spieltag', big:`${crest(SKD.h,40)}${SKD.s[0]}:${SKD.s[1]}${crest(SKD.g,40)}`, t:'Karte fürs Album',
+    v:'<input id="auto-txt" maxlength="120" placeholder="Ein Satz dazu?" aria-label="Ein Satz zu deinem Spieltag">'}]), ...USUG().filter(x => !S.usug[x.k])];
   if (!L.length) return '';
-  const i = Math.min(S.usI, L.length - 1), x = L[i], n = L.length, sk = x.k === 'spieltag';
-  const nav = d => `<button class="ib us-nav" data-act="us-go" data-d="${d}" aria-label="${d < 0 ? 'Vorheriger' : 'Nächster'} Vorschlag"${(d < 0 ? i === 0 : i === n - 1) ? ' disabled' : ''}>${ic('chev',18)}</button>`;
-  return `<section class="card pad"><div class="side-h" style="align-items:center"><h2 class="sec-t" style="font-size:16px">Für dich zum Posten</h2>
-      ${n > 1 ? `<div class="us-ctl">${nav(-1)}<span>${i + 1}/${n}</span>${nav(1)}</div>` : ''}</div>
-    ${usGfx(x)}${sk ? '<input id="auto-txt" class="auto-in" maxlength="120" placeholder="Ein Satz dazu? Geht auch ohne." aria-label="Ein Satz zu deinem Spieltag">' : ''}
-    <div class="cs-b"><button class="btn sm" data-act="${sk ? 'auto-share' : 'us-post'}" data-k="${x.k}">Posten</button><button class="btn sm ghost" data-act="${sk ? 'auto-skip' : 'us-x'}" data-k="${x.k}">Nicht jetzt</button></div></section>`;
+  return `<section class="card pad"><h2 class="sec-t" style="font-size:16px">Für dich zum Posten</h2>
+    <div class="us-s${L.length === 1 ? ' solo' : ''}">${L.map(x => { const sk = x.k === 'spieltag';
+      return usGfx(x, `<button class="us-x" data-act="${sk ? 'auto-skip' : 'us-x'}" data-k="${x.k}" aria-label="${x.l}: nicht jetzt">×</button><button class="us-b" data-act="${sk ? 'auto-share' : 'us-post'}" data-k="${x.k}">Posten</button>`); }).join('')}</div></section>`;
 }
 const uSugPosts = () => USUG().filter(x => S.usug[x.k] === 'posted').map(x => `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>Gerade eben</span></div></div>
   <div class="pad">${usGfx(x)}</div>${kudosRow({id:'us-' + x.k, kudos:4, com:0, likers:['lena','tobi']})}</article>`).join('');
@@ -4776,9 +4787,9 @@ function msCard(id, club, pos){
 function gratzCard(){
   const d = S.grz;
   return `<article class="card"><div class="act-h pad">${crest('svf',40)}<div class="who"><b>VfL Mönchberg 1920</b><span>Gestern</span></div></div>
-    <div class="pad"><div class="ms-b"><span class="ms-n">1:0</span><div><b><button class="lnk" data-act="pstk" data-id="wenzel" style="font:inherit;color:inherit;text-align:left">Louis Elter trifft gegen Kirchzell</button></b><span>18. Minute · ${grzN()} Fans haben gratuliert</span></div></div>
+    <div class="pad"><div class="ms-b"><span class="ms-n">1:0</span><div><b><button class="lnk" data-act="pstk" data-id="wenzel" style="font:inherit;color:inherit;text-align:left">Louis Elter trifft gegen Kirchzell</button></b><span>18. Minute</span></div></div>
       ${d ? `<p class="cs-ok">${ic('check',15)} Du hast gratuliert: „${esc(d)}“</p>`
-        : `<div class="chips wrap" style="margin-top:12px" role="group" aria-label="Glückwunsch wählen">${GRZ_P.map(t => `<button class="chip" data-act="grz" data-t="${t}">${t}</button>`).join('')}</div>`}</div></article>`;
+        : `<div class="chips wrap" style="margin-top:12px" role="group" aria-label="Glückwunsch wählen">${GRZ_P.map(t => `<button class="chip" data-act="grz" data-t="${t}">${t}</button>`).join('')}</div>`}</div>${kudosRow({id:'gratz', kudos:63, com:6, likers:['lena','kai','mia']})}</article>`;
 }
 /* ---------- Spielerfragebogen und Glückwunsch im Spielbericht ---------- */
 // Der Verein schickt bis zu 5 Fragen an eine Mannschaft oder einen Spieler. Antworten gehen ohne Freigabe als „5 Fragen an …“ in Feed und Teamseite.
@@ -5914,7 +5925,7 @@ document.addEventListener('click', e => {
   else if (a === 'arena-cat'){ const c = b.dataset.c; S.arenaCat = c; S.elf.pick = null; if (c !== 'musik') setSport(c); render(); }
   else if (a === 'tbl-l'){ S.tblL = b.dataset.t; render(); }
   else if (a === 'us-post'){ if (S.usug[b.dataset.k] === 'posted') return toast('Schon gepostet'); S.usug[b.dataset.k] = 'posted'; if (b.dataset.k === 'serie') try { localStorage.setItem('stpmb-ser', SER.n); } catch (e){} render(); toast('Gepostet. Deine Freunde sehen es im Feed.'); }
-  else if (a === 'us-go'){ S.usI = Math.max(0, S.usI + +b.dataset.d); render(); }
+
   else if (a === 'us-x'){ S.usug[b.dataset.k] = 'gone'; render(); }
   else if (a === 'open-club'){ S.clubSel = b.dataset.k; location.hash = 'club'; }
   else if (a === 'my-club'){ S.clubSel = b.dataset.k; render(); }
@@ -6122,9 +6133,6 @@ document.addEventListener('keydown', e => {
     keepRender(); return; }
   if (e.key === 'Escape' && S.sheet){ S.sheet = null; render(); } });
 // Postvorschläge: nach links oder rechts wischen
-document.addEventListener('touchstart', e => { R.usX = e.target.closest('.cs.us') ? e.touches[0].clientX : null; }, {passive:true});
-document.addEventListener('touchend', e => { if (R.usX == null) return; const dx = e.changedTouches[0].clientX - R.usX; R.usX = null;
-  if (Math.abs(dx) > 40){ const b = document.querySelectorAll('[data-act="us-go"]')[dx < 0 ? 1 : 0]; if (b && !b.disabled) b.click(); } });
 document.addEventListener('input', e => { if (!e.target.dataset.dnt || !S.sheet) return; S.sheet.txt = e.target.value; S.sheet.pick = e.target.value.trim() ? 't' : null; const sel = $('#dn-s'); if (sel) sel.value = S.sheet.pick || ''; });
 document.addEventListener('input', e => { const id = e.target.dataset.nxt; if (!id) return; const d = S.duels.find(x => x.id === id); if (!d) return;
   d.txt = e.target.value; d.pick = d.txt.trim() ? 't' : null; const sel = document.getElementById('nx-s-' + id); if (sel) sel.value = d.pick || ''; });
