@@ -81,10 +81,9 @@ h2,h3{text-wrap:balance}
 .ach{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13.5px}
 .ach svg{color:var(--accent);flex:none;margin-top:1px}
 .media{display:flex;gap:2px;overflow-x:auto;margin-top:14px;scroll-snap-type:x mandatory;scrollbar-width:none}
-.media>*{flex:0 0 auto;height:200px;scroll-snap-align:start}
+.media>*{flex:0 0 auto;height:180px;scroll-snap-align:start}
 .media .map-w{flex-basis:100%}
-.media.has-ph .map-w{flex-basis:84%}
-.media .ph{flex-basis:62%}
+.media .ph{flex-basis:100%}
 .map{display:block;width:100%;height:100%}
 .m-bg{fill:var(--map)} .m-water{fill:var(--water)} .m-park{fill:var(--park)}
 .m-st{stroke:var(--street);stroke-width:8;fill:none} .m-st.thin{stroke-width:3}
@@ -105,8 +104,8 @@ h2,h3{text-wrap:balance}
 .kudos .avs{display:flex}
 .kudos .avs .av{--s:24px;margin-left:-7px}
 .kudos .avs .av:first-child{margin-left:0}
-.acts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:12px}
-.acts button{background:none;border:0;padding:9px 2px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;color:var(--mute);font-size:12.5px;font-weight:600;border-radius:6px}
+.acts{display:flex;align-items:center;gap:4px;margin-top:10px;margin-bottom:-6px}.acts .avs{display:flex;margin-left:auto}.acts .avs .av{--s:24px;margin-left:-7px}
+.acts button{background:none;border:0;min-width:44px;min-height:44px;padding:0 10px 0 0;display:flex;align-items:center;gap:6px;color:var(--mute);font-size:14px;font-weight:600;border-radius:6px;font-variant-numeric:tabular-nums}
 .acts button:hover{background:var(--bg)}
 
 /* Start-Tab im LinkedIn-Aufbau */
@@ -318,6 +317,7 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .gfx .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
 .gfx .big{font:800 46px/1 var(--f-head);font-variant-numeric:tabular-nums}
 .gfx .sc{font-size:13px;opacity:.9;margin-top:10px}
+.tick-c{display:flex;align-items:center;gap:12px;padding:16px 14px}.tick-c>span{flex:none;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center}.tick-c b{display:block;font:800 17px/1.2 var(--f-head)}.tick-c small{display:block;margin-top:4px;font-size:13px;opacity:.9}
 .gfx .sp{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);font-size:13px;opacity:.85}
 .ad{display:flex;gap:12px;align-items:center}
 .ad .logo{width:46px;height:46px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font:800 18px/1 var(--f-head);flex:none}
@@ -721,8 +721,7 @@ button.hal.got{background:var(--soft)}
 .sortbar::before{content:'';flex:1;height:1px;background:var(--line);margin-right:6px}
 .sortb{border:0;background:none;font:600 12.5px var(--f-body);color:var(--mute);padding:4px 8px;border-radius:6px}
 .sortb[aria-pressed="true"]{color:var(--ink);background:var(--line)}
-.topw{display:flex;flex-direction:column}
-.toplbl{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;margin:0 0 -1px 12px;padding:5px 10px;border-radius:8px 8px 0 0;background:var(--soft);color:var(--accent);font:700 12.5px/1 var(--f-body);letter-spacing:.02em}
+
 
 /* Postfach */
 .inbox-s{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:6px;padding:8px 12px;color:var(--mute)}
@@ -1485,9 +1484,6 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 .sk-g span{display:block;font-size:12px;opacity:.88}
 .sk-g b{font:800 20px/1.2 var(--f-head)}
 .sk-f{margin-top:10px;font-size:12.5px;opacity:.88}
-.auto-get{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px;font-weight:600}
-.auto-get span{display:inline-flex;align-items:center;gap:5px}
-.auto-get svg{color:var(--accent)}
 .auto-in{width:100%;margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font:inherit;font-size:16px;background:var(--card);color:var(--ink)}
 .auto-lv{margin-top:8px}
 .art-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none;border:3px solid var(--card)}
@@ -1882,9 +1878,9 @@ function mapSVG(seed, o={}){
 /* ---------- Daten (alles Beispiele) ---------- */
 const TYPE = {Fußball:'ball', Handball:'hand', Konzert:'music'};
 const POSTS = [
-  {id:'u3', txt:true, who:'flo', when:'Heute, 11:40', text:'Nach sechs Jahren suche ich ab Sommer einen neuen Verein. Ich spiele Innenverteidigung, zweimal Training die Woche passt gut. Gern Kreisklasse oder Kreisliga rund um Miltenberg. Meldet euch!',
+  {id:'u3', txt:true, who:'flo', when:'Heute, 11:40', text:'Nach sechs Jahren suche ich ab Sommer einen neuen Verein. Meldet euch!',
    wx:[['Position','Innenverteidigung'], ['Liga','ab Kreisklasse'], ['Wechsel','zur Saison 2027/28'], ['Umkreis','25 km um Miltenberg']], ask:'Kontakt aufnehmen', asked:'Angefragt', askMsg:'Interesse an einem Probetraining', kudos:31, com:14, likers:['sven','tobi']},
-  {id:'u2', txt:true, who:'mia', when:'Heute, 10:12', text:'Mein Neffe ist rausgewachsen: Fußballschuhe in Größe 34 zu verschenken. Kaum getragen, vielleicht freut sich jemand aus der Jugend.',
+  {id:'u2', txt:true, who:'mia', when:'Heute, 10:12', text:'Mein Neffe ist rausgewachsen. Vielleicht freut sich jemand aus der Jugend.',
    gift:['Fußballschuhe Größe 34', 'Nockensohle, eine Saison getragen · Abholung am Sportheim am Wasen'], ask:'Ich hätte Interesse', asked:'Angefragt', askMsg:'Interesse an den Fußballschuhen', kudos:38, com:12, likers:['lena','kai']},
   {id:'u1', txt:true, who:'kai', when:'Heute, 08:30', text:'Drei Übungen, die bei unserer F-Jugend immer funktionieren. Ihr braucht nur Hütchen und Bälle. Gern teilen, wenn ihr auch Kinder trainiert!',
    list:[['Schwänzchenfangen', 'Jedes Kind steckt ein Leibchen hinten in die Hose und dribbelt. Wer eins erwischt, darf es behalten.', '10 Min.'],
@@ -1896,7 +1892,7 @@ const POSTS = [
    stats:[['Anreise','12,4 km'],['Am Platz','2:05 h'],['Tore gesehen','4']],
    ach:[['crown','Platzhirsch am Sportplatz am Wasen: 9 Besuche in 90 Tagen'],['clock','Abzeichen „Last Minute“: Tor in der 90. Minute live erlebt']],
    map:3, photos:['ph0','ph1'], kudos:23, com:4, likers:['tobi','jonas','mia']},
-  {id:'c1', club:'svf', when:'Gestern, 17:10', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Blick_Auf_M%C3%B6nchberg_%28191228415%29.jpeg/960px-Blick_Auf_M%C3%B6nchberg_%28191228415%29.jpeg', text:'Spätes 2:2 gegen Kirchzell vor 120 Zuschauern. Danke an alle, die bei dem Wetter am Wasen standen!', kudos:88, com:12, likers:['lena','du','kai']},
+  {id:'c1', club:'svf', when:'Gestern, 17:10', img:'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Blick_Auf_M%C3%B6nchberg_%28191228415%29.jpeg/960px-Blick_Auf_M%C3%B6nchberg_%28191228415%29.jpeg', text:'Danke an alle 120, die bei dem Wetter am Wasen standen!', kudos:88, com:12, likers:['lena','du','kai']},
   {id:'e1', ev:{heft:true, img:'flutlicht', h:'asv', g:'tsk', tag:'FLUTLICHT', eyebrow:'Kreisklasse · 16. Spieltag', head:'Flutlicht-<br>spiel',
     d:'Fr, 4. Dez., 19:00 bis 20:45', t:'Flutlichtspiel: TSV Röllfeld gegen FC Kickers Kirchzell', org:'TSV Röllfeld', place:'Sportplatz Röllfeld',
     int:186, go:74, fr:['tobi','kai'], ctx:['tobi','nimmt teil']}},
@@ -2153,13 +2149,12 @@ function matchState(){
 
 /* ---------- Bausteine ---------- */
 function kudosRow(p){
-  const on = !!S.kudos[p.id], n = p.kudos + (on ? 1 : 0), likers = on ? ['du', ...p.likers].slice(0,3) : p.likers;
-  return `<div class="kudos pad">${likers.length ? `<span class="avs">${likers.map(k => av(k,24)).join('')}</span>` : ''}<span>${n} Applaus · <button class="lnk" data-act="comment" data-id="${p.id}" style="color:inherit">${p.com + (S.comments[p.id] || []).length} Kommentare</button></span></div>
-  <div class="acts pad">
-    <button class="${on?'on':''}${S.pop === p.id ? ' pop' : ''}" data-act="kudo" data-id="${p.id}" aria-pressed="${on}">${ic('thumb',20)}Applaus</button>
-    <button data-act="comment" data-id="${p.id}">${ic('comment',20)}Kommentieren</button>
-    <button data-act="share" data-id="${p.id}">${ic('share',20)}Teilen</button>
-    <button data-act="send">${ic('bell',20)}Erinnern</button>
+  const on = !!S.kudos[p.id], n = p.kudos + (on ? 1 : 0), likers = on ? ['du', ...p.likers].slice(0,3) : p.likers, com = p.com + (S.comments[p.id] || []).length;
+  return `<div class="acts pad">
+    <button class="${on?'on':''}${S.pop === p.id ? ' pop' : ''}" data-act="kudo" data-id="${p.id}" aria-pressed="${on}" aria-label="Applaus, ${n}">${ic('thumb',20)}${n || ''}</button>
+    <button data-act="comment" data-id="${p.id}" aria-label="Kommentare, ${com}">${ic('comment',20)}${com || ''}</button>
+    <button data-act="share" data-id="${p.id}" aria-label="Teilen">${ic('share',20)}</button>
+    <span class="avs">${likers.map(k => av(k,24)).join('')}</span>
   </div>`;
 }
 const folBtn = id => `<button class="fol" data-act="follow" data-id="${id}" aria-pressed="${!!S.follow[id]}">${S.follow[id] ? ic('check',14) + 'Folge ich' : ic('plus',14) + 'Folgen'}</button>`;
@@ -2180,28 +2175,28 @@ function scoreline(m){
 function actCard(p){
   const who = PEOPLE[p.who];
   return `<article class="card">
-    <div class="act-h pad">${av(p.who,48)}<div class="who"><b>${who.n}</b><small class="hl">${who.h}</small><span>${ic(TYPE[p.type],14)} ${p.when} · ${esc(p.place)}</span></div>${who.f || p.who === 'du' ? '' : folBtn(p.who)}</div>
+    <div class="act-h pad">${av(p.who,40)}<div class="who"><b>${who.n}</b><span>${p.when} · ${esc(p.place)}</span></div>${who.f || p.who === 'du' ? '' : folBtn(p.who)}</div>
     <div class="pad">
       <h3 class="act-t">${esc(p.title)}</h3>${p.artist ? artLink(p.artist) : ''}
       ${p.desc ? `<p class="act-d">${esc(p.desc)}</p>` : ''}
       ${p.match ? scoreline(p.match) : ''}
-      <div class="stats">${p.stats.map(([l,v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
-      ${p.ach.map(([i,t]) => `<div class="ach">${ic(i,18)}<span>${t}</span></div>`).join('')}
+      <p class="sub" style="margin-top:8px">${p.stats.filter(([l]) => l !== 'Tore gesehen').map(([l,v]) => `${l} ${v}`).join(' · ')}</p>
+      ${p.ach.slice(0, 1).map(([i,t]) => `<div class="ach">${ic(i,18)}<span>${t}</span></div>`).join('')}
     </div>
-    <div class="media${p.photos.length ? ' has-ph' : ''}"><div class="map-w">${mapSVG(p.map)}</div>${p.photos.map(c => `<div class="ph ${c}" role="img" aria-label="Foto vom Event (Platzhalter)"><em>Foto</em></div>`).join('')}</div>
+    <div class="media">${p.photos.length ? '' : `<div class="map-w">${mapSVG(p.map)}</div>`}${p.photos.slice(0, 1).map(c => `<div class="ph ${c}" role="img" aria-label="Foto vom Event (Platzhalter)"><em>Foto</em></div>`).join('')}</div>
     ${kudosRow(p)}
   </article>`;
 }
 function clubCard(p){
   const c = CLUBS[p.club];
   return `<article class="card">
-    <div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>Verein · ${p.when}</span></div>${p.id === 'c1' ? admCog('gl') : ''}</div>
+    <div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>${p.when}</span></div>${p.id === 'c1' ? admCog('gl') : ''}</div>
     <div class="pad"><p class="act-d" style="margin-top:12px">${esc(p.text)}</p>${p.id === 'c1' ? glBlock() : ''}
-      <div class="gfx" role="img" aria-label="Spieltagsgrafik: VfL Mönchberg gegen FC Kickers Kirchzell 3 zu 1">
+      <div class="gfx" role="img" aria-label="Spieltagsgrafik: VfL Mönchberg gegen FC Kickers Kirchzell 2 zu 2">
         <div class="lbl">ENDSTAND · KREISKLASSE</div>
         <div class="row">${crest('svf',54)}<div class="big">2:2</div>${crest('tsk',54)}</div>
         <div class="sc">Tore: Elter 18., Haumer 90. · Götzinger 34., 47.</div>
-        <div class="sp">Spieltagsgrafik präsentiert von Bäckerei Brunner</div>
+        <div class="sp">Präsentiert von Bäckerei Brunner</div>
       </div>
     </div>
     ${kudosRow(p)}
@@ -2210,20 +2205,18 @@ function clubCard(p){
 function evCard(p, small){
   const e = p.ev, st = S.evt[p.id], c = CLUBS[e.h], cs = small ? 38 : 52;
   const nInt = e.int + (st ? 1 : 0), nGo = e.go + (st === 'go' ? 1 : 0);
-  const fr = e.fr.map(k => PEOPLE[k].n.split(' ')[0]);
-  const net = fr.length ? ` · ${fr.slice(0,2).join(' und ')}${fr.length > 2 ? ` und ${fr.length - 2} weitere` : ''} aus deinem Netzwerk` : '';
   return `<article class="${small ? 'evs' : 'card'}"${small ? '' : ' style="padding-block:0"'}>
     ${small || !e.ctx ? '' : `<div class="ev-ctx pad">${av(e.ctx[0],24)}<span><b>${PEOPLE[e.ctx[0]].n}</b> ${e.ctx[1]}</span></div>`}
     <div class="evb${small ? ' sm' : ''} scn-${e.img || 'sonntag'}" style="--c1:${c.c1}" role="img" aria-label="Titelbild: ${esc(e.t)}">
       <div class="evb-box"><small>${e.eyebrow}</small><b>${e.head}</b></div>
       <div class="evb-cr">${crest(e.h,cs)}${e.g ? `<i>vs</i>${crest(e.g,cs)}` : ''}</div>
-      <span class="evb-tag">${e.tag}</span>
+      ${small ? '' : `<span class="evb-tag">${e.tag}</span>`}
     </div>
     <div class="pad"${small ? '' : ' style="padding-block:14px 16px"'}>
       ${small ? `<p class="ev-why">${e.why}</p>` : ''}<p class="ev-d">${e.d}</p>
       <h3 class="ev-t">${esc(e.t)}</h3>
       <p class="ev-o">${small || !e.org ? '' : `<span>${esc(e.org)}</span> · `}${ic('pin',15)}<span>${esc(e.place)}</span></p>
-      <p class="ev-n">${e.fr.length ? `<span class="avs">${e.fr.map(k => av(k,22)).join('')}</span>` : ''}<span>${nInt} interessiert${small ? '' : ` · ${nGo} nehmen teil${net}`}</span></p>
+      ${small ? '' : `<p class="ev-n">${e.fr.length ? `<span class="avs">${e.fr.map(k => av(k,22)).join('')}</span>` : ''}<span>${nInt} interessiert · ${nGo} nehmen teil</span></p>`}
       <div class="ev-b">
         <button class="evbtn" data-act="ev" data-id="${p.id}" data-k="int" aria-pressed="${st === 'int'}">${ic(st === 'int' ? 'check' : 'star',16)}Interessiert</button>
         <button class="evbtn go" data-act="ev" data-id="${p.id}" data-k="go" aria-pressed="${st === 'go'}">${st === 'go' ? ic('check',16) + 'Du nimmst teil' : 'Teilnehmen'}</button>
@@ -2233,10 +2226,10 @@ function evCard(p, small){
     </div>
   </article>`;
 }
-const evSugg = () => `<section class="card"><div class="pad" style="padding-bottom:12px"><h2 class="sec-t">Events, die dich interessieren könnten</h2><p class="sub">In deiner Nähe und von dem, dem du folgst</p></div>
+const evSugg = () => `<section class="card"><div class="pad" style="padding-bottom:12px"><h2 class="sec-t">Events in deiner Nähe</h2></div>
   <div class="evc">${EV_SUGG.map(p => evCard(p, true)).join('')}</div>
   <a class="evall" href="#aufzeichnen">Alle Events anzeigen ${ic('chev',16)}</a></section>`;
-const sortBar = () => `<div class="sortbar pad" role="group" aria-label="Feed sortieren"><span>Sortieren nach:</span>${[['top','Top'],['neu','Neueste']].map(([k,l]) => `<button class="sortb" data-act="sort" data-v="${k}" aria-pressed="${S.sort === k}">${l}</button>`).join('')}</div>`;
+const sortBar = () => `<div class="sortbar pad" role="group" aria-label="Feed sortieren">${[['top','Top'],['neu','Neueste']].map(([k,l]) => `<button class="sortb" data-act="sort" data-v="${k}" aria-pressed="${S.sort === k}">${l}</button>`).join('')}</div>`;
 const convName = c => c.k ? PEOPLE[c.k].n : c.name;
 const convSub = c => c.k ? PEOPLE[c.k].h : c.sub;
 const convPic = (c, s) => c.k ? av(c.k, s) : crest(c.g || c.club, Math.round(s * .87));
@@ -2283,7 +2276,7 @@ const evSide = () => `<section class="card pad"><div class="side-h"><h2 class="s
   ${EV_SUGG.map(p => seRow(p)).join('')}
 </section>`;
 const grpSide = (cls='') => `<section class="card pad ${cls}"><div class="side-h"><h2 class="sec-t">Gruppen für dich</h2><a href="#netzwerk">Alle</a></div>
-  ${NET.gruppen.map(g => { const on = !!S.follow[g.id];
+  ${NET.gruppen.slice(0, cls ? 3 : 99).map(g => { const on = !!S.follow[g.id];
     return `<div class="sugg">${gthumb(g)}<div class="tx"><b><button class="lnk" data-act="open-grp" data-id="${g.id}">${esc(g.n)}</button></b><span>${g.sub.split(' · ')[0]}</span><span class="mut">${g.mut}</span></div>
       <button class="fol" data-act="follow" data-id="${g.id}" aria-pressed="${on}">${on ? ic('check',14) + 'Mitglied' : 'Beitreten'}</button></div>`; }).join('')}
   <a class="pill" href="#gruppe-neu" style="margin-top:8px">+ Gruppe gründen</a>
@@ -2800,7 +2793,7 @@ function rbHTML(){
     <div class="rb-in">${body}</div>
     ${d.sum ? '' : `<button class="rb-prev" data-act="rb-prev" aria-label="Zurück"></button><button class="rb-next" data-act="rb-next" aria-label="Weiter"></button>`}</div>`;
 }
-const rbTeaser = (x = false) => `<section class="card pad rb-tz"><div class="rb-tz-in"><div><p class="eyebrow">Neu · Saison 2026</p><b>Dein Jahr am Platz ist da</b><span>${P.games} Spiele, ${kmR()} km und dein Moment des Jahres.</span></div><button class="btn sm" data-act="rb-open">Ansehen</button></div>${x ? '<button class="rb-x" data-act="rb-x" aria-label="Hinweis ausblenden">×</button>' : ''}</section>`;
+const rbTeaser = () => `<section class="card pad rb-tz"><div class="rb-tz-in"><div><p class="eyebrow">Neu · Saison 2026</p><b>Dein Jahr am Platz ist da</b><span>${P.games} Spiele, ${kmR()} km und dein Moment des Jahres.</span></div><button class="btn sm" data-act="rb-open">Ansehen</button></div></section>`;
 let lastRb = '';
 const gifBox = () => `<button class="gifbox" data-act="gif" aria-label="GIF anhalten oder abspielen">${GIF_SVG}<span class="gif-b">GIF</span><span class="gif-p">Angehalten</span></button>`;
 const postBox = p => (p.list ? `<ol class="ueb">${p.list.map(([t, d, m]) => `<li><div><b>${t}</b><span>${m}</span></div><p>${d}</p></li>`).join('')}</ol>` : '')
@@ -2810,7 +2803,7 @@ const postBox = p => (p.list ? `<ol class="ueb">${p.list.map(([t, d, m]) => `<li
 function gifCard(p){
   const P_ = PEOPLE[p.who];
   return `<article class="card">
-    <div class="act-h pad">${av(p.who,48)}<div class="who"><b>${P_.n}</b><small class="hl">${P_.h}</small><span>${p.when}</span></div></div>
+    <div class="act-h pad">${av(p.who,40)}<div class="who"><b>${P_.n}</b><span>${P_.h} · ${p.when}</span></div></div>
     <div class="pad"><p class="post-txt">${esc(p.text)}</p>${postBox(p)}</div>${p.gif ? gifBox() : ''}
     ${kudosRow(p)}</article>`;
 }
@@ -2930,7 +2923,7 @@ const tipBar = m => { const h = m.q, d = m.id === 'm1' ? TIPV.d : Math.round((10
 const CSUG = () => { const full = kpc('bier') >= 1, rest = Math.max(0, KASSE_P.bier.goal - S.kHave.bier);
   return [
   {k:'tipps', l:'So tippen unsere Fans', when:'heute vor dem Anpfiff', reach:1300, m:'tipps',
-   t:`${TIPV.n} Fans haben schon getippt: ${TIPV.h} % auf einen Sieg gegen Röllfeld, ${TIPV.d} % auf Unentschieden, ${TIPV.a} % auf Röllfeld. Am häufigsten getippt: ${TIPV.top}. Tippen geht bis zum Anpfiff um 15:00.`},
+   t:`Noch nicht getippt? Tippen geht bis zum Anpfiff um 15:00.`},
   {k:'tor', l:'Tor-Highlight', when:'58. Minute', reach:1900, m:'gif',
    t:'90. Minute: Ausgleich zum 2:2 gegen Kirchzell, und der Wasen bebt. 14 Fans haben das Tor am Platz gemeldet.'},
   {k:'foto', l:'Fan-Foto des Spiels', when:'nach Abpfiff', reach:1400, m:'foto',
@@ -2942,7 +2935,7 @@ const CSUG = () => { const full = kpc('bier') >= 1, rest = Math.max(0, KASSE_P.b
   {k:'kasse', l:'Bier-Aktion', when:full ? 'Ziel erreicht' : 'läuft noch', reach:900, m:'kasse',
    t:full ? `Das Glas ist voll! ${S.kBy.bier} Fans haben ${eur(S.kHave.bier)} für die Mannschaft gesammelt. Prost und danke!`
      : `Noch ${eur(rest)} bis zum vollen Glas für die Mannschaft. Mitmachen geht mit einem Tipp auf der Spielseite.`}]; };
-const tipGfx = () => `<div class="gfx"><div class="lbl">SO TIPPEN UNSERE FANS · HEUTE 15:00</div><div class="row">${crest('svf',36)}<div class="big" style="font-size:20px">gegen</div>${crest('asv',36)}</div>
+const tipGfx = () => `<div class="gfx"><div class="lbl">SO TIPPEN UNSERE FANS</div><div class="row">${crest('svf',36)}<div class="big" style="font-size:20px">gegen</div>${crest('asv',36)}</div>
   ${[['Sieg VfL', TIPV.h], ['Unentschieden', TIPV.d], ['Sieg Röllfeld', TIPV.a]].map(([l, v]) => `<div class="tv"><span>${l}</span><i><u style="width:${v}%"></u></i><b>${v} %</b></div>`).join('')}
   <div class="sc">${TIPV.n} Tipps · am häufigsten ${TIPV.top} (${TIPV.topN}-mal)</div></div>`;
 const csMedia = x => x.m === 'tipps' ? tipGfx() : x.m === 'gif' ? `<div class="cs-m">${GIF_SVG}</div>`
@@ -2960,7 +2953,7 @@ function csToChat(x, hm){ if (!csOn(x.k, 'chat') || S.csChat[x.k]) return; S.csC
 const hhmm = () => new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
 const goalAnim = g => `<div class="gl-a" style="--c:${CLUBS[g.c].c1}" role="img" aria-label="${g.u}: ${g.h} zu ${g.g} durch ${g.n}, ${g.cl}"><span class="gl-k">${g.u.toUpperCase()}!</span><b class="gl-s">${crest(g.hk,30)}${g.h}:${g.g}${crest(g.gk,30)}</b><span class="gl-n">${g.n}</span><span class="gl-m">${g.cl}</span></div>`;
 const clubMsg = ([, c, t, time, l, k, g]) => { const x = k && !g ? CSUG().find(y => y.k === k) : null;
-  return `<div class="msg club">${crest(c,32)}<div class="bub"><div class="mh"><b>${CLUBS[c].s}</b><span class="here">Verein</span></div><p class="cm-l">${l}</p>${g ? goalAnim(g) : ''}<p>${esc(x && x.m === 'tipps' ? 'Noch nicht getippt? Tippen geht bis zum Anpfiff um 15:00.' : t)}</p>${x ? (S.cmOpen[k] ? csMedia(x) : '') + `<button class="cm-more" data-act="cm-open" data-k="${k}" aria-expanded="${!!S.cmOpen[k]}">${ic('chev',14)} ${S.cmOpen[k] ? 'Grafik ausblenden' : 'Grafik ansehen'}</button>` : ''}<small>${time}</small></div></div>`; };
+  return `<div class="msg club">${crest(c,32)}<div class="bub"><div class="mh"><b>${CLUBS[c].s}</b><span class="here">Verein</span></div><p class="cm-l">${l}</p>${g ? goalAnim(g) : ''}<p>${esc(t)}</p>${x ? (S.cmOpen[k] ? csMedia(x) : '') + `<button class="cm-more" data-act="cm-open" data-k="${k}" aria-expanded="${!!S.cmOpen[k]}">${ic('chev',14)} ${S.cmOpen[k] ? 'Grafik ausblenden' : 'Grafik ansehen'}</button>` : ''}<small>${time}</small></div></div>`; };
 // Live: Tor der eigenen Mannschaft -> animierter Vereinspost im Platz-Chat
 function clubGoal(side, n){
   if (side !== 'h' || !S.auto.tor) return;
@@ -3087,7 +3080,7 @@ function cSugAdmin(){
   </section>`;
 }
 function cSugPosts(){
-  return CSUG().filter(x => ['auto','posted'].includes(csState(x)) && csOn(x.k, 'feed')).map(x => `<article class="card"><div class="act-h pad">${crest('svf',40)}<div class="who"><b>VfL Mönchberg 1920</b><span>Verein · ${x.l} · ${csState(x) === 'auto' ? 'automatisch' : 'Gerade eben'}</span></div></div>
+  return CSUG().filter(x => ['auto','posted'].includes(csState(x)) && csOn(x.k, 'feed')).map(x => `<article class="card"><div class="act-h pad">${crest('svf',40)}<div class="who"><b>VfL Mönchberg 1920</b><span>${csState(x) === 'auto' ? 'Heute' : 'Gerade eben'}</span></div></div>
     <div class="pad"><p class="act-d" style="margin-top:12px">${esc(csTxt(x))}</p>${csMedia(x)}</div>${kudosRow({id:'cs-' + x.k, kudos:12 + x.reach % 37, com:2, likers:['lena','tobi','kai']})}</article>`).join('');
 }
 function socialCard(){
@@ -3175,7 +3168,7 @@ function liveScreen(){
       <div class="sr"><div class="iv-v scn-halle" style="width:72px;height:54px;margin:0;flex:none"></div><div class="tx"><b>Louis Elter: Fragerunde zum 2:2</b><span>12 Min. · 1.204 Aufrufe</span></div><button class="fol" data-act="live-replay">Ansehen</button></div>
       <div class="sr"><div class="iv-v scn-sonntag" style="width:72px;height:54px;margin:0;flex:none"></div><div class="tx"><b>Kai Ostermann: So bleibt der Platz grün</b><span>9 Min. · 688 Aufrufe</span></div><button class="fol" data-act="live-replay">Ansehen</button></div></section></div>`;
 }
-const adCard = () => S.sponAt.feed ? `<article class="card"><div class="act-h pad"><span class="spv-av" style="background:${spn().c}">${spn().ab}</span><div class="who"><b>${spn().n}</b><span>Anzeige · Sponsor des Spieltags beim VfL Mönchberg</span></div></div>
+const adCard = () => S.sponAt.feed ? `<article class="card"><div class="act-h pad"><span class="spv-av" style="background:${spn().c}">${spn().ab}</span><div class="who"><b>${spn().n}</b><span>Anzeige</span></div></div>
   <div class="pad"><div class="spv-f">${sponVid()}</div>${S.sponFmt === 'eigen' ? `<p class="act-d" style="margin-top:10px">${esc(sponMsgT())}</p>` : ''}</div></article>` : '';
 
 
@@ -3201,19 +3194,10 @@ function skCard(n){
 const skKey = () => [SKD.h, SKD.g, SKD.lg].join('|');
 const skSave = () => { try { localStorage.setItem('stpmb-sk', JSON.stringify({m:skKey(), sk:S.sk})); } catch (e){} };
 try { const x = JSON.parse(localStorage.getItem('stpmb-sk') || 'null'); if (x && x.m === skKey() && x.sk && x.sk.st === 'shared') S.sk = x.sk; } catch (e){}
-function autoDraft(){
-  if (S.sk) return '';
-  return `<section class="card pad auto-d"><p class="eyebrow">Fertig für dich · ${SKD.when}</p><h2 class="sec-t">Dein Spieltag ist fertig</h2>
-    <p class="sub">Aus deinem Check-in gebaut. Teilen geht einmal pro Spieltag.</p>
-    ${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg + ' · ' + SKD.zu + ' Zuschauer'])}
-    <div class="auto-get">${[['star','Karte fürs Album'],['bus','Zählt für deine Fan-Tour'],['thumb','10 Applaus: Silber · 25: Gold']].map(([i, t]) => `<span>${ic(i,15)}${t}</span>`).join('')}</div>
-    <input id="auto-txt" class="auto-in" maxlength="120" placeholder="Ein Satz dazu? Geht auch ohne." aria-label="Ein Satz zu deinem Spieltag">
-    <div class="gbtns"><button class="btn" data-act="auto-share">${ic('share',16)} Teilen</button><button class="btn ghost" data-act="auto-skip" style="width:auto">Nicht jetzt</button></div></section>`;
-}
 function autoPost(){
   const A = S.sk; if (!A || A.st !== 'shared') return '';
   const nx = AUTO_T.slice().reverse().find(t => t[0] > A.n);
-  return `<article class="card"><div class="act-h pad">${av('du',48)}<div class="who"><b>${PEOPLE.du.n}</b><small class="hl">${PEOPLE.du.h}</small><span>${ic('ball',14)} Gerade eben · Sportplatz am Wasen</span></div></div>
+  return `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>Gerade eben · Sportplatz am Wasen</span></div></div>
     <div class="pad">${A.txt ? `<p class="post-txt">${esc(A.txt)}</p>` : ''}${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg + ' · ' + SKD.zu + ' Zuschauer'])}
       <p class="sub auto-lv">${nx ? `Noch ${nx[0] - A.n} Applaus bis ${nx[2]}` : 'Gold! Die Karte glänzt jetzt in deinem Album.'} <a href="#album" data-act="sk-alb" style="color:var(--you);font-weight:600">Karte ansehen</a></p></div>
     <div class="kudos pad">${A.likers.length ? `<span class="avs">${A.likers.slice(-3).map(k => av(k,24)).join('')}</span>` : ''}<span>${A.n} Applaus</span></div></article>`;
@@ -3234,9 +3218,9 @@ function autoClap(){
 }
 function fdmCard(p){
   return `<article class="card">
-    <div class="act-h pad">${crest('svf',40)}<div class="who"><b>${CLUBS.svf.n}</b><span>Verein · Montag, 9:00</span></div></div>
+    <div class="act-h pad">${crest('svf',40)}<div class="who"><b>${CLUBS.svf.n}</b><span>Montag, 9:00</span></div></div>
     <div class="pad"><div class="fdm"><div class="fdm-l">FAN DES MONATS · NOVEMBER</div>${av('lena',72)}<h3>Lena Kraus</h3>
-      <p>Alle 4 Heimspiele, 3 Auswärtsfahrten, Vorsängerin in Block B. Lena kommt auf die Fan-Tafel am Vereinsheim und bekommt das Trikot mit den Unterschriften der Mannschaft.</p></div></div>
+      <p>Alle 4 Heimspiele, 3 Auswärtsfahrten, Vorsängerin in Block B.</p></div></div>
     ${kudosRow(p)}
   </article>`;
 }
@@ -3402,16 +3386,14 @@ const ABT = [
   {s:'fussball', k:'svf', m:'m1', pl:'3.', fans:412, ci:186, last:'2:2 gegen FC Kickers Kirchzell', since:1920}];
 const resRows = () => ABT.map(x => ({n:SP[x.s].n, i:SP[x.s].i, team:CLUBS[x.k].s, lg:SP[x.s].lg, pl:x.pl, last:x.last}));
 function resBlock(){
-  const rows = resRows().map(x => { const sc = x.last.split(' ')[0], [a, b] = sc.split(':').map(Number), r = a > b ? 'w' : a < b ? 'l' : 'd';
-    return {r, h:`<div class="res-r"><span class="res-i">${ic(x.i,18)}</span><div class="tx"><b>${x.n} · ${x.team}</b><span>${x.last.slice(sc.length + 1)} · ${x.lg}, ${x.pl} Platz</span></div><b class="res-s ${r}">${sc}</b></div>`}; });
-  const c = r => rows.filter(x => x.r === r).length;
-  return `<p class="act-d" style="margin-top:12px">Das Wochenende beim VfL: alle Ergebnisse von ${rows.length === 1 ? 'der 1. Mannschaft' : rows.length + ' Mannschaften'}.</p><div class="res-l">${rows.map(x => x.h).join('')}</div>
-    <p class="sub" style="margin-top:8px">${c('w')} ${c('w') === 1 ? 'Sieg' : 'Siege'} · ${c('d')} Unentschieden · ${c('l')} ${c('l') === 1 ? 'Niederlage' : 'Niederlagen'}</p>`;
+  const rows1 = ABT.length === 1, rows = resRows().map(x => { const sc = x.last.split(' ')[0], [a, b] = sc.split(':').map(Number), r = a > b ? 'w' : a < b ? 'l' : 'd';
+    return {r, h:`<div class="res-r"><span class="res-i">${ic(x.i,18)}</span><div class="tx"><b>${rows1 ? '1. Mannschaft' : x.n} ${x.last.slice(sc.length + 1)}</b><span>${x.lg}, ${x.pl} Platz</span></div><b class="res-s ${r}">${sc}</b></div>`}; });
+  return `<div class="res-l">${rows.map(x => x.h).join('')}</div>`;
 }
 const CAUTO_P = {id:'cauto', kudos:47, com:5, likers:['kai','lena','mia']};
 function clubAuto(){
   if (S.cAuto === 'aus' || (S.cAuto === 'frei' && !S.cAutoOk)) return '';
-  return `<article class="card"><div class="act-h pad">${crest('svf',40)}<div class="who"><b>VfL Mönchberg 1920</b><span>Verein · Sonntag, 21:00 · ${S.cAuto === 'voll' ? 'automatisch aus den Spielberichten' : 'vom Verein freigegeben'}</span></div>${admCog('posts')}</div>
+  return `<article class="card"><div class="act-h pad">${crest('svf',40)}<div class="who"><b>VfL Mönchberg 1920</b><span>Sonntag, 21:00</span></div>${admCog('posts')}</div>
     <div class="pad">${resBlock()}</div>${kudosRow(CAUTO_P)}</article>`;
 }
 function cAutoAdmin(){
@@ -3588,7 +3570,7 @@ function fansCard(){
 }
 const ini = (n, c, s=40) => `<span class="av" style="--s:${s}px;background-color:${c}" aria-hidden="true">${n.split(' ').map(w => w[0]).join('').slice(0,2)}</span>`;
 const textCard = p => `<article class="card">
-  <div class="act-h pad">${p.verein ? crest('svf',48) : av('du',48)}<div class="who"><b>${p.verein ? 'VfL Mönchberg 1920 <span class="role">Verein</span>' : PEOPLE.du.n + (S.player ? ' <span class="role">Spieler</span>' : '')}</b>${p.verein ? '' : `<small class="hl">${PEOPLE.du.h}</small>`}<span>Gerade eben · ${esc(p.aud)}</span></div></div>
+  <div class="act-h pad">${p.verein ? crest('svf',40) : av('du',40)}<div class="who"><b>${p.verein ? 'VfL Mönchberg 1920 <span class="role">Verein</span>' : PEOPLE.du.n + (S.player ? ' <span class="role">Spieler</span>' : '')}</b><span>Gerade eben · ${esc(p.aud)}</span></div></div>
   <div class="pad">${p.text ? `<p class="post-txt">${esc(p.text)}</p>` : ''}${tagLine(p.tags)}${p.poll ? postPoll(p) : ''}${p.tkt ? tktBox(p.tkt, 'du', p.id) : ''}${p.arena ? arenaArt(p.arena) : ''}${p.match ? `<a class="linkchip" href="#spiel">${crest('svf',22)} VfL Mönchberg – TSV Röllfeld</a>` : ''}</div>
   ${p.photo ? '<div class="ph ph0 post-ph" role="img" aria-label="Foto (Platzhalter)"><em>Foto</em></div>' : ''}${p.gif ? gifBox() : ''}
   ${kudosRow(p)}
@@ -4267,22 +4249,24 @@ function ligaTable(g){
 const ALB_RANK = [[5, 'Einsteiger'], [12, 'Sammler'], [20, 'Kenner'], [27, 'Vollständig']];
 const USUG = () => { const got = Object.values(STK).filter(vis).length, rk = ALB_RANK.filter(r => got >= r[0]).pop(), nx = ALB_RANK.find(r => r[0] > got), right = LAST.filter(([,, a, b, t]) => tipPts(t, a, b) > 0).length;
   return [
-    big() && {k:'elf', l:topName(), big:'+10', lbl:'PLÄTZE GUTGEMACHT', sub:`Platz ${KREIS_DU.elf} im Kreis Aschaffenburg · ${elfPoints().st} Punkte am 18. Spieltag`, t:`Meine ${topName()} hat am 18. Spieltag 10 Plätze gutgemacht. Jetzt Platz ${KREIS_DU.elf} im Kreis Aschaffenburg!`},
-    {k:'tipp', l:'Tippspiel', big:`${right}/${LAST.length}`, lbl:'TIPPS RICHTIG', sub:`+${lastTipPts()} Punkte am 18. Spieltag`, t:`${right} von ${LAST.length} Tipps richtig am 18. Spieltag, ${lastTipPts()} Punkte. Wer tippt besser?`},
-    {k:'serie', l:'Spieltags-Serie', big:String(SER.n), lbl:'SPIELTAGE IN FOLGE', sub:`Rekord ${SER.best} · Check-in oder Tipp an jedem Spieltag`, t:`${SER.n} Spieltage in Folge dabei. Wer hält länger durch?`},
-    rk && {k:'album', l:'Stadion-Album', big:rk[1], lbl:'NEUER RANG', sub:`${got} von ${Object.keys(STK).length} Stickern${nx ? ` · ${nx[1]} ab ${nx[0]}` : ''}`, t:`Neuer Rang in meinem Stadion-Album: ${rk[1]}. ${got} Sticker gesammelt.`}].filter(Boolean); };
-const usGfx = x => `<div class="gfx"><div class="lbl">${x.lbl} · ${x.l.toUpperCase()}</div><div class="row">${av('du',40)}<div class="big" style="font-size:${x.big.length > 5 ? 28 : 44}px">${x.big}</div></div><div class="sc">${x.sub}</div></div>`;
+    big() && {k:'elf', i:'users', t:'10 Plätze gutgemacht', s:`${topName()} · Platz ${KREIS_DU.elf} im Kreis`},
+    {k:'tipp', i:'check', t:`${right} von ${LAST.length} Tipps richtig`, s:`Tippspiel · +${lastTipPts()} Punkte`},
+    {k:'serie', i:'flame', t:`${SER.n} Spieltage in Folge`, s:`Spieltags-Serie · Rekord ${SER.best}`},
+    rk && {k:'album', i:'star', t:`Neuer Rang: ${rk[1]}`, s:`Stadion-Album · ${got} von ${Object.keys(STK).length} Stickern`}].filter(Boolean); };
+const usGfx = x => `<div class="gfx tick-c"><span>${ic(x.i,26)}</span><div><b>${x.t}</b><small>${x.s}</small></div></div>`;
 function usugCard(){
-  const L = USUG().filter(x => !S.usug[x.k]);
+  // Der Spieltag aus dem Check-in steht vorn, solange er nicht geteilt ist
+  const L = [...(S.sk ? [] : [{k:'spieltag', i:'ball', t:`${SKD.s[0]}:${SKD.s[1]} gegen ${CLUBS[SKD.g].s}`, s:'Dein Spieltag · Karte fürs Album'}]), ...USUG().filter(x => !S.usug[x.k])];
   if (!L.length) return '';
-  const i = Math.min(S.usI, L.length - 1), x = L[i], n = L.length;
+  const i = Math.min(S.usI, L.length - 1), x = L[i], n = L.length, sk = x.k === 'spieltag';
   const nav = d => `<button class="ib us-nav" data-act="us-go" data-d="${d}" aria-label="${d < 0 ? 'Vorheriger' : 'Nächster'} Vorschlag"${(d < 0 ? i === 0 : i === n - 1) ? ' disabled' : ''}>${ic('chev',18)}</button>`;
-  return `<section class="card pad"><div class="side-h"><div><p class="eyebrow">Für dich zum Posten</p><h2 class="sec-t">${n === 1 ? 'Du hast was erreicht' : `${n} Erfolge zum Teilen`}</h2></div>
-      ${n > 1 ? `<div class="us-ctl">${nav(-1)}<span>${i + 1} von ${n}</span>${nav(1)}</div>` : ''}</div>
-    <div class="cs us">${usGfx(x)}<p class="cs-t">${esc(x.t)}</p><div class="cs-b"><button class="btn sm" data-act="us-post" data-k="${x.k}">Posten</button><button class="btn sm ghost" data-act="us-x" data-k="${x.k}">Nicht jetzt</button></div></div></section>`;
+  return `<section class="card pad"><div class="side-h" style="align-items:center"><h2 class="sec-t" style="font-size:16px">Für dich zum Posten</h2>
+      ${n > 1 ? `<div class="us-ctl">${nav(-1)}<span>${i + 1}/${n}</span>${nav(1)}</div>` : ''}</div>
+    ${usGfx(x)}${sk ? '<input id="auto-txt" class="auto-in" maxlength="120" placeholder="Ein Satz dazu? Geht auch ohne." aria-label="Ein Satz zu deinem Spieltag">' : ''}
+    <div class="cs-b"><button class="btn sm" data-act="${sk ? 'auto-share' : 'us-post'}" data-k="${x.k}">Posten</button><button class="btn sm ghost" data-act="${sk ? 'auto-skip' : 'us-x'}" data-k="${x.k}">Nicht jetzt</button></div></section>`;
 }
-const uSugPosts = () => USUG().filter(x => S.usug[x.k] === 'posted').map(x => `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>${x.l} · Gerade eben</span></div></div>
-  <div class="pad"><p class="act-d" style="margin-top:12px">${esc(x.t)}</p>${usGfx(x)}</div>${kudosRow({id:'us-' + x.k, kudos:4, com:0, likers:['lena','tobi']})}</article>`).join('');
+const uSugPosts = () => USUG().filter(x => S.usug[x.k] === 'posted').map(x => `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>Gerade eben</span></div></div>
+  <div class="pad">${usGfx(x)}</div>${kudosRow({id:'us-' + x.k, kudos:4, com:0, likers:['lena','tobi']})}</article>`).join('');
 /* ---------- Konzerte statt Tabelle ---------- */
 // st: war (du warst da), weg (verpasst), frei, wenig, aus · fr: Freunde, die dabei waren oder hingehen
 const C_TODAY = '2026-11-28';
@@ -4613,7 +4597,7 @@ const SCREENS = {
     list.splice(5, 0, POSTS.find(p => p.ad));
     const card = postCard;
     const more = S.feedAll ? 0 : Math.max(0, list.length - 6);
-    const posts = list.slice(0, list.length - more).map((p,i) => (top && i < 3 ? `<div class="topw"><p class="toplbl">${ic('trophy',13)} Top-Beitrag in deiner Region</p>${card(p)}</div>` : card(p))
+    const posts = list.slice(0, list.length - more).map((p,i) => card(p)
       + (i === 2 && big() ? `<div class="m-only">${evSugg()}</div>` : '') + (i === 4 && big() ? grpSide('m-only') : '')).join('')
       + (more ? `<button class="btn ghost feed-more" data-act="feed-more">${more} weitere Beiträge</button>` : '');
     if (S.role === 'admin') return `<div class="lay pad">
@@ -4623,7 +4607,7 @@ const SCREENS = {
     </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${composer()}${fbInbox()}${autoDraft()}${S.rbX ? '' : rbTeaser(true)}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>` : ''}${clubAuto()}${usugCard()}${uSugPosts()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${composer()}${usugCard()}${fbInbox()}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>` : ''}${clubAuto()}${uSugPosts()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
   }},
@@ -4790,13 +4774,11 @@ function msCard(id, club, pos){
     </section>`;
 }
 function gratzCard(){
-  const {clubs} = career('wenzel', 'svf', 'Sturm'), d = S.grz, n = grzN();
-  return `<article class="card"><div class="act-h pad">${crest('svf',40)}<div class="who"><b>VfL Mönchberg 1920</b><span>Verein · Meilenstein · Gestern</span></div></div>
-    <div class="pad"><div class="ms-b"><span class="ms-n">1:0</span><div><b>Louis Elter: Tor zum 1:0</b><span>Am Wasen gegen Kirchzell, 18. Minute.</span></div></div>
+  const d = S.grz;
+  return `<article class="card"><div class="act-h pad">${crest('svf',40)}<div class="who"><b>VfL Mönchberg 1920</b><span>Gestern</span></div></div>
+    <div class="pad"><div class="ms-b"><span class="ms-n">1:0</span><div><b><button class="lnk" data-act="pstk" data-id="wenzel" style="font:inherit;color:inherit;text-align:left">Louis Elter trifft gegen Kirchzell</button></b><span>18. Minute · ${grzN()} Fans haben gratuliert</span></div></div>
       ${d ? `<p class="cs-ok">${ic('check',15)} Du hast gratuliert: „${esc(d)}“</p>`
-        : `<p class="cs-w">Gratulieren</p><div class="chips wrap" role="group" aria-label="Glückwunsch wählen">${GRZ_P.map(t => `<button class="chip" data-act="grz" data-t="${t}">${t}</button>`).join('')}</div>`}
-      <p class="sub" style="margin-top:10px">${d ? 'Du, Lena, Kai' : 'Lena, Kai'} und ${n - (d ? 3 : 2)} weitere Fans haben gratuliert. Louis sieht alle Glückwünsche in seinem Spielerprofil.</p>
-      <button class="lnk" data-act="pstk" data-id="wenzel" style="color:var(--you);font-weight:700;margin-top:6px">Karriere von Louis Elter</button></div></article>`;
+        : `<div class="chips wrap" style="margin-top:12px" role="group" aria-label="Glückwunsch wählen">${GRZ_P.map(t => `<button class="chip" data-act="grz" data-t="${t}">${t}</button>`).join('')}</div>`}</div></article>`;
 }
 /* ---------- Spielerfragebogen und Glückwunsch im Spielbericht ---------- */
 // Der Verein schickt bis zu 5 Fragen an eine Mannschaft oder einen Spieler. Antworten gehen ohne Freigabe als „5 Fragen an …“ in Feed und Teamseite.
@@ -5603,8 +5585,7 @@ document.addEventListener('click', e => {
   if (a.startsWith('rb-')){
     const n = RB().length;
     if (a === 'rb-open' || a === 'rb-again') S.story = 0;
-    if (a === 'rb-open') S.rbX = true;
-    else if (a === 'rb-next') S.story = Math.min(n - 1, S.story + 1);
+    if (a === 'rb-next') S.story = Math.min(n - 1, S.story + 1);
     else if (a === 'rb-prev') S.story = Math.max(0, S.story - 1);
     else if (a === 'rb-close') S.story = null;
     else if (a === 'rb-share'){ toast(`Bild für ${b.dataset.l} erstellt`); return; }
@@ -5628,7 +5609,7 @@ document.addEventListener('click', e => {
   if (a === 'ride-ok' || a === 'ride-no'){ const m = S.myRide[S.away], k = b.dataset.k; m.req = m.req.filter(x => x !== k); if (a === 'ride-ok') m.taken.push(k); keepRender();
     toast(a === 'ride-ok' ? `${PEOPLE[k].n.split(' ')[0]} fährt bei dir mit` : 'Anfrage abgelehnt'); return; }
   if (a === 'ride-del'){ delete S.myRide[S.away]; render(); toast('Fahrt abgesagt. Deine Mitfahrer bekommen Bescheid.'); return; }
-  if (a === 'rb-x'){ S.rbX = true; render(); toast('Ausgeblendet. Dein Jahresrückblick bleibt unter „Du“.'); return; }
+
   if (a === 'feed-more'){ S.feedAll = true; render(); return; }
   if (a === 'cs-dest'){ if (CHAT_ONLY.includes(b.dataset.k)) return; const k = b.dataset.k, d = b.dataset.d; S.csDest[k] = {...S.csDest[k], [d]: !csOn(k, d)}; render(); return; }
   if (a === 'auto' && CSUG().some(x => x.k === b.dataset.k)){ const x = CSUG().find(y => y.k === b.dataset.k); S.auto[x.k] = !S.auto[x.k]; if (S.auto[x.k]) csToChat(x); render();
@@ -5767,7 +5748,6 @@ document.addEventListener('click', e => {
   else if (a === 'comment'){ S.sheet = {t:'comments', id:b.dataset.id || 'x'}; render(); setTimeout(() => document.getElementById('cm-in')?.focus(), 280); }
   else if (a === 'follow'){ S.follow[b.dataset.id] = !S.follow[b.dataset.id]; render(); }
   else if (a === 'compose') toast('Kommt bald');
-  else if (a === 'send') toast('Erinnerung geschickt');
   else if (a === 'share'){ S.sheet = {t:'share', id:b.dataset.id}; render(); }
   else if (a === 'share-do'){ S.sheet = null; render(); toast(b.dataset.l === 'Link' ? 'Link kopiert' : `Geteilt über ${b.dataset.l}`); }
   else if (a === 'sheet-bg'){ if (e.target === b){ S.sheet = null; keepRender(); } }
