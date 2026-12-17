@@ -151,6 +151,14 @@ h2,h3{text-wrap:balance}
 .cd{display:inline-block;width:12px;height:16px;border-radius:2px;vertical-align:-3px}
 .cd.y{background:#F2C230}.cd.r{background:#D32F2F}
 .vo-m{padding-top:8px}
+.vo-b{padding:20px 14px 14px;background:var(--bg);border-radius:14px}
+.vo-i{margin:0;text-align:center}.vo-i b{display:block;font-size:16px}
+.vo-i span{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:14px;color:var(--mute)}
+.vo-b .score{background:none;padding:0;margin:22px 0;align-items:start}
+.vo-b .tm{font-size:16px;gap:10px}
+.vo-b .res{height:68px;display:flex;align-items:center}.vo-b .res small{font:600 14px var(--f-body);color:var(--mute)}
+.vo-b .ci-b{width:100%;padding:13px;font-size:18px !important;gap:4px}.vo-b .ci-b small{font-size:13px}
+.vo-ok{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-weight:700;color:var(--good)}.vo-ok small{font:inherit}
 .vo-chat{padding-top:8px}
 .ev-dock{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom,0px));z-index:6;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
 .ev-dock-in{max-width:480px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;padding:8px 10px}
@@ -5467,12 +5475,13 @@ setInterval(() => document.querySelectorAll('.kick-cd').forEach(x => { x.textCon
 const ciFrom = t => hm2m(NOW_HM) - hm2m(t) > 150 ? 'vorbei' : 'ab ' + m2hm(hm2m(t) - 30);
 function voCard(){
   const t = sp().time.split(' · ')[1], ci = checkedIn(), m = matchState(), open = ciOpen(t);
-  let sc = scoreline([sp().h, m.h, m.g, sp().g, sp().venue + ' · 350 m entfernt']);
-  if (!ci) sc = sc.replace(/<div class="res">[\s\S]*?<\/div>/, `<button class="ci-b" data-act="rec-start"${open ? '' : ' disabled'}>${sp().ci === 'qr' ? 'QR-Check-in' : 'Check-in'}${open ? '' : `<small>${ciFrom(t)}</small>`}<small class="kick-cd" aria-live="off">${cdTxt()}</small></button>`);
-  return `<div class="vo-m"><section class="card pad"><div class="live-top">${m.live ? '<span class="pulse"></span>' : ''}${m.st} · ${sp().lg}</div>${sc}
-    <p class="eyebrow" style="margin-top:14px">Zuschauer</p>${zusHTML()}
-    <p class="eyebrow" style="margin-top:14px">Fan-Duell · Check-ins heute</p>${duelBar(fansSvf(), 41, sp().h, sp().g)}
-    <p class="sub" style="margin-top:8px">${ci ? 'Du bist eingecheckt.' : `Check-in ab ${m2hm(hm2m(t) - 30)}.${sp().ci === 'qr' ? ' Per QR-Code am Eingang.' : ''}`}</p>
+  const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`, cd = `<small class="kick-cd" aria-live="off">${cdTxt()}</small>`;
+  const box = `<div class="vo-b"><p class="vo-i"><b>${sp().n} · ${sp().lg} · ${t}</b><span>${ic('pin',15)} ${sp().venue} · 0,4 km</span></p>
+      <div class="score">${tm(sp().h)}<div class="res">${ci ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div>
+      ${ci ? `<p class="vo-ok">${ic('check',18)} Eingecheckt · ${m.live || m.st === 'Abpfiff' ? (m.live ? '<span class="pulse"></span>' : '') + m.st : cd}</p>`
+        : `<button class="ci-b" data-act="rec-start"${open ? '' : ' disabled'}>${sp().ci === 'qr' ? 'QR-Check-in' : 'Check-in'}${open ? cd : `<small>${ciFrom(t)}</small>`}</button>`}</div>`;
+  return `<div class="vo-m"><section class="card pad">${box}
+    <p class="eyebrow" style="margin-top:20px">Fan-Duell · Check-ins heute</p>${duelBar(fansSvf(), 41, sp().h, sp().g)}
     ${ci && S.kasse ? `<a class="k-go" href="#spiel" data-act="go-kasse">${kasseViz(KASSE_P[S.kasse].v, kpc(S.kasse), 40)}<span><b>${KASSE_P[S.kasse].t}</b><small>${eur(S.kHave[S.kasse])} von ${eur(KASSE_P[S.kasse].goal)} · jetzt mitspenden</small></span>${ic('chev',18)}</a>` : ''}
     <div class="gbtns">${ortBtn(sp().venue, 'Platz-Steckbrief: Anfahrt, Parken, Kiosk')}</div></section></div>`;
 }
