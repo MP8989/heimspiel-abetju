@@ -1817,11 +1817,11 @@ const rxRow = id => { const R = (S.rx || {})[id] || [], open = S.rxOpen === id;
   return `<div class="rx">${R.map(e => `<button class="rx-c" data-act="rx" data-id="${id}" data-e="${e}" aria-label="Reaktion ${e} zurücknehmen">${e}</button>`).join('')}<button class="rx-a" data-act="rx-open" data-id="${id}" aria-expanded="${open}" aria-label="Reagieren" title="Reagieren">${ic('plus',14)}</button>${open ? `<div class="rx-p" role="group" aria-label="Reaktion wählen">${rxFrei().map(e => `<button data-act="rx" data-id="${id}" data-e="${e}" aria-pressed="${R.includes(e)}">${e}</button>`).join('')}${besuche('du') < 25 ? '<small>Mehr ab Inventar</small>' : ''}</div>` : ''}</div>`; };
 const darstBody = () => `${[['Version', 'mode', 'm', [['schlank','Schlank'],['gross','Groß']], S.mode, 'Schlank zeigt nur das Wichtigste, Groß alle Funktionen.'],
            ['Design', 'theme', 't', [['hell','Hell'],['dunkel','Dunkel'],['auto','Wie Gerät']], S.theme, 'Dunkel blendet abends unter Flutlicht und in der Halle weniger.']]
-          .map(([l, act, d, opts, cur, h]) => `<div class="set-r"><b>${l}</b><div class="chips" role="group" aria-label="${l}">${opts.map(([v, t]) => `<button class="chip" data-act="${act}" data-${d}="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div></div><p class="sub">${h}</p>`).join('')}
-        <div class="set-r"><b>Deine Rollen</b><button class="btn sm ghost" data-act="rollen-open">Ändern</button></div><p class="sub">${RL.filter(([r]) => hasR(r)).map(x => x[1]).join(', ')}. Danach richtet sich, welche Bereiche die App zeigt.</p>
+          .map(([l, act, d, opts, cur, h]) => `<div class="set-r"><b>${l}</b><div class="chips" role="group" aria-label="${l}">${opts.map(([v, t]) => `<button class="chip" data-act="${act}" data-${d}="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div></div>`).join('')}
+        <div class="set-r"><b>Deine Rollen</b><button class="btn sm ghost" data-act="rollen-open">Ändern</button></div><p class="sub">${RL.filter(([r]) => hasR(r)).map(x => x[1]).join(', ')}</p>
         <div class="set-r"><b>Farbe der App</b></div>
         <div class="chips wrap" role="group" aria-label="Farben" style="margin-top:8px">${[['', 'Heimspiel'], ...CLUBC.map(k => [k, CLUBS[k].s])].map(([k, l]) => `<button class="chip" data-act="clubc" data-k="${k}" aria-pressed="${S.clubC === k}">${k ? crest(k,16) : '<span class="cc-dot"></span>'}${l}</button>`).join('')}</div>
-        <p class="sub">Knöpfe und Markierungen überall in der App. Die Farbe nur für dein Profil stellst du unter „Aussehen“ ein.</p>`;
+        `;
 function rahmenBody(){
   const L = myLook(), v = besuche('du'), sg = siegAktiv('du'), nx = TITEL.find(t => t[0] > v);
   const opt = (t, [id, l, r]) => { const ok = frei('du', r);
@@ -2310,23 +2310,23 @@ const members = g => parseInt(g.sub.replace('.', ''), 10);
 const postCard = p => p.iv ? (big() ? ivTeaser() : '') : p.spende ? (big() ? spendeCard(false) : '') : p.ad ? adCard() : p.gif || p.txt ? gifCard(p) : p.ev ? evCard(p) : p.fdm ? fdmCard(p) : p.club ? clubCard(p) : actCard(p);
 function topEventsScreen(){
   const list = allEv().sort((a,b) => b.ev.int - a.ev.int);
-  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Top-Events in deiner Region</h2><p class="sub">Nach Zahl der Interessierten, die nächsten vier Wochen</p>
+  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Top-Events in deiner Region</h2>
     ${list.map((p,i) => seRow(p, i + 1)).join('')}</section></div>`;
 }
 function topGruppenScreen(){
   const list = NET.gruppen.slice().sort((a,b) => members(b) - members(a));
-  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Top-Gruppen in deiner Region</h2><p class="sub">Nach Mitgliedern</p><a class="btn" href="#gruppe-neu" style="text-align:center;text-decoration:none;margin:12px 0 4px">+ Eigene Gruppe gründen</a>
+  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Top-Gruppen in deiner Region</h2><a class="btn" href="#gruppe-neu" style="text-align:center;text-decoration:none;margin:12px 0 4px">+ Eigene Gruppe gründen</a>
     ${list.map((g,i) => { const on = !!S.follow[g.id];
       return `<div class="sugg"><span class="rk${i === 0 ? ' r1' : ''}">${i + 1}</span>${gthumb(g)}<div class="tx"><b><button class="lnk" data-act="open-grp" data-id="${g.id}">${esc(g.n)}</button></b><span>${g.sub}</span><span class="mut">${g.mut}</span></div>
         <button class="fol" data-act="follow" data-id="${g.id}" aria-pressed="${on}">${on ? ic('check',14) + 'Mitglied' : 'Beitreten'}</button></div>`; }).join('')}</section></div>`;
 }
 function eventsScreen(){
   const order = ['s1','s2','e1','e2','s3'], list = allEv().sort((a,b) => order.indexOf(a.id) - order.indexOf(b.id));
-  return `<div class="stack"><p class="sub pad" style="margin-top:4px">Alle kommenden Events, nach Datum</p>${list.map(p => evCard(p)).join('')}</div>`;
+  return `<div class="stack">${list.map(p => evCard(p)).join('')}</div>`;
 }
 function beitraegeScreen(){
   const own = S.mine ? actCard(S.mine) : '';
-  return `<div class="stack"><p class="sub pad" style="margin-top:4px">Die neuesten zuerst</p>${S.posts.map(textCard).join('')}${own}${POSTS.filter(p => !p.ev && !p.ad).map(postCard).join('')}</div>`;
+  return `<div class="stack">${S.posts.map(textCard).join('')}${own}${POSTS.filter(p => !p.ev && !p.ad).map(postCard).join('')}</div>`;
 }
 /* ---------- Gruppen ---------- */
 const GIMG = [['fanblock','Fanblock'],['bus','Auswärtsbus'],['flutlicht','Flutlicht'],['sonntag','Sportplatz'],['halle','Halle'],['feier','Feier'],['regen','Regenspiel']];
@@ -2349,7 +2349,7 @@ const grpPost = p => `<article class="card"><div class="act-h pad">${av(p.who,40
 const findGrp = id => NET.gruppen.find(g => g.id === id) || NET.gruppen[0];
 function gruppeNeuScreen(){
   const people = Object.keys(PEOPLE).filter(k => k !== 'du'), n = people.filter(k => S.gInv[k]).length;
-  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Neue Gruppe</h2><p class="sub">Für deinen Block, die Tipprunde oder den Auswärtsbus.</p>
+  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Neue Gruppe</h2>
     <div class="form" style="margin-top:14px">
       <label for="g-name">Name der Gruppe<input id="g-name" maxlength="60" placeholder="z. B. Block B Mönchberg" autocomplete="off"></label>
       <label for="g-desc">Beschreibung<textarea id="g-desc" maxlength="500" placeholder="Worum geht es? Wer soll mitmachen? Wann trefft ihr euch?"></textarea></label>
@@ -2357,7 +2357,7 @@ function gruppeNeuScreen(){
       <div><span style="font:600 13px/1 var(--f-body);color:var(--mute)">Titelbild</span><div class="imgsel" role="group" aria-label="Titelbild wählen">${GIMG.map(([k,l]) => `<button class="scn-${k}" data-act="g-img" data-k="${k}" aria-pressed="${S.gImg === k}" aria-label="${l}" title="${l}"></button>`).join('')}</div></div>
       <label for="g-vis">Wer kann beitreten?<select id="g-vis"><option>Öffentlich: alle können beitreten</option><option>Privat: nur mit Einladung</option></select></label>
     </div></section>
-    <section class="card pad"><h2 class="sec-t">Leute einladen</h2><p class="sub">Aus deinem Netzwerk.</p>
+    <section class="card pad"><h2 class="sec-t">Leute einladen</h2>
       <div class="inv" style="margin-top:12px">${people.map(k => `<button data-act="g-inv" data-k="${k}" aria-pressed="${!!S.gInv[k]}">${av(k,26)}${PEOPLE[k].n.split(' ')[0]}${S.gInv[k] ? ' ✓' : ''}</button>`).join('')}</div>
       <button class="btn" style="margin-top:16px" data-act="g-create">Gruppe gründen${n ? ` und ${n} ${n === 1 ? 'Person' : 'Leute'} einladen` : ''}</button></section></div>`;
 }
@@ -2375,7 +2375,7 @@ function gruppeScreen(){
     <section class="card pad"><div class="side-h"><h2 class="sec-t">Beiträge</h2></div>
       <div class="gbtns" style="margin-top:4px"><button class="btn sm" data-act="grp-post" data-id="${g.id}" data-t="1">${ic('ticket',16)} Ticket posten</button><button class="btn sm ghost" data-act="grp-post" data-id="${g.id}">Beitrag schreiben</button></div></section>
     ${S.posts.filter(p => p.aud === 'Gruppe ' + g.n).map(textCard).join('')}${GRP_POSTS.filter(p => p.grp === g.id).map(grpPost).join('')}
-    <section class="card pad"><h2 class="sec-t">Fan-Liga dieser Gruppe</h2><p class="sub">Eigene Wertung aus Elf und Tipps.</p><button class="btn ghost" data-act="open-liga" data-id="${g.id}" style="margin-top:12px">Zur Tabelle</button></section>
+    <section class="card pad"><h2 class="sec-t">Fan-Liga dieser Gruppe</h2><button class="btn ghost" data-act="open-liga" data-id="${g.id}" style="margin-top:12px">Zur Tabelle</button></section>
     <section class="card pad"><h2 class="sec-t">Mitglieder</h2>
       ${mem.map(k => `<div class="mem">${av(k,32)}<b>${k === 'du' ? 'Du' : PEOPLE[k].n}</b>${k === 'du' && g.mine ? '<span class="tag">Admin</span>' : ''}</div>`).join('')}
       ${g.invited.map(k => `<div class="mem">${av(k,32)}<b>${PEOPLE[k].n}</b><span>Eingeladen</span></div>`).join('')}
@@ -2399,13 +2399,13 @@ function elfTab(){
     const k = S.elf.pick, pos = k.replace(/\d/g, ''), cur = S.elf.slots[k], used = Object.values(S.elf.slots);
     const list = PL.filter(x => x.pos === pos && (x.sp || 'fussball') === S.sport).sort((a,b) => (b.seen > 0) - (a.seen > 0) || b.pts - a.pts);
     pick = `<section class="card pad" id="pick"><div class="side-h"><h2 class="sec-t">${POS[pos]} besetzen</h2><button class="lnk" data-act="pick-close" style="color:var(--you);font-weight:600;font-size:13px">Schließen</button></div>
-      <p class="sub">Nur Spieler, die du live gesehen hast.</p>
+      
       ${cur ? `<div class="pick-a"><button class="btn ghost sm" data-act="pick-cap"${S.elf.cap === cur ? ' disabled' : ''}>${S.elf.cap === cur ? 'Ist Kapitän' : 'Zum Kapitän machen'}</button><button class="btn ghost sm" data-act="pick-rm">Aus der Elf nehmen</button></div>` : ''}
       <div style="margin-top:10px">${list.map(x => { const lock = !x.seen, inTeam = used.includes(x.id);
         return `<div class="pk${lock ? ' locked' : ''}">${jer(x)}<div class="tx"><b>${x.n}</b><span>${CLUBS[x.club].s} · ${lock ? `Noch nicht live gesehen. Check dich bei ${CLUBS[x.club].s} ein.` : `${x.seen}× live gesehen`}</span></div><span class="pts">${x.pts}</span>
           <button class="fol" data-act="pick-pl" data-id="${x.id}"${lock || inTeam ? ' disabled' : ''}>${cur === x.id ? 'Steht' : inTeam ? 'In der Elf' : lock ? 'Gesperrt' : 'Aufstellen'}</button></div>`; }).join('')}</div></section>`;
   }
-  return `<section class="card pad"><h2 class="sec-t">Dein Team für Spieltag 19 · ${sp().team}</h2><p class="sub">Aus Spielern, die du live gesehen hast.</p>
+  return `<section class="card pad"><h2 class="sec-t">Dein Team für Spieltag 19 · ${sp().team}</h2>
     <div class="chips" style="margin-top:12px" role="group" aria-label="Aufstellung wählen">${Object.keys(sp().forms).map(f => `<button class="chip" data-act="formation" data-f="${f}" aria-pressed="${S.elf.form === f}">${f}</button>`).join('')}</div>
     <div class="pitch ${S.sport}">${rows.map(r => `<div class="prow">${r.map(slot).join('')}</div>`).join('')}</div>
     ${free ? `<p class="note">Noch ${free} ${free === 1 ? 'Position' : 'Positionen'} frei.</p>` : ''}
@@ -2462,11 +2462,11 @@ function ligenTab(){
   if (id === 'svf'){
     const [a, b] = GDUEL[g];
     extra = `<section class="card pad"><p class="eyebrow">Gruppen-Duell zum Heimspiel · ${gn}</p><h2 class="sec-t">VfL Mönchberg Fans gegen Röllfelder Fanclub</h2>
-      <p class="sub">Gezählt wird der Schnitt pro Mitglied.</p>${duelBar(a, b, 'svf', 'asv')}
+      ${duelBar(a, b, 'svf', 'asv')}
       <p class="note">Bis Sonntag, Abpfiff. Die Sieger kriegen eine Runde am Sportheim.</p></section>`;
   } else if (id !== 'kreis'){
     extra = `<section class="card pad"><p class="eyebrow">Gruppen-Duell</p><h2 class="sec-t">Fordert eine andere Gruppe heraus</h2>
-      <p class="sub">Ein Spieltag, Schnitt pro Mitglied.</p><button class="btn ghost" data-act="grp-duel" style="margin-top:12px">Gruppe herausfordern</button></section>`;
+      <button class="btn ghost" data-act="grp-duel" style="margin-top:12px">Gruppe herausfordern</button></section>`;
   }
   return `<section class="card pad"><p class="eyebrow">Spiel</p><div class="gsel" role="group" aria-label="Spiel wählen" style="grid-template-columns:repeat(${big() ? 3 : 2},1fr)">${GAMES.filter(x => big() || x[0] !== 'elf').map(([k,l]) => `<button data-act="game" data-g="${k}" aria-pressed="${g === k}">${l}</button>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Liga</p><div class="chips wrap" role="group" aria-label="Liga wählen">${L.map(([k,l]) => `<button class="chip" data-act="ligal" data-id="${k}" aria-pressed="${id === k}">${esc(l)}</button>`).join('')}</div>
@@ -2474,7 +2474,7 @@ function ligenTab(){
     <p class="sub">${size === 1 ? 'Bisher spielst nur du. Sobald Eingeladene beitreten, spielen sie hier mit.' : `${size.toLocaleString('de-DE')} Mitspieler${g === 'gesamt' ? (big() ? ' · Elf und Tipps zusammen' : ' · alle Tipps zusammen') : ''}`}</p>${tbl}
     ${id === 'freunde' ? '<button class="lnk" data-act="liga-inv" style="color:var(--you);font-weight:600;font-size:14px;margin-top:10px">+ Freunde einladen</button>' : ''}</section>
     ${extra}
-    ${big() ? `<section class="card pad"><h2 class="sec-t">Eigene Liga</h2><p class="sub">Jede Gruppe hat ihre eigene Liga. Gründe eine für deinen Block oder Stammtisch.</p>
+    ${big() ? `<section class="card pad"><h2 class="sec-t">Eigene Liga</h2>
       <a class="btn ghost" href="#gruppe-neu" style="text-align:center;text-decoration:none;margin-top:12px">Gruppe als Liga gründen</a></section>` : ''}`;
 }
 function tourTab(){
@@ -2482,7 +2482,7 @@ function tourTab(){
   const st = club ? [['Serie', x.run, `${x.run === 1 ? 'Heimspiel' : 'Heimspiele'} in Folge · Rekord ${x.best}`], ['Mit dir gewinnt', x.pc + ' %', `${x.won} ${x.won === 1 ? 'Sieg' : 'Siege'} in ${x.g} Spielen · ohne dich ${x.ohne} %`],
       ['Besuche', x.vis, x.venue], ['Dein Titel', x.titel, 'nach Besuchen bei Heimspielen']]
     : [['Konzerte gesehen', x.vis, `von ${x.of} bisher`], ['Serie', x.run, x.run ? 'Konzerte in Folge' : 'das letzte verpasst'], ['Fan-Kilometer', km(x.km), 'hin und zurück'], ['Nächstes Konzert', x.next ? cDate(x.next[0])[2] : '–', x.next ? x.next[1] : 'gerade keine Termine']];
-  return `<section class="card pad"><p class="eyebrow">Fan-Tour · ${x.n}</p><p class="sub" style="margin-bottom:4px">Gezählt aus deinen Check-ins.</p><div class="tst">${st.map(([l, v, sub]) => `<div><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('')}</div></section>
+  return `<section class="card pad"><p class="eyebrow">Fan-Tour · ${x.n}</p><div class="tst">${st.map(([l, v, sub]) => `<div><span>${l}</span><b>${v}</b><small>${sub}</small></div>`).join('')}</div></section>
     ${club && clubSp(k) === 'fussball' ? tourPlCard(k) : ''}${k === 'svf' ? platzhirschCard() : ''}`;
 }
 // Tippübersicht: Spieltag mit den Tipps aller Freunde; Tipps anderer erst ab Anpfiff sichtbar
@@ -2507,12 +2507,12 @@ function tvSheet(){
     <div class="lg-md"><button class="icon-b" data-act="tv-md" data-d="-1" aria-label="Spieltag zurück"${md <= (k === 'fussball' ? 14 : 1) ? ' disabled' : ''}>‹</button><div><b>${md + 4}. Spieltag</b><span>${k === 'fussball' && md === 15 ? 'Termin noch offen' : lgDate(k, md)}${md === LG_MD ? ' · aktuell' : ''}</span></div><button class="icon-b" data-act="tv-md" data-d="1" aria-label="Spieltag vor"${md >= LG_MD ? ' disabled' : ''}>›</button></div>
     <div class="tv-w"><table class="tvm"><thead><tr><th>Name</th>${M.map(m => `<th>${crest(m.h,16)}${crest(m.g,16)}<span>${CLUBS[m.h].ab}–${CLUBS[m.g].ab}</span><b>${m.r ? `${m.r[0]}:${m.r[1]}` : (m.tm ? m.tm.l.split(' · ')[1] : lgDate(k, md).split(',')[0])}</b></th>`).join('')}<th>Pkt</th></tr></thead><tbody>
       ${R.map(r => `<tr class="${r.p === 'du' ? 'me' : ''}"><td class="tv-n">${av(r.p,22)}<span>${r.p === 'du' ? 'Du' : first(r.p)}</span>${r.sum === top ? ' ' + ic('trophy',13) : ''}</td>${r.T.map(cell).join('')}<td><b>${past ? r.sum : '–'}</b></td></tr>`).join('')}</tbody></table></div>
-    <p class="note">${past ? `Genaues Ergebnis 10, Tordifferenz 7, Tendenz 5 Punkte.` : 'Die Tipps der anderen siehst du ab Anpfiff.'}</p></div>`;
+    </div>`;
 }
 function tippTab(){
   const n = tmS().filter(m => getTip(m.id)).length;
   return `<section class="card pad"><h2 class="sec-t">${sp().n}: Tipps für Spieltag 19</h2>
-    <p class="sub">Tippschluss ist der Anpfiff. ${sp().rule} Ein Joker zählt doppelt.</p>
+    
     <div style="margin-top:6px">${tmS().map(m => { const t = getTip(m.id) || ['',''];
       return `<div class="tr"><div class="tr-m"><span class="tr-t">${crest(m.h,28)}<b>${CLUBS[m.h].s}</b></span>
         <span class="tr-in"><input id="t-${m.id}-h" type="number" min="0" max="99" inputmode="numeric" value="${t[0]}" aria-label="Tore ${CLUBS[m.h].s}"><i>:</i><input id="t-${m.id}-g" type="number" min="0" max="99" inputmode="numeric" value="${t[1]}" aria-label="Tore ${CLUBS[m.g].s}"></span>
@@ -2568,7 +2568,7 @@ function rideScreen(){
       <div class="seats">${my.taken.map(k => av(k,26)).join('')}${Array.from({length:my.seats - my.taken.length}, () => '<span class="seat"></span>').join('')}<em>${my.seats - my.taken.length} von ${my.seats} frei</em></div>
       ${my.req.map(k => `<div class="req">${av(k,32)}<div class="tx"><b>${PEOPLE[k].n}</b> möchte mitfahren</div><button class="btn" data-act="ride-ok" data-k="${k}">Annehmen</button><button class="btn ghost" data-act="ride-no" data-k="${k}">Nein</button></div>`).join('')}
       <div class="pick-a"><button class="btn ghost" data-act="ride-del">Fahrt absagen</button></div></div>`
-    : `<section class="card pad"><h2 class="sec-t">Du fährst selbst?</h2><p class="sub">Spritgeld nur für die Kosten, kein Gewinn.</p>
+    : `<section class="card pad"><h2 class="sec-t">Du fährst selbst?</h2>
       <div class="form" style="margin-top:12px"><label>Abfahrt<select id="ride-from">${FROMS.map(f => `<option>${f}</option>`).join('')}</select></label>
         <label>Uhrzeit<input id="ride-at" type="time" value="12:25"></label>
         <div class="form-l">Freie Plätze<span class="opt">${[1,2,3,4].map(n => `<button class="chip" type="button" data-act="r-seats" data-n="${n}" aria-pressed="${S.rSeats === n}">${n}</button>`).join('')}</span></div>
@@ -2624,9 +2624,9 @@ function stkHTML(x, big){
 function stkSheet(s_){
   const x = STK[s_.id], v = vis(x);
   const nxt = v < 5 ? [v / 5, `Noch ${5 - v} ${5 - v === 1 ? 'Besuch' : 'Besuche'} bis Silber`] : v < 20 ? [v / 20, `Noch ${20 - v} ${20 - v === 1 ? 'Besuch' : 'Besuche'} bis Gold`] : [1, 'Gold. Hier gehörst du zum Inventar.'];
-  const info = !v ? `<p class="note">${x.g ? `${x.c}. Nur mit Check-in.` : `Bei einem Spiel dort einchecken. ${km(x.km)} km von dir.`}</p>`
+  const info = !v ? ``
     : x.g ? `<p class="note">Selten: Nur 6 % haben ihn.</p>`
-    : `<div class="bar"><i style="width:${Math.round(nxt[0] * 100)}%"></i></div><p class="note">${nxt[1]}. Silber gibt es ab 5 Besuchen, Gold ab 20.</p>`;
+    : `<div class="bar"><i style="width:${Math.round(nxt[0] * 100)}%"></i></div><p class="note">${nxt[1]}.</p>`;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Sticker ${x.no}"><div class="grab"></div>
     ${s_.neu ? `<p class="stk-new">${v === 1 ? 'Neuer Sticker!' : 'Sticker verstärkt'}</p>` : ''}
     <div class="stk-big${s_.neu ? ' pop' : ''}">${stkHTML(x, true)}</div>
@@ -2652,7 +2652,7 @@ function gmSheet(s_){
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spielbericht"><div class="grab"></div><h3>Spielbericht</h3>
     ${scoreline([g.h, g.s[0], g.s[1], g.g, `${g.d} · ${g.lg} · ${g.v} · ${g.zu} Zuschauer`])}
     <p class="eyebrow" style="margin-top:16px">Tore</p>${tore || '<p class="note">Keine Tore.</p>'}
-    <p class="eyebrow" style="margin-top:16px">Aufstellung</p><p class="sub">Farbig: schon im Album.</p>
+    <p class="eyebrow" style="margin-top:16px">Aufstellung</p>
     ${xi(g.h)}${xi(g.g)}
     <div class="gbtns" style="justify-content:center"><button class="btn sm ghost" data-act="stk" data-id="${Object.values(STK).find(x => !x.g && x.n === g.v).id}">Zurück zum Stadion</button></div></div>`;
 }
@@ -2695,27 +2695,27 @@ function abzCard(){
     return `<button class="${ok ? 'on' : ''}" data-act="abz-sel" data-k="${b[1]}" aria-pressed="${S.abzSel === b[1]}" aria-label="${b[1]}${ok ? ', erreicht' : ''}"><span class="md">${ic(b[0],18)}${x > 1 ? `<i class="tro-n">${x}×</i>` : ''}</span><small>${b[1].replace(/^(Auswärts|Dran|Platz|Duell|Liga|Tor)/, '$1&shy;')}</small>${!ok && Array.isArray(b[3]) ? `<em>${b[3][0]}/${b[3][1]}</em>` : ''}</button>`; };
   return `<section class="card pad" id="abz"><div class="side-h"><h2 class="sec-t">Abzeichen</h2><span class="abz-n">${n} von ${all.length}</span></div>
     <div class="abz-g">${all.map(medal).join('')}</div>
-    ${sel ? `<p class="abz-d"><b>${sel.b[1]}</b> · ${sel.h}<br>${esc(sel.b[2])}${Array.isArray(sel.b[3]) && !abzGot(sel.b[3]) ? ` Stand: ${sel.b[3][0]} von ${sel.b[3][1]}.` : ''}</p>` : '<p class="note">Tipp auf ein Abzeichen zeigt, wie du es bekommst.</p>'}</section>`;
+    ${sel ? `<p class="abz-d"><b>${sel.b[1]}</b> · ${sel.h}<br>${esc(sel.b[2])}${Array.isArray(sel.b[3]) && !abzGot(sel.b[3]) ? ` Stand: ${sel.b[3][0]} von ${sel.b[3][1]}.` : ''}</p>` : ''}</section>`;
 }
 // Prämien stellt der Verein in der Fangruppe aus, nicht im Profil
 function abzPrCard(){
   const n = abzList().flatMap(g => g[1]).filter(b => abzGot(b[3])).length;
   return `<section class="card pad">${admHead('Abzeichen-Prämien', 'abz')}<h2 class="sec-t">Was es für Abzeichen gibt</h2><p class="sub">15 Abzeichen pro Saison, du hast ${n}.</p>
     <div class="abz-p">${abzPr().map(([k, t]) => `<div class="${n >= k ? 'ok' : ''}"><b>${k}</b><span>${esc(t)}</span>${n >= k ? ic('check',16) : ''}</div>`).join('')}</div>
-    <p class="note">Jede Saison sammelst du neu. Erreichte Prämien zeigst du am Kiosk oder am Eingang vor.</p></section>`;
+    </section>`;
 }
 function abzAdmin(){
-  return `<p class="eyebrow">Abzeichen</p><h3>Prämien für eure Fans</h3><p class="sub">Es gibt 15 Abzeichen pro Saison. Legt fest, was es ab wie vielen gibt.</p>
+  return `<p class="eyebrow">Abzeichen</p><h3>Prämien für eure Fans</h3>
     <div class="form">${abzPr().map(([n, t], i) => `<label for="abz-p${i}">Ab ${n} Abzeichen<input id="abz-p${i}" maxlength="70" value="${esc(t)}"></label>`).join('')}</div>
     <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="abz-save">Speichern</button></div>
-    <p class="note">Keine Geldpreise. Gilt sofort für alle Fans.</p>`;
+    `;
 }
 function serieCard(){
   const x = USUG().find(u => u.k === 'serie'), done = S.usug.serie === 'posted', md0 = LG_MD - SER.last.length;
   return `<section class="card pad"><p class="eyebrow">Spieltags-Serie</p>
     <div class="ser"><div class="ser-n">${ic('flame',44)}<b>${SER.n}</b></div><div><h2 class="sec-t">Spieltage in Folge</h2><p class="sub">Rekord ${SER.best} · zählt mit Check-in oder Tipp</p></div></div>
     <div class="ser-d" role="img" aria-label="Letzte ${SER.last.length} Spieltage, ${SER.last.filter(v => v === 'x').length} davon dabei">${SER.last.map((v, i) => `<span class="${v === 'x' ? 'on' : ''}">${md0 + i + 4}</span>`).join('')}</div>
-    <p class="note">In der Winterpause ruht die Serie und läuft im März weiter. Bei 10 gibt es das Abzeichen „Dranbleiber“.</p>
+    
     ${usGfx(x)}
     <div class="gbtns" style="margin-top:12px">${done ? `<button class="btn sm" disabled>${ic('check',14)} Gepostet</button>` : `<button class="btn sm" data-act="us-post" data-k="serie">${ic('share',16)} Serie posten</button>`}</div></section>`;
 }
@@ -2731,8 +2731,8 @@ function pstkSheet(s_){
   const x = PLD[s_.id], v = x.seen, c = CLUBS[x.club];
   const nxt = v < 5 ? [v / 5, `Noch ${5 - v} ${5 - v === 1 ? 'Spiel' : 'Spiele'} bis Silber`] : v < 10 ? [v / 10, `Noch ${10 - v} ${10 - v === 1 ? 'Spiel' : 'Spiele'} bis Gold`] : [1, 'Gold. Du kennst jeden seiner Laufwege.'];
   const info = !v && plLive(x) ? `<p class="note">Von dir nachgetragen.</p><div class="gbtns"><button class="btn sm ghost" data-act="lv-rm" data-t="spieler" data-k="${x.id}">Wieder ablösen</button></div>`
-    : !v ? `<p class="note">Bei einem Spiel von ${c.s} einchecken, in dem er spielt.</p><div class="gbtns"><button class="btn sm" data-act="lv-pick" data-t="spieler" data-k="${x.id}">${ic('check',16)} Schon live gesehen, einkleben</button></div>`
-    : `<div class="bar"><i style="width:${Math.round(nxt[0] * 100)}%"></i></div><p class="note">${nxt[1]}. Silber gibt es ab 5 Spielen, Gold ab 10. Fan-Liga-Punkte in dieser Saison: ${x.pts}.</p>`;
+    : !v ? `<div class="gbtns"><button class="btn sm" data-act="lv-pick" data-t="spieler" data-k="${x.id}">${ic('check',16)} Schon live gesehen, einkleben</button></div>`
+    : `<div class="bar"><i style="width:${Math.round(nxt[0] * 100)}%"></i></div><p class="note">${nxt[1]}.</p>`;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spieler-Sticker ${x.n}"><div class="grab"></div>
     <div class="stk-big">${pstkHTML(x, true)}</div>
     <h3>${x.n}</h3><p class="sub" style="text-align:center;margin:-6px 0 12px">${POS[x.pos]}, Nr. ${x.nr} · ${c.n} · ${SP[x.sp || 'fussball'].n}</p>${info}
@@ -2753,7 +2753,7 @@ const wapHTML = k => clubSeen(k)
   : `<button class="stk miss wap" data-act="wap" data-k="${k}" aria-label="Wappen ${CLUBS[k].n} fehlt"><span class="art"><span class="no">Wappen</span>${ic('shield', 26)}</span><b>${CLUBS[k].s}</b><small>einmal live sehen</small></button>`;
 function plSection(){
   const k = S.albTeam, pls = PL.filter(x => x.club === k), got = pls.filter(plGot).length, nW = PL_CLUBS.filter(clubSeen).length;
-  return `<section class="card pad"><h2 class="sec-t">Vereine und Spieler · ${nW} von ${PL_CLUBS.length} Wappen</h2><p class="sub">Spieler kleben, wenn sie spielen, während du eingecheckt bist. Früher gesehene trägst du selbst nach.</p>
+  return `<section class="card pad"><h2 class="sec-t">Vereine und Spieler · ${nW} von ${PL_CLUBS.length} Wappen</h2>
     <div class="chips tchips" style="margin-top:12px">${PL_CLUBS.map(c => { const l = PL.filter(x => x.club === c); return `<button class="chip" data-act="alb-team" data-id="${c}" aria-pressed="${k === c}">${crest(c,16)}${CLUBS[c].s} ${l.filter(plGot).length}/${l.length}${clubSeen(c) ? ' ' + ic('star',12) : ''}</button>`; }).join('')}</div>
     <div class="alb-grid">${wapHTML(k)}${pls.map(x => pstkHTML(x)).join('')}</div>
     <p class="note">${got === pls.length ? `Mannschaft komplett! Deine Belohnung: ein Mannschaftsfoto von ${CLUBS[k].s} mit Unterschriften.` : `${got} von ${pls.length} Spielern eingeklebt. Komplett gibt es ein signiertes Mannschaftsfoto.`}</p></section>`;
@@ -2773,7 +2773,7 @@ const FOTO = [
 function fotoAlb(konz){
   const nToday = R.ph + S.posts.filter(x => x.photo).length, L = FOTO.filter(a => !konz || /Konzert/.test(a.s)).map(a => a.today ? {...a, ph:Array.from({length:nToday}, (_, i) => 'ph' + (i % 2))} : a), n = L.reduce((k, a) => k + a.ph.length, 0);
   return `<section class="card pad"><p class="eyebrow">Deine Fotoalben</p><h2 class="sec-t">${L.length} ${L.length === 1 ? 'Event' : 'Events'} · ${n} Fotos</h2>
-      <p class="sub">Fotos vom Event landen automatisch hier.</p></section>
+      </section>
     ${L.map(a => `<section class="card pad"><div class="act-h"><div class="who"><b>${a.t}</b><span>${a.d} · ${a.s} · ${a.ph.length} ${a.ph.length === 1 ? 'Foto' : 'Fotos'}</span></div></div>
       ${a.ph.length ? `<div class="fg">${a.ph.map(c => `<div class="ph ${c}" role="img" aria-label="Foto (Platzhalter)"></div>`).join('')}</div>` : `<p class="note">Noch keine Fotos.</p>`}
       ${a.fr.length ? `<p class="sub" style="display:flex;align-items:center;gap:6px;margin-top:8px"><span class="kudos" style="margin:0"><span class="avs">${a.fr.map(k => av(k,22)).join('')}</span></span>${a.fr.map(first).join(' und ')} ${a.fr.length === 1 ? 'hat' : 'haben'} auch Fotos beigesteuert</p>` : ''}
@@ -2846,7 +2846,7 @@ function sheetHTML(){
     return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${sp().unit} melden"><div class="grab"></div><h3>${sp().clock(s.min)} · ${sp().unit} ${CLUBS[club].s}</h3>
       <p class="sub" style="text-align:center;margin:-6px 0 12px">${sp().who || 'Wer hat getroffen?'}</p>
       <div class="gp">${pl.map(x => `<button data-act="goal-pick" data-n="${x.n}">${jer(x)}${x.n}</button>`).join('')}<button data-act="goal-pick" data-n="${sp().nob || 'Torschütze unbekannt'}">${ic('goal',20)}Weiß ich nicht</button></div>
-      <p class="note">Zählt, wenn zwei weitere Fans bestätigen.</p></div>`;
+      </div>`;
   }
   if (s.t === 'stk') return stkSheet(s);
   if (s.t === 'duel') return duelSheet(s);
@@ -2855,7 +2855,7 @@ function sheetHTML(){
   if (s.t === 'fbst'){ const x = fbList().find(y => y.id === s.id); return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Als Story teilen"><div class="grab"></div><h3>Als Story teilen</h3>
     <img class="fb-st" src="${fbStory(x)}" alt="Story-Bild: ${x.a.length} Fragen an ${esc(fbWho(x).n)}">
     <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="fb-st-save" data-id="${x.id}">${ic('share',16)} Teilen oder speichern</button></div>
-    <p class="note">Hochformat 1080 × 1920 für Instagram, WhatsApp-Status und Facebook-Story.</p></div>`; }
+    </div>`; }
   if (s.t === 'trn') return trSheet(s.k);
   if (s.t === 'fb') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spielerfragebogen"><div class="grab"></div>${fbPost(fbList().find(x => x.id === s.id))}</div>`;
   if (s.t === 'adm') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div class="grab"></div>${ADM[s.k]()}</div>`;
@@ -2872,8 +2872,8 @@ function sheetHTML(){
   if (s.t === 'heft') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Stadionheft"><div class="grab"></div><div class="adm-h"><h3>Stadionheft</h3>${admCog('heft')}</div>${heftHTML(s)}</div>`;
   if (s.t === 'ticket') return ticketSheet(s.id);
   if (s.t === 'spende') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spenden"><div class="grab"></div><h3>${PROJ.t}</h3>
-    <p class="sub" style="text-align:center">Wie viel möchtest du geben?</p><div class="amts">${[5,10,25,50].map(n => `<button data-act="sp-amt" data-n="${n}" aria-pressed="${S.spAmt === n}">${n} €</button>`).join('')}</div>
-    <button class="btn" data-act="sp-do">${S.spAmt} € spenden</button><p class="note">Ab 300 € gibt es eine Spendenquittung. Im Test wird nichts abgebucht.</p></div>`;
+    <div class="amts">${[5,10,25,50].map(n => `<button data-act="sp-amt" data-n="${n}" aria-pressed="${S.spAmt === n}">${n} €</button>`).join('')}</div>
+    <button class="btn" data-act="sp-do">${S.spAmt} € spenden</button><p class="note">Im Test wird nichts abgebucht.</p></div>`;
   if (s.t === 'share') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Teilen"><div class="grab"></div><h3>Teilen</h3>
     <div class="shr">${[['WhatsApp','#25D366','comment'],['Instagram-Story','#C13584','camera'],['In Gruppe','#1B7A3D','users'],['Nachricht','#E8541E','msg']].map(([l,c,i]) => `<button data-act="share-do" data-l="${l}"><span class="ico" style="background:${c}">${ic(i,24)}</span>${l}</button>`).join('')}</div>
     <button class="sh-row" data-act="share-do" data-l="Link">${ic('link',20)}Link kopieren</button></div>`;
@@ -2912,11 +2912,11 @@ function notifScreen(){
     [av('kai',44), '<b>Kai Ostermann</b> hat in <b>VfL Mönchberg Fans</b> kommentiert: „Helfer für den Grill gesucht“', 'Gestern', 0],
     [av('mia',44), '<b>Mia Seitz</b> folgt dir jetzt.', 'Montag', 0]];
   const row = ([pic, t, w, u, a]) => `<div class="nt${u && !S.seenNotif ? ' unread' : ''}">${pic}<div class="tx">${t}<small>${w}</small>${a || ''}</div>${u && !S.seenNotif ? '<span class="ndot" aria-label="neu"></span>' : ''}</div>`;
-  return `<div class="stack">${S.role === 'admin' ? `<section class="card pad">${admHead('Nachricht an Fans', 'push')}<p class="sub">Push an die Fans des Vereins.</p></section>` : ''}${antrN() ? `<a class="card pad nt-antr" href="#antraege"><span class="gpic" style="background:var(--accent)">${ic('uplus',20)}</span><b>Anträge</b><span class="cnt-p">${antrN()} offen</span>${ic('chev',18)}</a>` : ''}<section class="card" style="padding-block:0 4px"><p class="nt-h">Neu</p>${N.filter(n => n[3]).map(row).join('')}<p class="nt-h">Früher</p>${N.filter(n => !n[3]).map(row).join('')}</section></div>`;
+  return `<div class="stack">${S.role === 'admin' ? `<section class="card pad">${admHead('Nachricht an Fans', 'push')}</section>` : ''}${antrN() ? `<a class="card pad nt-antr" href="#antraege"><span class="gpic" style="background:var(--accent)">${ic('uplus',20)}</span><b>Anträge</b><span class="cnt-p">${antrN()} offen</span>${ic('chev',18)}</a>` : ''}<section class="card" style="padding-block:0 4px"><p class="nt-h">Neu</p>${N.filter(n => n[3]).map(row).join('')}<p class="nt-h">Früher</p>${N.filter(n => !n[3]).map(row).join('')}</section></div>`;
 }
 /* ---------- Schlanke Seitenleiste ---------- */
-const slimSide = () => `<section class="card pad"><h2 class="sec-t">Fan-Liga</h2><p class="sub">Tippen und Punkte am Platz sammeln, gegen deine Freunde.</p><a class="btn ghost" href="#liga" style="text-align:center;text-decoration:none;margin-top:12px">Zur Fan-Liga</a></section>
-  <section class="card pad"><h2 class="sec-t">Fanshop</h2><p class="sub">Schal, Shirt und Tasse vom VfL Mönchberg.</p><a class="btn ghost" href="#shop" style="text-align:center;text-decoration:none;margin-top:12px">Zum Fanshop</a></section>`;
+const slimSide = () => `<section class="card pad"><h2 class="sec-t">Fan-Liga</h2><a class="btn ghost" href="#liga" style="text-align:center;text-decoration:none;margin-top:12px">Zur Fan-Liga</a></section>
+  <section class="card pad"><h2 class="sec-t">Fanshop</h2><a class="btn ghost" href="#shop" style="text-align:center;text-decoration:none;margin-top:12px">Zum Fanshop</a></section>`;
 /* ---------- Stadionheft ---------- */
 function heftHTML(m){
   const H = CLUBS[m.h], G = CLUBS[m.g];
@@ -2927,13 +2927,13 @@ function heftHTML(m){
     <div class="hp"><p class="pg">Seite 2 · Grußwort</p><h4>Liebe Fans,</h4><p>heute zählt jede Stimme am Platz. Danke für 120 Zuschauer beim letzten Heimspiel, so viele hatten wir seit Jahren nicht.</p><p>Nach dem Spiel lädt die Jugend zum Glühwein ans Sportheim ein. Der Erlös geht ins neue Flutlicht.</p><p style="font-weight:700">Rainer Huber, 1. Vorsitzender</p></div>
     <div class="hp"><p class="pg">Seite 3 · Aufstellungen</p><h4>So spielen sie heute</h4><div class="lineup"><div><b>${H.s}</b><ol style="list-style:none;padding:0">${side(m.h).map(x => `<li>${x}</li>`).join('')}</ol></div><div><b>${G.s}</b><ol style="list-style:none;padding:0">${side(m.g).map(x => `<li>${x}</li>`).join('')}</ol></div></div><p class="sub" style="margin-top:10px">Vorläufig, Stand Freitag</p></div>
     <div class="hp"><p class="pg">Seite 4 · Tabelle</p><h4>Kreisklasse</h4><table class="lb"><thead><tr><th>#</th><th>Verein</th><th>Pkt.</th></tr></thead><tbody>${tab.map(([k,n],i) => `<tr class="${k === m.h ? 'me' : ''}"><td>${i + 1}</td><td>${crest(k,22)} ${CLUBS[k].s}</td><td>${n}</td></tr>`).join('')}</tbody></table></div>
-    <div class="hp"><p class="pg">Seite 5 · Danke an</p><h4>Unsere Partner</h4><div class="spn"><div>Bäckerei Brunner</div><div>Brauerei Wasenbräu</div><div>Autohaus Lang</div><div>Getränke Pohl</div><div>Sparkasse Franken</div><div>Malerbetrieb Dorn</div></div><p class="sub" style="margin-top:12px">Diese Seite haben 212 Fans gelesen. Die Zahl sehen die Sponsoren in ihrem Bericht.</p></div>
+    <div class="hp"><p class="pg">Seite 5 · Danke an</p><h4>Unsere Partner</h4><div class="spn"><div>Bäckerei Brunner</div><div>Brauerei Wasenbräu</div><div>Autohaus Lang</div><div>Getränke Pohl</div><div>Sparkasse Franken</div><div>Malerbetrieb Dorn</div></div></div>
     <div class="hp"><p class="pg">Seite 6 · Termine</p><h4>Nächste Heimspiele</h4>${(([md, o]) => `<p><b>${lgDate('fussball', md)}, 14:00</b><br>gegen ${CLUBS[o].s}</p>`)(lgNextHome('fussball', 'svf'))}<p><b>Sa, 12. Dez., 18:00</b><br>Weihnachtsfeier am Sportheim</p><p><b>Sa, 19. Dez., 10:00</b><br>Hallenturnier der D-Jugend</p></div>
-  </div><p class="sub" style="text-align:center;margin-top:8px">Zum Blättern seitlich wischen</p>`;
+  </div>`;
 }
 function heftUpCard(){
   return `<section class="card pad"><p class="eyebrow">Stadionheft</p><h2 class="sec-t">Heft zum Heimspiel gegen Röllfeld</h2>
-    <p class="sub">PDF hochladen oder aus der Vorlage erstellen.</p>
+    
     ${S.heftUp ? `<div class="note">${ic('check',16)} ${esc(S.heftUp)} ist online · 212 Mal gelesen</div>` : ''}
     <div class="gbtns"><label class="btn ghost" for="heft-up" style="text-align:center;cursor:pointer">PDF hochladen<input id="heft-up" type="file" accept="application/pdf" hidden></label><button class="btn ghost" data-act="heft" data-h="svf" data-g="asv" data-d="So, 15:00 · Sportplatz am Wasen">Vorschau</button></div></section>`;
 }
@@ -3014,7 +3014,7 @@ function ticketSheet(id){
 function ticketAdmin(){
   return `<section class="card pad"><p class="eyebrow">Karten und Einlass</p><h2 class="sec-t">Dauerkarten und Tageskarten im Handy</h2>
     <div class="elf-tot"><div><span>Dauerkarten</span><b>214</b><span>Saison 2026/27</span></div><div><span>Heute gescannt</span><b>96</b><span>am Eingang</span></div><div><span>Tageskarten</span><b>38</b><span>online, 304 €</span></div></div>
-    <p class="sub" style="margin-top:10px">Jedes Ordner-Handy wird zum Scanner. Gescannt heißt eingecheckt.</p>
+    
     <button class="btn ghost" data-act="scanner" style="margin-top:12px">${ic('ticket',16)} Scanner für den Eingang öffnen</button></section>`;
 }
 const SPON = {
@@ -3038,7 +3038,7 @@ function sponAdmin(){
       <p class="note">${S.sponFile ? `${esc(S.sponFile)} · ` : ''}Querformat, 6 bis 15 Sekunden, ohne Ton.</p>` : ''}
     <div class="spv-f">${sponVid()}</div>
     <p class="cs-w">Wo soll der Sponsor erscheinen?</p><div class="chips wrap" role="group" aria-label="Werbeplätze">${SPON_AT.map(([k, l, i]) => `<button class="chip" data-act="spon-at" data-k="${k}" aria-pressed="${!!S.sponAt[k]}">${ic(i,15)}${l}</button>`).join('')}</div>
-    <p class="note">Im Platz-Chat höchstens einmal zur Halbzeit. Reichweite heute etwa 1.900 Fans, Preisvorschlag 150 € je Spieltag.</p></section>`;
+    </section>`;
 }
 const POLL_T = [
   ['tor', 'Wer schießt das nächste Tor?', ['Louis Elter', 'Marcel Kroll Oliveira', 'Arda Keskin', 'Einer vom Gegner']],
@@ -3053,7 +3053,7 @@ const pollMsg = ([, i, time]) => { const P = S.polls[i], n = P.v.reduce((a, b) =
     ${P.mine == null && P.open ? `<div class="poll-o">${P.o.map((o, j) => `<button class="pill" data-act="poll-v" data-p="${i}" data-i="${j}">${esc(o)}</button>`).join('')}</div>` : pollRes(P)}
     <small>${time} · ${n} ${n === 1 ? 'Stimme' : 'Stimmen'}${P.open ? ' · läuft' : ' · beendet'}</small></div></div>`; };
 const sdsAdmin = () => `<section class="card pad"><p class="eyebrow">Spieler des Spiels</p><h2 class="sec-t">Abstimmung „Wer war heute der Beste?“</h2>
-  <p class="sub">Für alle eingecheckten Fans. Das Ergebnis kommt auf die Spieltagsgrafik.</p>
+  
   <div class="tg-row"><div><b>Abstimmung läuft</b><span>${S.sdsOn ? 'Fans können abstimmen' : 'Nicht gestartet, auf der Spielseite unsichtbar'}</span></div><button class="tg" role="switch" aria-checked="${S.sdsOn}" data-act="sds-on" aria-label="Abstimmung Spieler des Spiels"><i></i></button></div></section>`;
 function pollAdmin(){
   const P = S.polls.slice(-1)[0];
@@ -3080,7 +3080,7 @@ function wandCard(){
   const P = S.polls.slice(-1)[0], L = [...(P && P.wand ? [{k:'poll', l:P.open ? 'Umfrage · jetzt abstimmen' : 'Umfrage · Ergebnis', m:'poll', t:P.q}] : []),
     ...CSUG().filter(x => ['auto','posted'].includes(csState(x)) && csOn(x.k, 'wand')),
     ...(S.sponAt.wand ? [{k:'spon', l:'Sponsor des Spieltags', m:'spon', t:sponMsgT()}] : [])];
-  if (!L.length) return `<section class="card pad"><p class="eyebrow">Leinwand am Platz</p><h2 class="sec-t">Noch nichts auf der Leinwand</h2><p class="sub">Schickt einen Vorschlag mit dem Ziel „Leinwand“, dann läuft er hier.</p></section>`;
+  if (!L.length) return `<section class="card pad"><p class="eyebrow">Leinwand am Platz</p><h2 class="sec-t">Noch nichts auf der Leinwand</h2></section>`;
   const i = S.wandI % L.length, x = L[i];
   const media = x.m === 'poll' ? `<div class="w-poll">${pollRes(P)}</div>` : x.m === 'spon' ? sponVid() : x.m === 'gif' ? GIF_SVG : x.m === 'foto' ? '<div class="ph ph1 w-ph" role="img" aria-label="Fan-Foto (Platzhalter)"></div>'
     : x.m === 'kasse' ? `<div class="w-k">${kasseViz('glas', kpc('bier'), 110)}<b>${eur(S.kHave.bier)}</b><span>von ${eur(KASSE_P.bier.goal)}</span></div>` : csMedia(x);
@@ -3094,7 +3094,7 @@ const csState = x => S.auto[x.k] ? 'auto' : S.csug[x.k];
 function cSugAdmin(){
   const L = CSUG(), open = L.filter(x => !csState(x)).length;
   return `<section class="card pad"><p class="eyebrow">Post-Vorschläge · Letztes und heutiges Spiel</p><h2 class="sec-t">${open ? `${open} ${open === 1 ? 'Highlight wartet' : 'Highlights warten'} auf euch` : 'Alle Highlights sind raus'}</h2>
-    <p class="sub">Die App schreibt vor, ihr postet mit einem Tipp.</p>
+    
     ${L.map(x => { const st = csState(x); if (st === 'gone') return '';
       return `<div class="cs"><div class="cs-h"><b>${x.l}</b><span>${x.when} · erreicht etwa ${x.reach.toLocaleString('de-DE')} Fans</span></div>
         ${S.csEdit === x.k ? `<textarea id="cs-txt" class="cs-in" rows="3" aria-label="Text für ${x.l}">${esc(csTxt(x))}</textarea>` : `<p class="cs-t">${esc(csTxt(x))}</p>`}
@@ -3112,7 +3112,7 @@ function cSugPosts(){
 }
 function socialCard(){
   return `<section class="card pad"><p class="eyebrow">Social Media automatisch</p><h2 class="sec-t">Posts, ohne dass jemand tippen muss</h2>
-    <p class="sub">Ihr legt nur fest, was wohin geht.</p>
+    
     <div style="margin-top:8px">${AUTO.map(([k,t,w]) => `<div class="tg-row"><div><b>${t}</b><span>${w}</span></div><button class="tg" role="switch" aria-checked="${!!S.auto[k]}" data-act="auto" data-k="${k}" aria-label="${t}"><i></i></button></div>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Kanäle</p><div class="chips" style="flex-wrap:wrap">${[['ig','Instagram'],['fb','Facebook'],['wa','WhatsApp-Kanal'],['web','Vereinswebsite']].map(([k,l]) => `<button class="chip" data-act="chan" data-k="${k}" aria-pressed="${!!S.chan[k]}">${l}</button>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">So sieht der nächste Post aus</p>
@@ -3125,7 +3125,7 @@ function ivCard(){
   const list = IVQ.concat(S.ivq).map((q,i) => [...q, i]).map(q => [q[0], q[1], q[2] + (S.ivv[q[3]] ? 1 : 0), q[3]]).sort((a,b) => b[2] - a[2]);
   return `<section class="card pad" id="iv"><p class="eyebrow">Live-Fragerunde · Mittwoch, 19:00</p>
     <div class="iv-v scn-flutlicht"><span class="livebadge"><i></i>LIVE MI 19:00</span>${ini('Louis Elter','#1B7A3D',64)}</div>
-    <h2 class="sec-t">Louis Elter beantwortet eure Fragen</h2><p class="sub">20 Minuten Video, frag ihn alles: Training, Kabine, Vorbilder, Lieblingsessen. Die Fragen mit den meisten Stimmen kommen dran.</p>
+    <h2 class="sec-t">Louis Elter beantwortet eure Fragen</h2>
     <div style="margin-top:8px">${list.map(([k,t,n,i]) => `<div class="ivq"><div class="tx">${esc(t)}<span>${k === 'du' ? 'Deine Frage' : PEOPLE[k].n}</span></div><button class="upv" data-act="iv-up" data-i="${i}" aria-pressed="${!!S.ivv[i]}" aria-label="Frage unterstützen">${ic('thumb',14)}${n}</button></div>`).join('')}</div>
     <form class="chat-f" id="iv-form"><input id="iv-in" placeholder="Deine Frage an Louis" maxlength="140" autocomplete="off" aria-label="Frage stellen"><button class="btn" type="submit">Fragen</button></form>
     <button class="btn ghost" style="margin-top:10px" data-act="iv-remind">${ic('bell',16)} Erinnern, wenn es losgeht</button></section>`;
@@ -3151,7 +3151,7 @@ function spendeCard(club){
   const have = PROJ.have + S.donated, pc = Math.min(100, Math.round(have / PROJ.goal * 100));
   return `<section class="card pad"><div class="act-h">${crest('svf',40)}<div class="who"><b>${club ? 'Euer Spendenprojekt' : 'VfL Mönchberg 1920'}</b><span>${club ? 'Läuft noch ' + PROJ.days + ' Tage' : 'Spendenprojekt · noch ' + PROJ.days + ' Tage'}</span></div></div>
     <h2 class="sec-t" style="margin-top:12px">${PROJ.t}</h2><div class="proj-img scn-flutlicht"></div>
-    <p class="sub">Damit wir auch im Winter abends trainieren und Flutlichtspiele zeigen können. Jeder Euro geht direkt an den Verein.</p>
+    
     <div class="pbar"><i style="width:${pc}%"></i></div><div class="pnum"><span><b>${eur(have)}</b> von ${eur(PROJ.goal)}</span><span>${PROJ.backers + (S.donated ? 1 : 0)} Unterstützer</span></div>
     ${club ? '<button class="btn ghost" style="margin-top:12px" data-act="proj-edit">Projekt bearbeiten</button>' : `<button class="btn" style="margin-top:12px" data-act="spende">${S.donated ? 'Nochmal unterstützen' : 'Unterstützen'}</button>`}</section>`;
 }
@@ -3172,7 +3172,7 @@ function evSheet(s){
     <div class="form" style="margin-top:12px"><label for="ev-name">${who}<input id="ev-name" list="ev-pl" placeholder="Name eingeben, z. B. ${PL.find(x => x.club === club) ? PL.find(x => x.club === club).n : 'Nachname'}" autocomplete="off" maxlength="40"></label>
       <datalist id="ev-pl">${PL.filter(x => x.club === club).map(x => `<option value="${x.n}">`).join('')}</datalist>
       <button class="btn" data-act="ev-send">Melden · ${sp().clock(s.min)}</button></div>
-    <p class="note">Die Spielminute (${sp().clock(s.min)}) trägt die App ein. Kein Name? Einfach so melden.</p></div>`;
+    </div>`;
 }
 const repList = () => `<div class="reps">
   ${S.reports.map(r => `<div class="rp${r.ok ? ' ok' : ''}">${crest(r.side === 'h' ? r.hk : r.gk, 26)}<div class="tx"><b>${r.cl} · ${r.u} ${CLUBS[r.side === 'h' ? r.hk : r.gk].ab} · ${esc(r.n)}</b><span>${r.ok ? 'Bestätigt von 3 Fans, steht im Liveticker' : `Wartet auf Bestätigung (${r.conf} von 3)`}</span></div>${r.ok ? '<span class="pts">+3</span>' : `<span class="dots">${[1,2,3].map(i => `<i class="${i <= r.conf ? 'on' : ''}"></i>`).join('')}</span>`}</div>`).join('')}</div>`;
@@ -3187,7 +3187,7 @@ const LIVES = [
   ['Romario Haumer','#1B7A3D','Mittelfeld, Nr. 10 · VfL Mönchberg','So, 20:00','Vom Jugendspieler zum Kapitän'],
   ['Emre Arslan','#B3202A','Sturm, Nr. 7 · TSV Röllfeld','Di, 19:30','Derby-Gerüchte und Auswärtsfahrten']];
 function liveScreen(){
-  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Live mit Spielern</h2><p class="sub">Fragerunden per Video. Stell vorher deine Frage.</p></section>
+  return `<div class="stack"><section class="card pad"><h2 class="sec-t">Live mit Spielern</h2></section>
     ${ivCard()}
     <section class="card pad"><h2 class="sec-t">Demnächst live</h2>
       ${LIVES.map(([n,c,r,w,t]) => `<div class="sr">${ini(n,c,44)}<div class="tx"><b>${n}</b><span>${w} · ${t}</span><span>${r}</span></div><button class="fol" data-act="live-remind" data-n="${n}" data-w="${w}">${ic('bell',14)}Erinnern</button></div>`).join('')}</section>
@@ -3287,11 +3287,11 @@ function kasseCard(){
     <div class="k-row">${kasseViz(P.v, pc)}<div class="k-tx"><b>${eur(S.kHave[k])}</b><span>von ${eur(P.goal)} · ${S.kBy[k]} Fans haben gespendet</span><p class="sub">${P.d}</p></div></div>
     ${pc >= 1 ? `<p class="note">${P.v === 'glas' ? 'Das Glas ist voll!' : 'Ziel erreicht!'} Die Mannschaft sagt Danke.</p>` : ''}
     <div class="amts k-amts">${[2,5,10,20].map(n => `<button data-act="k-give" data-n="${n}">${n} €</button>`).join('')}</div>
-    <p class="sub">Jede Spende erscheint im Platz-Chat. Im Test wird nichts abgebucht.</p></section>`;
+    <p class="sub">Im Test wird nichts abgebucht.</p></section>`;
 }
 function kasseAdmin(){
   return `<section class="card pad"><p class="eyebrow">Spendenaktion beim Spiel</p><h2 class="sec-t">Wofür sammelt ihr beim Heimspiel?</h2>
-    <p class="sub">Jede Spende erscheint im Platz-Chat.</p>
+    
     <div class="k-pre">${Object.entries(KASSE_P).map(([k, x]) => `<button class="k-opt" data-act="k-set" data-k="${k}" aria-pressed="${S.kasse === k}">${kasseViz(x.v, kpc(k), 40)}<span><b>${x.t}</b><small>Ziel ${eur(x.goal)} · ${eur(S.kHave[k])} gesammelt</small></span></button>`).join('')}
       <button class="k-opt" data-act="k-set" data-k="" aria-pressed="${!S.kasse}"><span class="k-off">–</span><span><b>Keine Aktion</b><small>Beim Spiel wird nicht gesammelt</small></span></button></div>
     </section>`;
@@ -3320,7 +3320,7 @@ const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${S.c
       <div class="seg s3" role="tablist" aria-label="Chat filtern" style="margin-top:8px">${[['alle','Alle'],['heim', CLUBS[sp().h].ab + '-Fans'],['gast', CLUBS[sp().g].ab + '-Fans']].map(([k, l]) => `<button role="tab" aria-selected="${S.chatF === k}" data-act="chat-f" data-k="${k}">${l}</button>`).join('')}</div>
       ${(C => `${C.length > 6 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 6} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 6 ? tipMsg() + (S.sponAt.chat && S.chatF !== 'gast' ? sponMsg() : '') : ''}${(S.chatAll ? C : C.slice(-6)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
       <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? 'Als Verein an alle am Platz schreiben' : 'Nachricht an alle am Platz'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
-      <p class="sub" style="margin-top:8px">Beleidigungen lange drücken und melden.</p></section>`;
+      </section>`;
 function spielScreen(){
   const m = matchState(), ci = checkedIn();
   const total = sdsList().reduce((s, p) => s + p[2], 0) + (S.vote != null ? 1 : 0);
@@ -3336,9 +3336,9 @@ function spielScreen(){
       ${duelBar(fansSvf(), 41, sp().h, sp().g)}
       <p class="sub" style="margin-top:8px">Saison: ${CLUBS[sp().h].s} 1.284, ${CLUBS[sp().g].s} 1.102 Check-ins.</p></section>
     ${(S.sdsOn && S.vote == null) || S.role === 'admin' ? `<section class="card pad">${admHead('Spieler des Spiels', 'sds')}<h2 class="sec-t">Wer war heute der Beste?</h2>
-      ${S.sdsOn ? `<p class="sub">Der Sieger kommt auf die Spieltagsgrafik.</p>${S.vote == null ? vote : '<p class="note">Du hast schon abgestimmt.</p>'}` : '<p class="note">Noch nicht gestartet.</p>'}</section>` : ''}
+      ${S.sdsOn ? `${S.vote == null ? vote : '<p class="note">Du hast schon abgestimmt.</p>'}` : '<p class="note">Noch nicht gestartet.</p>'}</section>` : ''}
     ${S.reports.some(r => r.ok) ? tickerCard() : ''}
-    ${S.role === 'admin' ? `<section class="card pad">${admHead('Leinwand am Platz', 'wand')}<p class="sub">Umfrage, Highlights und Sponsor.</p></section>` : ''}
+    ${S.role === 'admin' ? `<section class="card pad">${admHead('Leinwand am Platz', 'wand')}</section>` : ''}
     ${kasseCard()}
     ${big() ? chatCard() : ''}
   </div>`;
@@ -3374,7 +3374,7 @@ function shopScreen(){
     <div class="chips" style="margin-top:12px" role="group" aria-label="Ansicht wählen">${[['fan','Fan-Ansicht'],['verein','Vereins-Ansicht']].map(([k,l]) => `<button class="chip" data-act="shopview" data-v="${k}" aria-pressed="${S.shopView === k}">${l}</button>`).join('')}</div></section>`;
   if (S.shopView === 'fan') return `<div class="stack">${head}
     <section class="card" style="overflow:hidden">${prodImg('shirt', '1920').replace('class="pimg"', 'class="pimg big"')}<div class="pad"><p class="eyebrow">Nur bis Sonntag</p>
-      <h2 class="sec-t">Wasen-Shirt</h2><p class="sub">Grün-weiß, mit Wappen und Gründungsjahr 1920.</p>
+      <h2 class="sec-t">Wasen-Shirt</h2>
       <div class="live-f"><span class="pz pz-l">${eur(24.9)}</span><button class="join" data-act="cart" data-n="Wasen-Shirt" data-p="24.9">In den Warenkorb</button></div></div></section>
     <section class="card pad"><p class="eyebrow">Nur für Stammfans</p>
       <div class="prod lock">${prodImg('schal')}<div><b>Stammfan-Schal</b><span>Kaufbar ab 10 Besuchen am Wasen. Du hast ${v}.</span><div class="bar"><i style="width:${v * 10}%"></i></div><span class="pz">${eur(22.9)}</span></div></div></section>
@@ -3426,7 +3426,7 @@ function clubAuto(){
 function cAutoAdmin(){
   const prev = S.cAuto === 'frei' && !S.cAutoOk;
   return `<section class="card pad"><p class="eyebrow">Ergebnisse in der App</p><h2 class="sec-t">Alle Mannschaften, ein Beitrag</h2>
-    <p class="sub">Nach dem letzten Spiel des Wochenendes postet die App alle Ergebnisse des Vereins.</p>
+    
     <div class="chips" role="group" aria-label="Automatik" style="margin-top:12px">${[['voll','Vollautomatisch'],['frei','Mit Freigabe'],['aus','Aus']].map(([v, l]) => `<button class="chip" data-act="cauto" data-v="${v}" aria-pressed="${S.cAuto === v}">${l}</button>`).join('')}</div>
     ${prev ? `<div class="auto-prev">${resBlock()}</div><button class="btn" data-act="cauto-ok" style="margin-top:12px">Freigeben und posten</button>`
       : `<p class="note">${S.cAuto === 'aus' ? 'Aus. Ergebnisse postet der Verein dann von Hand.' : S.cAuto === 'frei' ? 'Freigegeben. Der Beitrag steht im Feed.' : 'Läuft. Der letzte Beitrag ging am Sonntag um 21:00 raus.'}</p>`}</section>`;
@@ -3482,10 +3482,10 @@ function hevForm(){
 }
 const helferAdmin = () => { const open = DIENSTE.map(dienst).reduce((n, d) => n + Math.max(0, d.free), 0);
   return `<section class="card pad"><p class="eyebrow">Helferliste · ${HELF_SPIEL}</p><h2 class="sec-t">${open ? `${open} ${open === 1 ? 'Helfer fehlt' : 'Helfer fehlen'} noch` : 'Alle Schichten besetzt'}</h2>
-    <p class="sub">Fans tragen sich auf der Vereinsseite selbst ein.</p>${helferRows(true)}
+    ${helferRows(true)}
     <p class="eyebrow" style="margin-top:16px">Helfer der Saison · bestätigte Stunden</p>
     ${[['kai',31], ['lena',18], ['du',hstSum('ok')], ['tobi',12], ['mia',9]].sort((x, y) => y[1] - x[1]).map(([k, h], i) => `<div class="tl"><b style="width:18px">${i + 1}.</b>${av(k,28)}<div class="tx"><b>${k === 'du' ? 'Du' : PEOPLE[k].n}</b></div><b>${h} Std.</b></div>`).join('')}
-    ${open ? `<button class="btn" style="margin-top:12px" data-act="helfer">Fehlende Helfer anfragen</button><p class="sub" style="margin-top:8px">Nur an Fans mit „Ich helfe gern“, zurzeit 34.</p>` : ''}</section>`; };
+    ${open ? `<button class="btn" style="margin-top:12px" data-act="helfer">Fehlende Helfer anfragen</button>` : ''}</section>`; };
 const clubSp = c => Object.keys(LG).find(k => LG[k].t.includes(c));
 const myClubs = () => ['svf', ...NET.vereine.map(x => x.k).filter(k => S.follow[k])];
 function myBar(){
@@ -3533,7 +3533,7 @@ function clubScreen(){
         const ad = x => ['1','2'].includes(x), main = ([e]) => ad(T[0]) ? ad(e.tm) : e.tm === T[0], jug = L.filter(x => !main(x) && !ad(x[0].tm));
         return L.filter(main).map(row).join('') + (jug.length ? `<details class="ev-old"><summary>${ic('chev',16)} Jugendspiele (${jug.length})</summary>${jug.map(row).join('')}</details>` : ''); })()}
       <div class="ev"><div class="date"><small>DEZ</small><b>12</b></div><div class="tx"><b>Jahreshauptversammlung</b><span>Sportheim am Wasen · 19:30 · für alle Mitglieder</span></div></div></section>`}
-    ${helf && ct === 'mit' ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}<p class="sub">Jede Schicht zählt als Helferstunden. Dazu gibt es eine Bratwurst.</p>${helferRows(false)}
+    ${helf && ct === 'mit' ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}${helferRows(false)}
       ${HEV.length ? `<p class="eyebrow" style="margin-top:16px">Weitere Helfer-Einsätze</p>${hevRows(false)}` : ''}
       ${S.role === 'admin' ? '<button class="btn ghost" style="margin-top:12px" data-act="adm" data-k="helfer">+ Helfer-Event einstellen</button>' : ''}
       <button class="lnk-r" data-act="pf-all" data-k="helfC" aria-expanded="${!!S.pfAll.helfC}">${ic('check',16)} Deine Helferstunden: ${hstSum('ok')} Std. bestätigt${S.hstReq.length ? ` · ${S.hstReq.length} Anfrage zum Bestätigen` : ''}</button></section>${S.pfAll.helfC ? helfCard() : ''}` : ''}
@@ -3559,7 +3559,7 @@ function vereinScreen(){
       <table class="pt"><tbody>
         <tr><td>Anteil an 4 Sponsorenpaketen (50 %)</td><td>${eur(spons)}</td></tr>
       </tbody></table>
-      <p class="sub" style="margin-top:8px">Mehr Fans in der App heben den Preis der Sponsorenpakete.</p>
+      
       <button class="btn ghost" style="margin-top:12px" data-act="spons-rep">Monatsbericht an Sponsoren schicken</button></section>
     <section class="card pad"><p class="eyebrow">Fan-Tabelle Kreisklasse</p><h2 class="sec-t">Check-ins pro Heimspiel</h2>
       <table class="lb"><thead><tr><th>#</th><th>Verein</th><th>Check-ins</th></tr></thead><tbody>
@@ -3567,7 +3567,7 @@ function vereinScreen(){
       </tbody></table>
       <div class="note">${rank === 1 ? 'Ihr führt die Fan-Tabelle an.' : `Noch ${lead - ci + 1} Check-ins pro Spiel bis Platz 1.`} Der Fan-Meister bekommt zum Saisonende einen Trikotsatz für die erste Mannschaft, gestiftet von Brauerei Wasenbräu.</div></section>
     ${big() ? `<section class="card pad"><p class="eyebrow">Mitglieder gewinnen</p><h2 class="sec-t">38 Stammfans sind noch kein Mitglied</h2>
-      <p class="sub">Fünfmal oder öfter da gewesen.</p>
+      
       <button class="btn ghost" style="margin-top:12px" data-act="mitglied">Einladung senden</button></section>` : ''}
     ${big() ? spendeCard(true) : ''}
     <section class="card pad"><p class="eyebrow">Für den Spieltag</p><h2 class="sec-t">QR-Plakat und Ansagetext</h2>
@@ -3597,7 +3597,7 @@ function fansCard(){
     ${T('Check-ins am Platz', ci[5], `<svg class="spark" viewBox="0 0 208 48" role="img" aria-label="Letzte 6 Heimspiele: ${ci.join(', ')}"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>Letzte 6 Heimspiele, Tendenz steigend.`, '<a class="btn sm ghost" href="#verein">Fan-Tabelle</a>')}
     ${T('Stammfans ohne Mitgliedschaft', '38', 'Waren fünfmal oder öfter da.', '<button class="btn sm ghost" data-act="mitglied">Zur Mitgliedschaft einladen</button>')}
     ${T('Sponsor-Reichweite', '1.240', `Fans haben ${spn().n} diesen Monat gesehen.`, '<button class="btn sm ghost" data-act="spons-rep">Bericht an Sponsor</button>')}
-  </div><p class="sub" style="margin-top:12px">Nur Summen. Namen seht ihr nur von Fans, die zugestimmt haben. <a class="lnk" href="#verein">Alle Zahlen</a></p></section>`;
+  </div></section>`;
 }
 const ini = (n, c, s=40) => `<span class="av" style="--s:${s}px;background-color:${c}" aria-hidden="true">${n.split(' ').map(w => w[0]).join('').slice(0,2)}</span>`;
 const textCard = p => `<article class="card">
@@ -3632,7 +3632,7 @@ function postScreen(){
     </div>
     <button class="btn" style="margin-top:16px" data-act="p-send">Posten</button>
   </section>
-  <section class="card pad"><p class="sub">Mit @ erwähnst du Fans, Spieler und Vereine.</p></section></div>`;
+  <section class="card pad"></section></div>`;
 }
 const NET = {
   vereine:[
@@ -3680,7 +3680,7 @@ function netzScreen(){
     </section>
     <section class="card pad">
       <div class="chips" role="group" aria-label="Kategorie wählen">${cats.map(([k,l]) => `<button class="chip" data-act="netcat" data-c="${k}" aria-pressed="${S.netCat === k}">${l}</button>`).join('')}</div>
-      <p class="sub" style="margin-top:12px">${intro}</p>
+      
       <div class="ngrid">${NET[S.netCat].map(ncard).join('')}</div>
     </section>
   </div>`;
@@ -3708,7 +3708,7 @@ function ciStart(){
 }
 function platzhirschCard(){
     const v = hangVisits(), lead = 9, rows = [['lena',9],['du',v],['tobi',6],['mia',5],['jonas',4]].sort((a,b) => b[1]-a[1]);
-  return `<section class="card pad"><p class="eyebrow">Platzhirsch</p><h2 class="sec-t">Sportplatz am Wasen</h2><p class="sub">Wer war in den letzten 90 Tagen am häufigsten da?</p>
+  return `<section class="card pad"><p class="eyebrow">Platzhirsch</p><h2 class="sec-t">Sportplatz am Wasen</h2>
         <table class="lb"><thead><tr><th>#</th><th>Fan</th><th>Besuche</th></tr></thead><tbody>
         ${rows.map(([k,n],i) => `<tr class="${k==='du'?'me':''}"><td>${i+1}</td><td>${av(k,28)} ${k==='du'?'Du':PEOPLE[k].n}${n===lead && i===0 ? ` <span class="crown">${ic('crown',16)}</span>` : ''}</td><td>${n}</td></tr>`).join('')}
         </tbody></table>
@@ -3807,12 +3807,12 @@ function antrScreen(){
       ${fok.length ? `<p class="note">${fok.map(first).join(', ')} ${fok.length === 1 ? 'ist' : 'sind'} jetzt mit dir befreundet und ${fok.length === 1 ? 'erscheint' : 'erscheinen'} in deinen Freunde-Tabellen.</p>` : ''}</section>
     <section class="card pad"><p class="eyebrow">Von dir</p><h2 class="sec-t">${fout.length ? `${fout.length} ${fout.length === 1 ? 'Anfrage wartet' : 'Anfragen warten'}` : 'Keine gesendeten Anfragen'}</h2>
       ${fout.map(k => fRow(k, `<div class="pick-a"><button class="btn ghost" data-act="fr-no" data-k="${k}">Zurückziehen</button></div>`)).join('<hr class="hr">')}
-      <p class="sub" style="margin-top:10px">Wer ablehnt, wird nicht benachrichtigt. Freunde sehen deine Check-ins und tauchen in den Tabellen auf.</p></section></div>`;
+      </section></div>`;
   return `<div class="stack"><section class="card pad">${seg}</section>
     <section class="card pad"><p class="eyebrow">An dich</p><h2 class="sec-t">${din.length ? `${din.length} ${din.length === 1 ? 'Herausforderung' : 'Herausforderungen'}` : 'Keine offenen Herausforderungen'}</h2>${din.map(duelCard).join('')}</section>
     <section class="card pad"><p class="eyebrow">Von dir</p><h2 class="sec-t">${dout.length ? `${dout.length} ${dout.length === 1 ? 'wartet' : 'warten'} auf Antwort` : 'Keine offenen Herausforderungen'}</h2>${dout.map(duelCard).join('')}
       <button class="btn" style="margin-top:14px" data-act="duel-new">${ic('plus',18)} Herausfordern</button>
-      <p class="sub" style="margin-top:10px">Laufende und beendete Duelle findest du in der Arena.</p></section></div>`;
+      </section></div>`;
 }
 const duelTile = konz => { const D = S.duels.filter(d => !!d.konz === !!konz), inv = D.filter(d => d.st === 'in').length, run = D.filter(d => d.st === 'run').length;
   return [inv && `${inv} ${inv === 1 ? 'neue Einladung' : 'neue Einladungen'}`, run && `${run} ${run === 1 ? 'läuft' : 'laufen'}`].filter(Boolean).join(' · ') || 'Fordere jemanden heraus'; };
@@ -3820,7 +3820,7 @@ const duelScreen = () => `<div class="stack">${arenaSel(false)}${duelSection(aCa
 function duelSection(konz){
   const ord = {in:0, run:1, out:2, done:3}, D = S.duels.filter(d => !!d.konz === !!konz), list = D.slice().sort((a, b) => ord[a.st] - ord[b.st]), n = D.filter(d => d.st === 'run').length, nd = konz && nextDate(ARTISTS[konz]);
   return `<section class="card pad"><p class="eyebrow">Duelle</p><div class="side-h"><h2 class="sec-t">${n ? `${n} ${n === 1 ? 'Duell läuft' : 'Duelle laufen'}` : 'Fordere jemanden heraus'}</h2></div>
-    <p class="sub">${konz ? 'Welches Lied kommt als Nächstes? Fordere einen Fan heraus, der auch hingeht.' : 'Tipp-Duell, Top-Elf-Duell oder Nächstes Ereignis: Was passiert als Nächstes?'} Ohne Geld: Es geht um Ehre, Bratwurst oder Bier.</p>${(t => `<p class="sub" style="margin-top:6px"><b>Deine Bilanz:</b> ${t[0]} ${t[0] === 1 ? 'Sieg' : 'Siege'}, ${t[1]} Remis, ${t[2]} ${t[2] === 1 ? 'Niederlage' : 'Niederlagen'} · auf diesem Gerät gespeichert</p>`)(Object.values(S.dBil).reduce((a, b) => a.map((v, i) => v + b[i]), [0,0,0]))}
+    ${(t => `<p class="sub" style="margin-top:6px"><b>Deine Bilanz:</b> ${t[0]} ${t[0] === 1 ? 'Sieg' : 'Siege'}, ${t[1]} Remis, ${t[2]} ${t[2] === 1 ? 'Niederlage' : 'Niederlagen'} · auf diesem Gerät gespeichert</p>`)(Object.values(S.dBil).reduce((a, b) => a.map((v, i) => v + b[i]), [0,0,0]))}
     ${list.map(duelCard).join('')}
     <button class="btn" style="margin-top:14px" data-act="duel-new" data-konz="${konz || ''}"${konz && !nd ? ' disabled' : ''}>${ic('plus',18)} ${konz && !nd ? 'Gerade keine Konzerte' : 'Herausfordern'}</button></section>`;
 }
@@ -3851,14 +3851,14 @@ function duelSheet(s_){
     body = `<div class="d-sum">${av(who,36)}<div><b>Gegen ${PEOPLE[who].n}</b><span>${CLUBS[m.h].s} – ${CLUBS[m.g].s} · ${m.l.split(' · ')[1]}</span></div></div>
     <div class="form nx-f"><label for="dn-s">Was passiert als Nächstes?<select id="dn-s" data-dnx="1"><option value="">Vorschlag wählen …</option>${nxOpts(dx).map(o => `<option value="${o[0]}"${s_.pick === o[0] ? ' selected' : ''}>${esc(nxSay(dx, o[0]))}</option>`).join('')}<option value="t"${s_.pick === 't' ? ' selected' : ''}>Eigener Satz (unten eintragen)</option></select></label>
       <label for="dn-t">Oder selbst formulieren<input id="dn-t" data-dnt="1" maxlength="80" placeholder="z. B. Elter trifft per Kopf" value="${esc(s_.txt || '')}"></label></div>
-    <p class="sub" style="margin-top:8px">${first(who)} tippt danach etwas anderes. Wer richtig liegt, gewinnt.</p>
+    
     <button class="btn" style="margin-top:14px;width:100%" data-act="duel-step" data-s="4">Weiter zum Einsatz</button>`; }
   else body = `<p class="eyebrow">Worum spielt ihr?</p>
     <div class="chips wrap">${[...STAKES.map(t => t[0]), 'Eigener Einsatz'].map((t, i) => `<button class="chip" data-act="duel-stake" data-i="${i}" aria-pressed="${s_.stake === i}">${i === STAKE_OWN ? ic('plus',14) + ' ' : ''}${t}</button>`).join('')}</div>
     ${s_.stake === STAKE_OWN ? `<div class="form" style="margin-top:10px"><label for="duel-own">Euer Einsatz<input id="duel-own" maxlength="40" autocomplete="off" enterkeyhint="send" value="${esc(s_.own || '')}" placeholder="z. B. Kuchen fürs Team, Auto waschen"></label></div>` : ''}
     <div class="d-sum" style="margin-top:14px">${av(who,36)}<div><b>${first(who)} · ${K.find(x => x[0] === s_.kind)[1]}</b><span>${s_.kind === 'nx' ? `Dein Tipp: ${esc(nxSay({sp:nxSp(S.sport), txt:s_.txt}, s_.pick))}<br>` : ''}Einsatz: <span id="duel-own-v">${esc(s_.stake === STAKE_OWN ? (s_.own || 'noch offen') : STAKES[s_.stake][0])}</span></span></div></div>
     <button class="btn" style="margin-top:14px;width:100%" data-act="duel-send">${first(who)} herausfordern</button>
-    <p class="sub" style="margin-top:8px">Ohne Geld: Ehre, Bratwurst, Bier oder was ihr selbst festlegt, etwa einen Kuchen fürs Team.</p>`;
+    `;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Zum Duell herausfordern"><div class="grab"></div><h3>Zum Duell herausfordern</h3>${steps}${body}</div>`;
 }
 /* ---------- Live-Duell am Platz ---------- */
@@ -3897,7 +3897,7 @@ function ldEnd(){
 }
 function ldCard(){
   const L = S.ld;
-  if (!L) return `<div class="dcard ld"><b class="ld-h">${ic('users',16)} Live-Duell</b><p class="sub">Fordere einen Fan am Platz heraus. Ihr beantwortet während des Spiels Fragen, wer öfter richtig liegt, gewinnt.</p>
+  if (!L) return `<div class="dcard ld"><b class="ld-h">${ic('users',16)} Live-Duell</b>
     ${LD_FANS.map(k => `<div class="sugg">${av(k,36)}<div class="tx"><b>${PEOPLE[k].n}</b><span class="mut">am Platz eingecheckt · Bilanz ${(S.dBil[k] || [0,0,0]).join('-')}</span></div><button class="fol" data-act="ld-go" data-k="${k}">Herausfordern</button></div>`).join('')}</div>`;
   if (L.st === 'wait') return `<div class="dcard ld"><b class="ld-h">${ic('users',16)} Live-Duell</b><p class="sub">Warte auf ${first(L.who)} …</p></div>`;
   const [a, b] = ldScore(), wi = L.q.findIndex(x => x.s === 'open' && x.me == null), ci = wi >= 0 ? wi : L.q.findIndex(x => x.s === 'open');
@@ -3972,7 +3972,7 @@ function nextCard(ak, d0){
   const a = ARTISTS[ak], d = d0 || nextDate(a), vv = S.vvA[ak];
   const alarm = (t) => `<button class="btn sm${vv ? ' ghost' : ''}" data-act="vv-alarm" data-k="${ak}" aria-pressed="${!!vv}">${vv ? ic('check',16) + ' Wecker an' : t}</button>`;
   if (!d) return `<section class="card pad"><p class="eyebrow">Nächstes Konzert</p><h2 class="sec-t">Gerade keine Termine</h2>
-    <p class="sub">Sobald ${a.n} neue Termine ankündigt, sagen wir dir Bescheid, noch vor dem Vorverkauf.</p><div class="gbtns">${alarm('Bei neuen Terminen erinnern')}</div></section>`;
+    <div class="gbtns">${alarm('Bei neuen Terminen erinnern')}</div></section>`;
   const id = ak + d[0], go = S.goC[id];
   return `<section class="card pad k-next" style="--c:${a.c}"><p class="eyebrow">${a.n} · ${inTagen(d)}</p>
     <h2 class="sec-t">${esc(VEN(d))}, ${d[1]}</h2>
@@ -4127,7 +4127,7 @@ function buddyCard(ak, d0){
   const L = ['ines','nina','paul','mia','kai','sven'].filter(k => !d[4].includes(k)).sort((x, y) => hsh(id + x) - hsh(id + y)).slice(0, 3);
   const other = k => { const o = Object.keys(ARTISTS).filter(q => q !== ak)[Math.floor(hsh(k + ak) * 2)]; return `hört auch ${ARTISTS[o].n}`; };
   return `<section class="card pad"><p class="eyebrow">Konzert-Buddy · ${cDay(d)} ${esc(VEN(d))}</p><h2 class="sec-t">${n} Fans aus deiner Nähe gehen allein</h2>
-    <p class="sub">Allein ist halb so schön. Sag Hallo und trefft euch am Einlass oder beim Vorglühen.</p>
+    
     ${L.map(k => { const st = S.bud[id + k];
       return `<div class="bud">${av(k,36)}<div><b>${first(k)}</b><span>${(1 + hsh(k + id) * 7).toLocaleString('de-DE', {maximumFractionDigits:1})} km von dir · ${other(k)}</span></div>
         ${st === 'ok' ? `<span class="bud-ok">${ic('check',14)} Trefft euch 19:00 am Einlass</span>` : `<button class="btn sm${st ? ' ghost' : ''}" data-act="bud" data-id="${id}" data-k="${k}"${st ? ' disabled' : ''}>${st ? 'Gefragt' : 'Hallo sagen'}</button>`}</div>`; }).join('')}
@@ -4171,7 +4171,7 @@ function bingoCard(ak, d, aktiv, wann){
   const id = 'b-' + ak + d[0], L = bingoL(id), on = S.bingo[id] || [], won = bingoWon(id);
   return `<section class="card pad"><p class="eyebrow">Konzert-Bingo · ${on.length} von 9</p><h2 class="sec-t">${won ? 'Bingo! Glitzer-Sticker „Bingo“ und 10 Punkte' : 'Drei in einer Reihe, dann Bingo'}</h2>
     <div class="bingo">${L.map((t, j) => { const x = on.includes(j); return `<button class="${x ? 'on' : ''}" data-act="bingo" data-id="${id}" data-j="${j}" aria-pressed="${x}"${aktiv ? '' : ' aria-disabled="true"'}>${x ? ic('check',16) : ''}<span>${t}</span></button>`; }).join('')}</div>
-    <p class="note">${aktiv ? 'Passiert es, tipp das Feld an. ' : wann + ' '}Nur mit Check-in.</p></section>`;
+    </section>`;
 }
 const kevLink = (ak, d) => d ? `<section class="card"><button class="ev kev" data-act="kev" data-k="${ak}" data-d="${d[0]}"><div class="date"><small>${cDate(d[0])[0]}</small><b>${cDate(d[0])[1]}</b></div>
   <div class="tx"><b>${ARTISTS[ak].n} · ${inTagen(d)} · ${esc(VEN(d))}</b><span>Ablauf, Konzert-Buddy und Tickets im Event</span></div>${ic('chev',18)}</button></section>` : '';
@@ -4181,7 +4181,7 @@ function pastCard(ak, d){
     <h2 class="sec-t">${esc(VEN(d))}, ${d[1]}</h2><p class="sub">${cDate(d[0])[2]} · ${d[5]} km von dir</p>
     ${d[4].length ? `<p class="sub" style="display:flex;align-items:center;gap:6px;margin-top:6px"><span class="kudos" style="margin:0"><span class="avs">${d[4].map(k => av(k,22)).join('')}</span></span>${frTxt(d[4], true)}</p>` : ''}
     <div class="gbtns"><a class="btn sm ghost" href="#kuenstler" data-act="art-go" data-k="${ak}">Alle Termine</a>${ortBtn(VEN(d), 'Hallen-Steckbrief')}</div>
-    ${war ? '' : '<p class="note">Abstimmen kann nur, wer da war.</p>'}</section>`;
+    ${war ? '' : ''}</section>`;
 }
 function konzEvScreen(){
   const ak = S.kev && ARTISTS[S.kev.k] ? S.kev.k : 'keller', a = ARTISTS[ak], d = a.dates.find(x => S.kev && x[0] === S.kev.d) || nextDate(a) || a.dates.slice(-1)[0];
@@ -4245,7 +4245,7 @@ function legPitch(){
 }
 const hk997 = k => { let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) % 997; return h; };
 const elfSeg = () => `<section class="card pad"><div class="seg" role="tablist" aria-label="Art der Elf" style="margin-top:0">${[['punkt','Punktelf'],['leg','Legendenelf']].map(([k, l]) => `<button role="tab" aria-selected="${S.elfMode === k}" data-act="elf-mode" data-k="${k}">${l}</button>`).join('')}</div>
-  <p class="sub" style="margin-top:10px">${S.elfMode === 'leg' ? 'Die größten Namen der Vereinsgeschichte. Je größer der Legendenstatus, desto mehr Punkte.' : 'Spielt am Spieltag mit: Deine Spieler sammeln Punkte im echten Spiel.'}</p></section>`;
+  </section>`;
 function legendTab(){
   const sel = S.leg, tot = sel.reduce((n, i) => n + legPts(LEGENDS[i]), 0);
   const T = [['freunde', 'Freunde'], ['verein', CLUBS.svf.s], ['kreis', SP.fussball.lg]], q = T.some(x => x[0] === S.tblL) ? S.tblL : 'freunde';
@@ -4260,7 +4260,7 @@ function legendTab(){
       ${LEGENDS.map((x, i) => [x, i]).filter(([x]) => !S.legPick || x[1] === S.legPick).map(([x, i]) => { const on = sel.includes(i);
         return `<div class="lgd${on ? ' on' : ''}">${ini(x[0], CLUBS.svf.c1, 40)}<div class="tx"><b>${x[0]}</b><span>${x[1]} · ${x[2]} · ${x[3]}</span><div class="fame" title="Legendenstatus ${x[4]} von 100"><i style="width:${x[4]}%"></i></div></div>
           <div class="lgd-p"><b>${legPts(x)}</b><span>Pkt</span></div><button class="fol" data-act="leg" data-i="${i}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Aufstellen'}</button></div>`; }).join('')}
-      <p class="note">1 Tor, 4 Abwehr, 3 Mittelfeld, 3 Sturm. Größere Legenden bringen mehr Punkte.</p></section>
+      </section>
     <section class="card pad"><p class="eyebrow">Tabelle · Legendenelf</p>
       <div class="seg s3 tbl-s" role="tablist" aria-label="Tabelle" style="margin-top:8px">${T.map(([x, l]) => `<button role="tab" aria-selected="${q === x}" data-act="tbl-l" data-t="${x}">${esc(l)}</button>`).join('')}</div>
       <table class="lb"><thead><tr><th>#</th><th>Name</th><th>Woche</th><th>Saison</th></tr></thead><tbody>
@@ -4341,7 +4341,7 @@ const mstk = m => { const v = musSeen(m);
 function musAlb(){
   const got = MUS.filter(musSeen).length, B = BANDS.slice().sort((x, y) => MUS.filter(m => m.b === y).some(musSeen) - MUS.filter(m => m.b === x).some(musSeen));
   return `<section class="card pad"><p class="eyebrow">Musiker-Sticker</p><h2 class="sec-t">${got} von ${MUS.length} Musikern</h2><div class="bar"><i style="width:${Math.round(got / MUS.length * 100)}%"></i></div>
-    <p class="sub" style="margin-top:8px">Eingeklebt wird, wen du live gesehen hast.</p></section>
+    </section>
     ${B.map(b => { const L = MUS.filter(m => m.b === b);
       return `<section class="card pad"><h3 class="sec-t" style="display:flex;align-items:center;gap:8px"><span class="art-dot" style="background:${b.c}">${ic('music',11)}</span>${esc(b.n)}</h3><p class="sub">${esc(b.g)} · ${L.filter(musSeen).length} von ${L.length} eingeklebt</p><div class="alb-grid">${L.map(mstk).join('')}</div></section>`; }).join('')}`;
 }
@@ -4355,7 +4355,7 @@ function kElfCard(){
     return `<div class="chips wrap" style="margin-top:8px" role="group" aria-label="Musiker wählen">${L.map(m => `<button class="chip" data-act="kelf-pick" data-id="${m.id}"><span class="art-dot" style="background:${m.b.c}">${ic('music',11)}</span>${m.n} · ${m.pts} P.</button>`).join('')}${S.kelf[pk] ? '<button class="chip" data-act="kelf-rm">Platz leeren</button>' : ''}</div>
       ${L.length ? '' : `<p class="note">${r === 'Joker' ? 'Alle deine Musiker stehen schon in der Elf.' : `Noch kein Sticker für ${r}.`} Neue Musiker klebst du beim nächsten Konzert mit Check-in ein.</p>`}`; };
   return `<section class="card pad"><p class="eyebrow">Konzert-Top-Elf · ${n} von 11</p><h2 class="sec-t">Deine Traumband aus elf Musikern</h2>
-    <p class="sub">Nur Musiker aus deinem Album.</p>
+    
     ${KELF.map(([r, c]) => `<p class="eyebrow" style="margin-top:14px">${r === 'Joker' ? 'Joker · jede Rolle' : r}</p><div class="kelf">${Array.from({length:c}, (_, i) => { const k = r + i, m = MUSD[S.kelf[k]];
       return `<button class="kslot" data-act="kelf-slot" data-s="${k}" aria-pressed="${pk === k}">${m ? `<b>${m.n}</b><small>${esc(m.b.n)} · ${m.pts} P.</small>` : `${ic('plus',16)}<small>${r} besetzen</small>`}</button>`; }).join('')}</div>
       ${pk && pk.replace(/\d/g, '') === r ? pickList(r) : ''}`).join('')}
@@ -4465,7 +4465,7 @@ function setRollen(r){
 function rollenSheet(s_){
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Deine Rollen"><div class="grab"></div>
     <h3>${s_.first ? 'Willkommen! Was machst du im Verein?' : 'Deine Rollen'}</h3>
-    <p class="sub" style="margin-top:-6px">Mehrere gehen. Ändern jederzeit im Profil.</p>
+    
     <div class="rl-g">${RL.map(([r, l, i, d]) => { const on = r === 'fan' || S.rlSel.includes(r);
       return `<button class="rl" data-act="rl-t" data-r="${r}" aria-pressed="${on}"${r === 'fan' ? ' disabled' : ''}>${ic(i,22)}<span><b>${l}</b><small>${d}</small></span>${on ? ic('check',18) : ''}</button>`; }).join('')}</div>
     <button class="btn" style="margin-top:14px;width:100%" data-act="rollen-save">${s_.first ? 'Los geht’s' : 'Speichern'}</button></div>`;
@@ -4523,7 +4523,7 @@ function kontoScreen(){
       <button class="btn ghost" data-act="reg-del">${S.regDel ? 'Wirklich löschen? Tippe noch einmal' : 'Konto löschen'}</button></div></section></div>`;
   const v = k || {rollen:['fan'], sport:[], kuenstler:[], sicht:'oeffentlich', standort:true};
   return `<div class="stack"><section class="card pad"><p class="eyebrow">${k ? 'Daten ändern' : 'Neu bei Heimspiel'}</p><h2 class="sec-t">${k ? 'Dein Konto' : 'Konto anlegen'}</h2>
-    <p class="sub">Mit * markierte Felder brauchen wir. Alles andere kannst du später ergänzen.</p>
+    
     ${!k && S.regVia && S.regVia !== 'email' ? `<p class="via-ok">${ic('check',16)} Weiter mit ${VIA[S.regVia][0]}. Ein Passwort brauchst du nicht. Bitte prüfe deine Angaben.</p>` : ''}
     <form class="form reg" id="reg-form" novalidate style="margin-top:14px">
       <div class="reg-2"><label for="reg-vn">Vorname *<input id="reg-vn" required maxlength="40" autocomplete="given-name" value="${esc(v.vorname || '')}"></label>
@@ -4637,12 +4637,12 @@ const SCREENS = {
       + (more ? `<button class="btn ghost feed-more" data-act="feed-more">${more} weitere Beiträge</button>` : '');
     if (S.role === 'admin') return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>${clubAuto()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>${clubAuto()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${composer()}${usugCard()}${fbInbox()}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}<p class="sub">Post-Vorschläge, Ergebnis-Beitrag aller Mannschaften und Social Media.</p></section>` : ''}${clubAuto()}${uSugPosts()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${composer()}${usugCard()}${fbInbox()}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>` : ''}${clubAuto()}${uSugPosts()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
   }},
@@ -4704,7 +4704,7 @@ const SCREENS = {
     const pen = (l, t = 'steck') => `<button class="ib" data-act="pf-open" data-t="${t}" aria-label="${l}" title="${l}">${ic('pen',18)}</button>`;
     const hdr = (t, btns) => `<div class="side-h li-h"><h2 class="sec-t">${t}</h2><div class="ib-row">${btns}</div></div>`;
     const row = (logo, b, sub, x = '') => `<div class="tl"><span class="lg">${logo}</span><div class="tx"><b>${b}</b>${sub ? `<span>${sub}</span>` : ''}</div>${x}</div>`;
-    const info = `<section class="card pad">${hdr('Info', pen('Info bearbeiten'))}${S.pf.satz ? `<p class="pf-bio">${esc(S.pf.satz)}</p>` : '<p class="sub">Ein Satz über dich als Fan.</p>'}</section>`;
+    const info = `<section class="card pad">${hdr('Info', pen('Info bearbeiten'))}${S.pf.satz ? `<p class="pf-bio">${esc(S.pf.satz)}</p>` : ''}</section>`;
     const it = S.pfInt || 'vereine', sp_ = PLD[S.pf.sp];
     const interessen = `<section class="card pad">${hdr('Interessen', pen('Interessen bearbeiten'))}
       <div class="seg" role="tablist" aria-label="Interessen" style="margin-top:8px">${[['vereine', 'Vereine'], ['spieler', 'Spieler']].map(([k, l]) => `<button role="tab" aria-selected="${it === k}" data-act="pf-int" data-v="${k}">${l}</button>`).join('')}</div>
@@ -4715,10 +4715,10 @@ const SCREENS = {
     const LF = S.lauf.slice().sort((a, b) => (b.bis || 9999) - (a.bis || 9999) || b.von - a.von);
     const laufTeaser = `<section class="card pad">${hdr('Sportliche Laufbahn', `<button class="ib" data-act="lf-open" data-r="spieler" aria-label="Station hinzufügen" title="Station hinzufügen">${ic('plus',20)}</button>`)}
       ${LF.length ? LF.slice(0, 2).map(l => row(ic('shield', 22), esc(l.club), `${lfRole(l.r)}${l.team ? ' · ' + esc(l.team) : ''}<br>${l.von}–${l.bis || 'heute'}${lfInfo(l) ? '<br>' + lfInfo(l) : ''}`, lfPen(l))).join('')
-        : '<p class="sub">Wo hast du gespielt oder trainiert?</p><div class="gbtns"><button class="btn sm" data-act="lf-open" data-r="spieler">Als Spieler</button><button class="btn sm ghost" data-act="lf-open" data-r="trainer">Als Trainer</button></div>'}
+        : '<div class="gbtns"><button class="btn sm" data-act="lf-open" data-r="spieler">Als Spieler</button><button class="btn sm ghost" data-act="lf-open" data-r="trainer">Als Trainer</button></div>'}
       ${LF.length > 2 ? `<button class="pf-more" data-act="proftab" data-t="${LF[0].r}">Alle ${LF.length} Stationen anzeigen</button>` : ''}</section>`;
     const erfolge = `<section class="card pad">${hdr('Erfolge', pen('Erfolge bearbeiten'))}
-      ${vitrine() || '<p class="sub">Wähl bis zu drei Pokale oder Arena-Erfolge, die hier oben stehen.</p>'}
+      ${vitrine() || ''}
       ${(S.pf.erf || []).map(t => row(ic('trophy', 22), esc(t), 'Größter Erfolg')).join('')}
       ${S.pfAll.tro ? `<p class="eyebrow" style="margin-top:18px">Trophäenschrank</p>${troShelf(FAN_TIT.du)}` : ''}
       ${more('tro', 'Alle Trophäen anzeigen')}</section>`;
@@ -4790,7 +4790,7 @@ function careerHTML(id, club, pos){
   return `<div class="seg" role="tablist" aria-label="Ansicht" style="margin-top:12px">${[['saison','Saisons'],['verein','Vereine']].map(([k, l]) => `<button role="tab" aria-selected="${t === k}" data-act="car-tab" data-t="${k}">${l}</button>`).join('')}</div>
     <table class="lb car"><thead><tr><th>${sz ? 'Saison' : 'Zeitraum'}</th><th>Verein</th><th>Sp</th><th>${u}</th>${sz ? '<th title="Tabellenplatz am Saisonende">Pl.</th><th>Note</th>' : ''}</tr></thead>
       <tbody>${body}</tbody><tfoot><tr><td>Gesamt</td><td>${C.clubs.length} Vereine</td>${td(tot)}${sz ? `<td>${rows.filter(x => x.pl === 1).length ? rows.filter(x => x.pl === 1).length + '×&nbsp;1.' : ''}</td><td></td>` : ''}</tr></tfoot></table>
-    <p class="note">${sz ? 'Pl.: Tabellenplatz der Mannschaft am Saisonende, in der laufenden Saison der aktuelle Platz. Note: Fan-Note nach dem Spiel, 1 bis 6 wie in der Schule. *Saison 2020/21 abgebrochen. ' : ''}Seit 2025/26 aus den Spielberichten, ältere Saisons hat der Verein aus seinem Archiv eingetragen.</p>`;
+    `;
 }
 const careerCard = (id, club, pos) => { const {sk, tot} = career(id, club, pos);
   return `<section class="card pad"><p class="eyebrow">Karriere · Leistungsdaten</p><span class="bsp">Beispieldaten</span><h2 class="sec-t">${tot.sp} Spiele · ${tot.g} ${LG[sk].u}</h2>${careerHTML(id, club, pos)}
@@ -4870,7 +4870,7 @@ function fbInbox(){
   if (!S.player || !S.fbSent || S.fbMine) return '';
   const Q = S.fbSent.qs;
   return `<section class="card pad"><p class="eyebrow">Fragebogen vom Verein</p><h2 class="sec-t">${Q.length} ${Q.length === 1 ? 'Frage' : 'Fragen'} an dich</h2>
-    <p class="sub">Deine Antworten erscheinen im Feed und auf der Teamseite. Lass leer, was du nicht beantworten willst.</p>
+    
     <div class="form" style="margin-top:10px">${Q.map(q => `<label for="fb-a${q}">${esc(FB_Q[q])}<textarea id="fb-a${q}" rows="2" maxlength="200"></textarea></label>`).join('')}</div>
     <button class="btn" data-act="fb-ans" style="margin-top:12px">Antworten senden</button></section>`;
 }
@@ -4882,7 +4882,7 @@ function fbClub(){
       return `<div class="fb-rl"><b>${F.qs.length} Fragen an ${esc(F.to)}</b><span class="mut">${ans} von ${F.n} ${ans === 1 || F.n === 1 ? 'hat' : 'haben'} geantwortet</span>
         <div class="fb-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${F.n}" aria-valuenow="${ans}" aria-label="Rücklauf"><i style="width:${Math.round(ans / F.n * 100)}%"></i></div>
         ${S.role === 'admin' && open > 0 ? `${rest.length ? `<p class="sub">Noch offen: ${rest.slice(0, 8).join(', ')}${rest.length > 8 ? ` und ${rest.length - 8} weitere` : ''}</p>` : ''}
-          <button class="btn sm ghost" data-act="fb-rem" style="margin-top:8px"${F.rem ? ' disabled' : ''}>${F.rem ? ic('check',14) + ' Erinnerung verschickt' : ic('bell',14) + ` ${open} Spieler erinnern`}</button>` : ''}</div>`; })() + (S.player ? '' : '<p class="note">Zum Ausprobieren: Wechsle zu „Ich“ und trag dich im Profil als Spieler ein. Dort wartet der Fragebogen.</p>') : ''}
+          <button class="btn sm ghost" data-act="fb-rem" style="margin-top:8px"${F.rem ? ' disabled' : ''}>${F.rem ? ic('check',14) + ' Erinnerung verschickt' : ic('bell',14) + ` ${open} Spieler erinnern`}</button>` : ''}</div>`; })() + (S.player ? '' : '') : ''}
     ${S.role === 'admin' ? '<button class="btn ghost" style="margin-top:12px" data-act="adm" data-k="fb">+ Fragebogen verschicken</button>' : ''}</section>`;
 }
 function fbAdmin(){
@@ -4893,7 +4893,7 @@ function fbAdmin(){
     <button class="btn sm ghost" data-act="fb-own" style="margin-top:8px">${ic('plus',15)} Frage hinzufügen</button>
     <div class="form" style="margin-top:14px"><label for="fb-to">An wen?<select id="fb-to">${TEAMS.map(([k, t]) => `<option value="t:${k}">Ganze ${esc(t)}</option>`).join('')}${P.map(x => `<option value="p:${x.id}">${esc(x.n)}</option>`).join('')}</select></label></div>
     <button class="btn" data-act="fb-send" style="margin-top:14px"${n ? '' : ' disabled'}>Fragebogen verschicken</button>
-    <p class="note">Spieler beantworten die Fragen in der App. Jede Antwort erscheint ohne Freigabe als „Fragen an …“ im Feed und auf der Teamseite.</p>`;
+    `;
 }
 function glAdmin(){
   const g = S.gl || {}, P = PL.filter(x => x.club === 'svf' && !x.auto);
@@ -4902,7 +4902,7 @@ function glAdmin(){
       <label for="gl-o">Anlass<select id="gl-o">${GL_O.map((t, i) => `<option value="${i}"${g.o === i ? ' selected' : ''}>${glTxt(i)}</option>`).join('')}</select></label>
       <label for="gl-t">Eigene Worte (optional)<input id="gl-t" maxlength="80" value="${esc(g.t || '')}" placeholder="z. B. Und dann gleich so ein Strahl!"></label></div>
     <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="gl-save">Im Spielbericht zeigen</button>${S.gl ? '<button class="btn ghost" data-act="gl-rm">Entfernen</button>' : ''}</div>
-    <p class="note">Live-Stand und Tore laufen nur im Platz-Chat. Im Spielbericht nach Abpfiff kann der Verein einzelnen Spielern gratulieren.</p>`;
+    `;
 }
 const glBlock = () => { const g = S.gl, p = g && PLD[g.id]; return p ? `<div class="gl-b">${ic('star',18)}<div><b>Glückwunsch, ${esc(p.n)}!</b><span>${glTxt(g.o)}${g.t ? ' · ' + esc(g.t) : ''}</span></div></div>` : ''; };
 /* ---------- Auszeichnungen, Teamstatistik, Spieler auf der Fan-Tour ---------- */
@@ -4966,7 +4966,7 @@ function awBlock0(p){
   if (t === 'karriere'){ const done = aw.filter(o => !o.cur).reverse();
     return seg + (done.length ? `<table class="lb aw-t"><thead><tr><th>Auszeichnung</th><th>Saison</th><th>Wert</th></tr></thead><tbody>${done.map(o => `<tr><td><span class="aw-n">${awIc(o.a.i)}<span>${o.sc === 'liga' ? o.a.l : o.a.t}<small class="aw-s">${o.sc === 'liga' ? 'Liga' : 'Team'} · ${CLUBS[o.k].s}</small></span></span></td><td>${o.se}</td><td>${awFmt(o.a, o.x)}</td></tr>`).join('')}</tbody></table>`
       : `<p class="sub" style="margin-top:10px">Noch keine Auszeichnung in einer abgeschlossenen Saison.</p>`)
-      + `<p class="note">Vergeben am Saisonende. Team: bester Wert im eigenen Kader, Liga: bester Wert aller Spieler der Liga. Quoten wie Gegentore pro Spiel zählen ab einem Drittel der Spiele.</p>`; }
+      + ``; }
   const x = carOf(p).rows.slice(-1)[0], lead = aw.filter(o => o.cur);
   const rows = AW.filter(a => awFor(a, p.pos) && (!a.f || a.f(x))).map(a => { const rk = sc => awRank(a, CUR_SE, p, sc).findIndex(o => o.p.id === p.id) + 1, rt = rk('team'), rl = rk('liga');
     if (a.u === 'Jahre' && !(rt === 1 || (rl && rl <= 3))) return '';  // Alter nur zeigen, wenn es eine Rolle spielt
@@ -5026,7 +5026,7 @@ function teamStatsCard0(k){
     ${T.sc && T.sc.g ? row(ic('goal',18), `${all ? 'Rekordtorschütze' : 'Bester Torschütze'}: ${plLnk(T.sc.p)}`, `${T.sc.g} Tore in ${T.sc.sp} Spielen`) : ''}
     ${T.dau ? row(ic('flag',18), `${all ? 'Rekordspieler' : 'Dauerbrenner'}: ${plLnk(T.dau.p)}`, `${minF(T.dau.min)} in ${T.dau.sp} Spielen`) : ''}
     ${T.rup && T.rup.y + T.rup.r ? row('<span class="cd y big"></span>', `Kartenkönig: ${plLnk(T.rup.p)}`, `${T.rup.y} Gelb${T.rup.r ? `, ${T.rup.r} Rot` : ''}`) : ''}
-    <p class="note">${se === CUR_SE ? `Stand nach ${LG_MD - 1} Spieltagen. ` : ''}Spielerwerte: alle Spieler des Kaders in der App. Seit 2025/26 aus den Spielberichten, ältere Saisons aus dem Archiv des Vereins.${all || se === '2020/21' ? ' Saison 2020/21 abgebrochen.' : ''}</p></section>`;
+    </section>`;
 }
 
 // Fan-Tour: Spieler, die du live gesehen hast
@@ -5052,13 +5052,13 @@ function tourPlCard(k){
     ${row('<span class="cd y big"></span>', `${L.reduce((t, o) => t + o.y, 0)} Karten live gesehen`, never ? `${never} Spieler hast du noch nie live gesehen` : 'Den ganzen Kader hast du schon live gesehen')}
     <table class="lb aw-t" style="margin-top:12px"><thead><tr><th>Spieler</th><th>Live</th><th>Tore</th><th>Siege</th></tr></thead><tbody>
       ${L.map(o => `<tr><td><span class="aw-n">${plLnk(o.p)}</span></td><td>${o.seen}</td><td>${o.g}</td><td>${o.seen ? o.pc + ' %' : '–'}</td></tr>`).join('')}</tbody></table>
-    <p class="note">Gezählt aus deinen Check-ins. ${all ? 'Ältere Saisons aus deinen damaligen Check-ins bei Heimspielen.' : `Saison ${CUR_SE}.`}</p></section>`;
+    </section>`;
 }
 // Deine Zahlen beim Verein: alle Saisons, auch als ehemaliger Spieler. Platz in der ewigen Liste unter allen Spielern in der App.
 function vereinZahlen(){
   const pl = S.player;
   if (!pl) return `<section class="card pad"><p class="eyebrow">Deine Zahlen beim Verein</p><h2 class="sec-t">Spielst oder spieltest du im Verein?</h2>
-    <p class="sub">Such dich im Kader und tipp auf „Das bin ich“. Dann siehst du alle Spiele, Tore und Auszeichnungen, die du je für den Verein gesammelt hast.</p>${claimList()}</section>`;
+    ${claimList()}</section>`;
   const p = awP(pl.id || 'du'); if (!p) return '';
   const k = pl.club, mine = q => carOf(q).rows.filter(x => x.k === k), sum = (R, f) => R.reduce((t, x) => t + f(x), 0), R = mine(p);
   const sp = sum(R, x => x.sp), g = sum(R, x => x.g);
@@ -5121,7 +5121,7 @@ function foeCard(){
   const sum = FOE0[f.art] + (f.on ? f.amt : 0);
   return `<section class="card pad">${admHead('Leistungsprämie · Saison ' + CUR_SE, 'foe')}
     <h2 class="sec-t">${f.on ? `Du gibst ${eur(f.amt)} pro ${tor ? 'Tor' : 'Punkt'}` : 'Fördere die Erste pro Tor oder Punkt'}</h2>
-    <p class="sub">Du legst einen Betrag je Tor oder je Punkt der 1. Mannschaft fest. Abgerechnet wird nach dem letzten Spieltag, höchstens bis zu deiner Obergrenze.</p>
+    
     <div class="seg" role="tablist" aria-label="Fördern pro" style="margin-top:12px">${[['tor','Pro Tor'],['punkt','Pro Punkt']].map(([v, l]) => `<button role="tab" data-act="foe-art" data-v="${v}" aria-selected="${f.art === v}">${l}</button>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Betrag</p>${chips('foe-amt', [1, 2, 5, 10], f.amt, v => v + ' €')}
     <p class="eyebrow" style="margin-top:12px">Obergrenze für die Saison</p>${chips('foe-cap', [50, 100, 200], f.cap, v => v + ' €')}
@@ -5138,13 +5138,13 @@ function foeAdmin(){
     <p class="eyebrow" style="margin-top:12px">Ab welchem Saisonbetrag?</p>
     <div class="chips" role="group">${[25, 50, 100].map(v => `<button class="chip" data-act="foe-ab" data-v="${v}" aria-pressed="${c.ab === v}">${v} €</button>`).join('')}</div>
     <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="foe-save">Speichern</button></div>
-    <p class="note">Gilt sofort für alle Fans. Abrechnung nach dem letzten Spieltag, jeder Förderer bekommt seine Summe per Mitteilung.</p>`;
+    `;
 }
-const ST_T = [['team','Team'], ['rang','Ranglisten'], ['elf','Top-Elf']];
+const ST_T = [['elf','Team'], ['rang','Ranglisten']];
 function statTabs(k){
-  const t = ST_T.some(x => x[0] === S.stT) ? S.stT : 'team';
-  return `<div class="seg s3 st-sub" role="tablist" aria-label="Statistik">${ST_T.map(([v, l]) => `<button role="tab" data-act="st-t" data-v="${v}" aria-selected="${t === v}">${l}</button>`).join('')}</div>`
-    + (t === 'team' ? teamStatsCard(k) : t === 'rang' ? rlCard(k) : topElfCard(k));
+  const t = ST_T.some(x => x[0] === S.stT) ? S.stT : 'elf';
+  return `<div class="seg st-sub" role="tablist" aria-label="Statistik">${ST_T.map(([v, l]) => `<button role="tab" data-act="st-t" data-v="${v}" aria-selected="${t === v}">${l}</button>`).join('')}</div>`
+    + (t === 'rang' ? rlCard(k) : topElfCard(k));
 }
 // Top-Elf der Saison: beste Spieler der Liga je Position im 4-4-2, aus den Saisonzahlen der Karriere
 // ponytail: Wertung = Spiele + 4 je Tor + 2 je Spiel zu null (nur Tor/Abwehr) − Karten; echte Noten, sobald es sie gibt
@@ -5177,11 +5177,11 @@ function rlCard(k){
     body = (RL_SC.length > 1 ? `<div class="chips" role="group" aria-label="Bereich" style="margin-top:10px">${RL_SC.map(([v, l]) => `<button class="chip" data-act="rl-sc" data-v="${v}" aria-pressed="${sc === v}">${l === 'Team' ? CLUBS[k].s : 'Ganze Liga'}</button>`).join('')}</div>` : '') + sel
       + RL_M.map(([l, i, v, d]) => { const L = P.filter(o => v(o) > 0).sort((A, B) => v(B) - v(A) || A.p.n.localeCompare(B.p.n)).slice(0, 3);
         return L.length ? `<p class="eyebrow rl-h">${awIc(i)} ${l}</p><ol class="rl-l">${L.map((o, n) => `<li><span class="rk">${n + 1}.</span><span>${plLnk(o.p)}${sc === 'liga' ? `<small> · ${CLUBS[o.p.club].s}</small>` : ''}</span><b>${d ? d(o) : v(o)}</b></li>`).join('')}</ol>` : ''; }).join('')
-      + `<p class="note">${all ? 'Summe aller Saisons' : 'Saison ' + se}${sc === 'team' ? ' für ' + CLUBS[k].s : ', alle Spieler der Liga in der App'}. Ältester und jüngster Spieler stehen bei den Auszeichnungen im Spielerprofil.</p>`;
+      + ``;
   } else {
     const L = trAll().map(t => ({t, a:trAgg(t.k, all ? trSeas(t) : trSeas(t).includes(se) ? [se] : [])})).filter(o => o.a.n).sort((A, B) => B.a.ppg - A.a.ppg || B.a.n - A.a.n);
     body = sel + `<table class="lb rl-tr" style="margin-top:10px"><thead><tr><th></th><th>Trainer</th><th>Sp</th><th>Pkt/Sp</th></tr></thead><tbody>${L.map((o, n) => `<tr class="${o.t.k === k ? 'me' : ''}"><td>${n + 1}.</td><td>${trLnk(o.t)}<small>${CLUBS[o.t.k].s} · seit ${o.t.von}</small></td><td>${o.a.n}</td><td>${ppgF(o.a.ppg)}</td></tr>`).join('')}</tbody></table>
-      <p class="note">${all ? 'Gesamte Amtszeit beim jetzigen Verein' : 'Saison ' + se}. Sortiert nach Punkten pro Spiel. Tipp auf einen Namen zeigt Bilanz und Auszeichnungen.</p>`;
+      `;
   }
   return `<section class="card pad"><p class="eyebrow">Ranglisten · ${CLUBS[k].s}</p><span class="bsp">Beispieldaten</span>${seg}${body}</section>`;
 }
@@ -5234,7 +5234,7 @@ function pfSheet(){
       <label class="cv-p${cv === 'foto' ? ' on' : ''}" for="pf-foto"><span class="cover cv-foto"${f.foto ? ` style="background-image:url(${f.foto})"` : ''}>${f.foto ? '' : ic('camera',20)}</span>Eigenes Foto<input id="pf-foto" type="file" accept="image/*" hidden></label></div>
     <p class="eyebrow" style="margin-top:16px">Farbe deines Profils</p>
     <div class="sw" role="group" aria-label="Akzentfarbe">${ACC.map(([c, l]) => `<button class="sw-b" data-act="pf-col" data-c="${c}" aria-pressed="${f.col === c}" aria-label="${l}" title="${l}" style="background:${c || CLUBS.svf.c1}">${c ? '' : crest('svf',20)}</button>`).join('')}</div>
-    <p class="sub">Färbt Knöpfe, Reiter und Rahmen nur in deinem Profil.</p>
+    
     ${rahmenBody()}` + foot;
   return head + `
     <p class="eyebrow">Steckbrief</p>
@@ -5244,7 +5244,7 @@ function pfSheet(){
         ${erfSugg().length ? `<div class="chips wrap" role="group" aria-label="Vorschläge">${erfSugg().map(t => `<button class="chip" data-act="pf-erf-add" data-t="${esc(t)}">${ic('plus',13)} ${esc(t)}</button>`).join('')}</div>` : ''}</div>
       <div class="erf-f"><span>Lieblingsvereine</span>${[0, 1, 2].map(i => `<input id="pf-lvv${i}" maxlength="40" value="${esc((f.lvv || [])[i] || '')}" placeholder="${['z. B. 1. FC Nürnberg', 'z. B. Eintracht Frankfurt', 'z. B. FC Barcelona'][i]}" aria-label="Lieblingsverein ${i + 1}">`).join('')}</div>
       <label for="pf-sp">Lieblingsspieler<select id="pf-sp"><option value="">Keiner</option>${sp.map(x => `<option value="${x.id}"${f.sp === x.id ? ' selected' : ''}>${esc(x.n)} · ${esc(CLUBS[x.club].s)}</option>`).join('')}</select></label></div>
-    <p class="eyebrow" style="margin-top:16px">Vitrine · ${n} von 3</p><p class="sub">Bis zu drei Pokale oder Arena-Erfolge stehen oben in deinem Profil.</p>
+    <p class="eyebrow" style="margin-top:16px">Vitrine · ${n} von 3</p>
     ${V.map(x => { const on = f.vit.includes(x.id); return `<div class="sugg"><span class="vt-i" style="--c:${x.c}">${ic(x.i,18)}</span><div class="tx"><b>${esc(x.t)}</b><span class="mut">${esc(x.d)}</span></div><button class="fol" data-act="pf-vit" data-id="${x.id}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Zeigen'}</button></div>`; }).join('')}
     ` + foot;
 }
@@ -5315,7 +5315,7 @@ function helfCard(){
       <div class="gbtns" style="margin-top:8px"><button class="btn sm" data-act="hst-ok" data-id="${q.id}">Bestätigen</button><button class="btn sm ghost" data-act="hst-no" data-id="${q.id}">War nicht dabei</button></div></div>`).join('')}
     ${S.hst.slice().reverse().slice(0, S.pfAll.helf ? 99 : 2).map(row).join('')}
     ${(S.pfAll.helf ? plan : []).map(([id, n]) => `<div class="tl">${ic('calendar',18)}<div class="tx"><b>${n} · ${HSTD[id]} Std.</b><span>Geplant: ${HELF_SPIEL}<br>Zählt nach der Schicht, sobald jemand bestätigt</span></div></div>`).join('')}
-    ${S.pfAll.helf ? '<p class="note">Bestätigen kann nur jemand aus deiner Schicht.</p>' : ''}
+    ${S.pfAll.helf ? '' : ''}
     ${S.hst.length > 2 || plan.length ? `<button class="pf-more" data-act="pf-all" data-k="helf" aria-expanded="${!!S.pfAll.helf}">${S.pfAll.helf ? 'Weniger anzeigen' : 'Alle Einsätze anzeigen'}</button>` : ''}</section>`;
 }
 function pokaleRow(r){
@@ -5355,11 +5355,11 @@ function laufCard(r){
       <div class="gbtns" style="margin-top:0"><button class="btn sm" data-act="erf-save">Pokal speichern</button><button class="btn sm ghost" data-act="lf-x">Abbrechen</button></div></div>` : '';
   return `<section class="card pad"><p class="eyebrow">Laufbahn als ${lfRole(r)} · eigene Angaben</p>
     ${L.length ? L.map(l => `<div class="tl">${ic('shield',18)}<div class="tx"><b>${l.von}–${l.bis || 'heute'} · ${esc(l.club)}</b><span>${l.team ? esc(l.team) : lfRole(r)}${S.erf.some(e => e.st === l.id) ? ' · ' + S.erf.filter(e => e.st === l.id).length + ' Pokal' + (S.erf.filter(e => e.st === l.id).length > 1 ? 'e' : '') : ''}${lfInfo(l) ? '<br>' + lfInfo(l) : ''}</span></div>${lfPen(l)}</div>`).join('')
-      : `<p class="sub">Noch keine Stationen. Trag ein, wo du ${r === 'trainer' ? 'trainiert' : 'gespielt'} hast, auch früher und in der Jugend.</p>`}
+      : ``}
     ${stForm || `<div class="gbtns"><button class="btn sm ghost" data-act="lf-open" data-r="${r}">${ic('plus',16)} Station hinzufügen</button></div>`}
     <p class="eyebrow" style="margin-top:16px">Persönliche Erfolge</p>
     <p class="sub">${E.length ? `${E.length} ${E.length === 1 ? 'Pokal steht' : 'Pokale stehen'} oben unter „Deine Pokale als ${lfRole(r)}“.` : `Meister, Aufstieg, Torschützenkönig: Jeder Erfolg steht als Pokal oben in diesem Reiter.`}</p>
-    ${erForm || (L.length ? `<div class="gbtns"><button class="btn sm ghost" data-act="erf-open" data-r="${r}">${ic('trophy',16)} Erfolg hinzufügen</button></div>` : '<p class="note">Erfolge kannst du eintragen, sobald du eine Station angelegt hast.</p>')}</section>`;
+    ${erForm || (L.length ? `<div class="gbtns"><button class="btn sm ghost" data-act="erf-open" data-r="${r}">${ic('trophy',16)} Erfolg hinzufügen</button></div>` : '')}</section>`;
 }
 // Wechselstatus: offen für eine neue Herausforderung; sehen nur Admins anderer Vereine
 const LIGEN = ['Regionalliga', 'Bayernliga', 'Landesliga', 'Bezirksliga', 'Kreisliga', 'Kreisklasse', 'A-Klasse', 'B-Klasse'];
@@ -5405,7 +5405,7 @@ const tagLine = (L, x) => L && L.length ? `<p class="tagged">${ic('users',14)} m
 function tagSheet(){
   const L = Object.keys(PEOPLE).filter(k => k !== 'du').sort((a, b) => !!PEOPLE[b].f - !!PEOPLE[a].f);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Personen markieren"><div class="grab"></div><h3>Wen möchtest du markieren?</h3>
-    <p class="sub" style="margin-top:-6px">Markierte bekommen eine Mitteilung und können die Markierung jederzeit wieder entfernen.</p>
+    
     ${L.map(k => { const on = S.postTags.includes(k); return `<div class="sugg">${av(k,36)}<div class="tx"><b>${PEOPLE[k].n}</b><span class="mut">${PEOPLE[k].f ? 'Freund · ' : ''}${esc(PEOPLE[k].h)}</span></div><button class="fol" data-act="p-tag-t" data-k="${k}" aria-pressed="${on}">${on ? ic('check',14) + 'Markiert' : 'Markieren'}</button></div>`; }).join('')}
     <button class="btn" style="margin-top:14px;width:100%" data-act="as-no">Fertig${S.postTags.length ? ` · ${S.postTags.length} markiert` : ''}</button></div>`;
 }
@@ -5422,13 +5422,13 @@ const arenaBox = x => `<div class="ar-sh">${ic(x.i,22)}<div><b>${esc(x.t)}</b><s
 function arenaShareSheet(){
   const L = arenaErf();
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Aus der Arena teilen"><div class="grab"></div><h3>Aus der Arena teilen</h3>
-    ${L.length ? `<p class="sub" style="margin-top:-6px">Siege, vordere Plätze, geschaffte Challenges.</p>${L.map(x => `<button class="ar-pick" data-act="as-pick" data-id="${x.id}">${arenaBox(x)}${ic('chev',18)}</button>`).join('')}`
-      : '<p class="sub">Gerade gibt es nichts zum Teilen. Gewinn ein Duell, schaff eine Challenge oder komm im Tippspiel unter die ersten drei.</p>'}</div>`;
+    ${L.length ? `${L.map(x => `<button class="ar-pick" data-act="as-pick" data-id="${x.id}">${arenaBox(x)}${ic('chev',18)}</button>`).join('')}`
+      : ''}</div>`;
 }
 function askShareSheet(s_){
   const x = arenaErf().find(y => y.id === s_.id);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Erfolg teilen"><div class="grab"></div><h3>Geschafft!</h3>${arenaArt(x)}
-    <p class="sub" style="margin-top:12px">Den Text kannst du noch ändern.</p>
+    
     <div class="gbtns"><button class="btn sm" data-act="as-pick" data-id="${x.id}">Teilen</button><button class="btn sm ghost" data-act="as-no">Nicht jetzt</button></div></div>`;
 }
 // Nach einem Erfolg einmal nachfragen
@@ -5436,7 +5436,7 @@ const askShare = id => { if (S.asked[id] || !arenaErf().some(x => x.id === id)) 
 function trainerTab(){
   const t = S.trainer;
   if (!t) return `<section class="card pad"><p class="eyebrow">Trainerprofil</p><h2 class="sec-t">Trainierst du eine Mannschaft?</h2>
-    <p class="sub">Als Trainer siehst du die Zahlen deiner Spieler, planst das Training und schreibst der Mannschaft.</p>
+    
     <div class="form" style="margin-top:14px">
       <label for="tr-club">Verein<select id="tr-club">${['svf','tsk','asv','djk'].map(k => `<option value="${k}">${CLUBS[k].n}</option>`).join('')}</select></label>
       <label for="tr-team">Mannschaft<select id="tr-team"><option>1. Mannschaft</option><option>2. Mannschaft</option><option>A-Jugend</option><option>D-Jugend</option><option>Frauen</option></select></label>
@@ -5455,7 +5455,7 @@ function trainerTab(){
     <section class="card pad"><p class="eyebrow">Dein Kader · Saison 2026/27</p>
       <table class="lb car"><thead><tr><th>Nr.</th><th>Spieler</th><th>Sp</th><th>Tore</th><th>Note</th></tr></thead>
         <tbody>${kader.map(({x, r}) => `<tr><td>${x.nr}</td><td><button class="lnk" data-act="pstk" data-id="${x.id}">${x.n}</button></td><td>${r.sp}</td><td>${r.g}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>
-      <p class="note">Note: Fan-Note nach dem Spiel.</p></section>
+      </section>
     <section class="card pad"><p class="eyebrow">Aktuelle Station</p>
       <div class="tl">${crest(t.club,28)}<div class="tx"><b>seit Juli 2024 · ${c.s}</b><span>${t.team} · ${27 + n} Spiele</span></div></div>
       <div class="ms-nx"><span>Nächster Meilenstein: 50. Spiel als Trainer · noch ${50 - 27 - n}</span><div class="bar"><i style="width:${Math.round((27 + n) / 50 * 100)}%"></i></div></div></section>
@@ -5464,7 +5464,7 @@ function trainerTab(){
 function playerTab(){
   const pl = S.player;
   if (!pl) return `<section class="card pad"><p class="eyebrow">Spielerprofil</p><h2 class="sec-t">Spielst du selbst?</h2>
-    <p class="sub">Such dich im Kader und tipp auf „Das bin ich“.</p>
+    
     ${claimList()}
     ${S.playerForm ? `<div class="form" style="margin-top:14px">
       <label for="pl-club">Verein<select id="pl-club">${['svf','tsk','asv','djk'].map(k => `<option value="${k}">${CLUBS[k].n}</option>`).join('')}</select></label>
@@ -5486,9 +5486,9 @@ function playerTab(){
   return card + awCard(awP(x.id)) + careerCard(x.id, x.club, POS[x.pos]) + msCard(x.id, x.club, POS[x.pos]) + `<section class="card pad"><p class="eyebrow">Saison 2026/27 · Fan-Liga</p>
       <div class="tot"><div><span>Leistungspunkte</span><b>${x.pts}</b><span>letzter Spieltag: ${x.last}</span></div><div><span>In Fan-Teams aufgestellt</span><b>${x.pts * 4}</b><span>diese Woche</span></div>
         <div><span>Im Album eingeklebt</span><b>${x.pts * 3 + 7}</b><span>bei Fans</span></div><div><span>Spieler des Spiels</span><b>${Math.round(x.pts / 2)}</b><span>Stimmen</span></div></div>
-      <p class="sub" style="margin-top:10px">Punkte aus den Meldungen der Fans am Platz.</p></section>
+      </section>
     <section class="card pad"><p class="eyebrow">Hol deine Leute in die App</p><h2 class="sec-t">${20 + x.pts} Fans folgen dir</h2>
-      <p class="sub">Wer über deinen Link kommt, folgt dir automatisch und bekommt eine Mitteilung, wenn du spielst.</p>
+      
       <button class="btn" style="margin-top:12px" data-act="share">Meinen Link teilen</button></section>
     <section class="card pad"><p class="eyebrow">Deine Mannschaft · ${on} von ${mates.length} mit Profil</p>
       <div class="bar"><i style="width:${Math.round(on / mates.length * 100)}%"></i></div>
@@ -5499,11 +5499,11 @@ function playerStats(pl){
   const opp = pl.club === 'asv' ? 'tsk' : 'asv';
   return `<section class="card pad"><p class="eyebrow">Saison 2026/27</p>
       <div class="tot"><div><span>Spiele</span><b>12</b></div><div><span>Tore</span><b>3</b></div><div><span>Fan-Note</span><b>2,4</b></div><div><span>Spieler des Spiels</span><b>1×</b></div></div>
-      <p class="sub" style="margin-top:10px">Tore trägt der Verein nach dem Spiel ein. Fan-Note und Spieler des Spiels kommen von den Fans am Platz.</p></section>
+      </section>
     <section class="card pad"><p class="eyebrow">Deine Fans</p>
       <div class="tot"><div><span>Zuschauer bei deinen Spielen</span><b>1.950</b></div><div><span>Davon eingecheckt</span><b>412</b></div><div><span>Folgen dir als Spieler</span><b>38</b></div><div><span>Stimmen als Spieler des Spiels</span><b>27</b></div></div></section>
     <section class="card pad"><p class="eyebrow">Dein nächstes Spiel</p>${scoreline([pl.club,'–','–',opp,'Sonntag, 15:00'])}
-      <p class="sub" style="margin-top:10px">Lade Freunde ein. Wer eincheckt, kann dich zum Spieler des Spiels wählen.</p>
+      
       <button class="btn ghost" style="margin-top:10px" data-act="share">Einladung teilen</button></section>`;
 }
 
