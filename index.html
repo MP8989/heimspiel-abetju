@@ -1556,6 +1556,11 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 .sortb{min-height:36px}
 /* Einheitliche Bausteine */
 .sortb,.srch{border-radius:999px}
+.pt-bar{padding-block:0}.pt-bar .seg{border-bottom:0}
+/* Tippflächen mind. 44 px, ohne das Layout zu verschieben */
+.td-c,.lv-x,.rx-a,.rx-c,.cm-more{position:relative}.tl .lv-x{position:relative}
+.td-c::after,.lv-x::after,.rx-a::after,.rx-c::after,.cm-more::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.ib{min-width:40px;min-height:40px}
 .fol{border-radius:999px;padding:6px 12px;min-height:34px}
 .rb-x{width:36px!important;height:36px!important;top:6px!important;right:8px!important;margin:0}
 .rb-tz{overflow:hidden}
@@ -3308,7 +3313,7 @@ const admCog = k => S.role === 'admin' ? `<button class="ib adm-cog" data-act="a
 const admHead = (t, k) => `<div class="adm-h"><p class="eyebrow">${t}</p>${admCog(k)}</div>`;
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${S.chat.length + 307} Nachrichten`, 'poll')}
       <div class="seg s3" role="tablist" aria-label="Chat filtern" style="margin-top:8px">${[['alle','Alle'],['heim', CLUBS[sp().h].ab + '-Fans'],['gast', CLUBS[sp().g].ab + '-Fans']].map(([k, l]) => `<button role="tab" aria-selected="${S.chatF === k}" data-act="chat-f" data-k="${k}">${l}</button>`).join('')}</div>
-      <div class="chat">${tipMsg()}${S.sponAt.chat && S.chatF !== 'gast' ? sponMsg() : ''}${S.chat.filter(chatOk).map(msg).join('')}</div>
+      ${(C => `${C.length > 6 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 6} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 6 ? tipMsg() + (S.sponAt.chat && S.chatF !== 'gast' ? sponMsg() : '') : ''}${(S.chatAll ? C : C.slice(-6)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
       <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? 'Als Verein an alle am Platz schreiben' : 'Nachricht an alle am Platz'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
       <p class="sub" style="margin-top:8px">Beleidigungen lange drücken und melden.</p></section>`;
 function spielScreen(){
@@ -3686,8 +3691,8 @@ function exploreHTML(){
   const row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${e.f} · ${e.s} · ${e.km}</span>${e.fr.length ? `<span style="display:flex;align-items:center;gap:6px;margin-top:4px"><span class="kudos" style="margin:0"><span class="avs">${e.fr.map(k => av(k,22)).join('')}</span></span>${e.fr.length} ${e.fr.length === 1 ? 'Freund geht' : 'Freunde gehen'} hin</span>` : ''}</div>
         ${evBtn(e, i)}</div>`;
   return `<div class="stack"><section class="card pad"><p class="eyebrow">Alle Events in deiner Nähe</p><h2 class="sec-t">${up.length} Events bis 35 km</h2>
-      <p class="sub">Herren und Jugend.</p>
-      ${up.map(row).join('')}
+      ${up.slice(0, 4).map(row).join('')}
+      ${up.length > 4 ? `<details class="ev-old"><summary>${ic('chev',16)} ${up.length - 4} weitere Events</summary>${up.slice(4).map(row).join('')}</details>` : ''}
       ${old.length ? `<details class="ev-old"><summary>${ic('chev',16)} Vorbei (${old.length})</summary>${old.map(row).join('')}</details>` : ''}</section></div>`;
 }
 function ciStart(){
@@ -4713,8 +4718,10 @@ const SCREENS = {
     const saisonC = `<section class="card pad"><h2 class="sec-t">Saison 2026</h2>
         <div class="tot"><div><span>Events</span><b>${P.games}</b></div><div><span>Fan-Kilometer</span><b>${km(P.km)}</b></div><div><span>Stadien und Hallen</span><b>${P.grounds}</b></div><div><span>Tore gesehen</span><b>${P.goals}</b></div></div>
         ${more('rank', 'Punkte und Ranking anzeigen')}</section>`;
-    return `<div class="stack li" style="${pfStyle()}">${head}${info}${serieCard()}${laufTeaser}${liveCard()}${erfolge}${abzCard()}${saisonC}${S.pfAll.rank ? rankCard() : ''}${interessen}
-      ${rbTeaser()}
+    // Fan-Profil in drei Reitern statt einer 3.400 px langen Seite
+    const PT = [['ich','Über mich'], ['spiele','Spiele'], ['abz','Abzeichen']], pt = PT.some(t => t[0] === S.pfSec) ? S.pfSec : 'ich';
+    const ptBar = `<section class="card pad pt-bar"><div class="seg" role="tablist" aria-label="Profil" style="margin-top:0;grid-template-columns:repeat(3,1fr)">${PT.map(([k, l]) => `<button role="tab" aria-selected="${pt === k}" data-act="pf-sec" data-k="${k}">${l}</button>`).join('')}</div></section>`;
+    return `<div class="stack li" style="${pfStyle()}">${head}${ptBar}${pt === 'ich' ? info + laufTeaser + interessen : ''}${pt === 'spiele' ? liveCard() + erfolge + saisonC + (S.pfAll.rank ? rankCard() : '') : ''}${pt === 'abz' ? serieCard() + abzCard() + rbTeaser() : ''}
     </div>`;
   }}
 };
@@ -5964,6 +5971,8 @@ document.addEventListener('click', e => {
   else if (a === 'fc-open'){ S.sheet = null; S.clubSel = b.dataset.k; if (current() === 'club') render(); else location.hash = 'club'; }
   else if (a === 'dk-seat'){ TICKETS[0].seat = b.dataset.v; render(); toast('Platz auf der Dauerkarte geändert'); }
   else if (a === 'dk-club'){ const k = b.dataset.k, T = TICKETS[0]; Object.assign(T, {club:k, nr:CLUBS[k].ab + '-2026-0412', sub:k === 'svf' ? 'Alle Heimspiele der Herren' : 'Alle Heimspiele der Saison', seat:SEATS[0]}); render(); toast(`Dauerkarte gilt jetzt für ${CLUBS[k].s}`); }
+  else if (a === 'chat-all'){ S.chatAll = true; render(); }
+  else if (a === 'pf-sec'){ S.pfSec = b.dataset.k; render(); }
   else if (a === 'club-tab'){ S.clubTab = b.dataset.k; render(); }
   else if (a === 'club-fol'){ S.clubFol = !S.clubFol; render(); }
   else if (a === 'tr-save'){ S.trainer = {club:$('#tr-club').value, team:$('#tr-team').value, ok:true}; render(); toast('Trainerprofil angelegt'); }
