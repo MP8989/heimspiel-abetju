@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1B7A3D">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -962,7 +962,7 @@ button:active,.pill:active,.qn:active,.chip:active{transform:scale(.97)}
 .nav a,.acts button,.qn,.chip{-webkit-user-select:none;user-select:none}
 .sheet-wrap{position:fixed;inset:0;z-index:30;background:rgba(16,24,40,.45);display:flex;align-items:flex-end;justify-content:center;animation:shfade .18s ease}
 .sheet-wrap[hidden]{display:none}
-.sheet{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:82vh;overflow:auto;animation:shup .26s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:82vh;max-height:82dvh;overflow:auto;animation:shup .26s cubic-bezier(.2,.8,.2,1);box-shadow:0 -8px 30px rgba(0,0,0,.18)}
 .sheet .grab{width:38px;height:4px;border-radius:2px;background:#D5D7DC;margin:6px auto 12px}
 .sheet h3{font:700 16px/1.3 var(--f-body);margin:0 0 12px;text-align:center}
 @keyframes shfade{from{opacity:0}to{opacity:1}}
@@ -3834,7 +3834,7 @@ function duelSheet(s_){
     <button class="btn" style="margin-top:14px;width:100%" data-act="duel-step" data-s="4">Weiter zum Einsatz</button>`; }
   else body = `<p class="eyebrow">Worum spielt ihr?</p>
     <div class="chips wrap">${[...STAKES.map(t => t[0]), 'Eigener Einsatz'].map((t, i) => `<button class="chip" data-act="duel-stake" data-i="${i}" aria-pressed="${s_.stake === i}">${i === STAKE_OWN ? ic('plus',14) + ' ' : ''}${t}</button>`).join('')}</div>
-    ${s_.stake === STAKE_OWN ? `<div class="form" style="margin-top:10px"><label for="duel-own">Euer Einsatz<input id="duel-own" maxlength="40" autocomplete="off" value="${esc(s_.own || '')}" placeholder="z. B. Kuchen fürs Team, Auto waschen"></label></div>` : ''}
+    ${s_.stake === STAKE_OWN ? `<div class="form" style="margin-top:10px"><label for="duel-own">Euer Einsatz<input id="duel-own" maxlength="40" autocomplete="off" enterkeyhint="send" value="${esc(s_.own || '')}" placeholder="z. B. Kuchen fürs Team, Auto waschen"></label></div>` : ''}
     <div class="d-sum" style="margin-top:14px">${av(who,36)}<div><b>${first(who)} · ${K.find(x => x[0] === s_.kind)[1]}</b><span>${s_.kind === 'nx' ? `Dein Tipp: ${esc(nxSay({sp:nxSp(S.sport), txt:s_.txt}, s_.pick))}<br>` : ''}Einsatz: <span id="duel-own-v">${esc(s_.stake === STAKE_OWN ? (s_.own || 'noch offen') : STAKES[s_.stake][0])}</span></span></div></div>
     <button class="btn" style="margin-top:14px;width:100%" data-act="duel-send">${first(who)} herausfordern</button>
     <p class="sub" style="margin-top:8px">Ohne Geld: Ehre, Bratwurst, Bier oder was ihr selbst festlegt, etwa einen Kuchen fürs Team.</p>`;
@@ -4541,7 +4541,11 @@ document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'rl-se'){ S.rlSe = t.value; keepRender(); }
   if (t.id === 'ts-se'){ S.tsSe = t.value; keepRender(); }
   if (t.id === 'tor-c'){ S.torC = t.value; keepRender(); } });
-document.addEventListener('keydown', e => { if (e.target.id === 'reg-ku-in' && e.key === 'Enter'){ e.preventDefault(); kuAdd(); } });
+document.addEventListener('keydown', e => { if (e.target.id === 'reg-ku-in' && e.key === 'Enter'){ e.preventDefault(); kuAdd(); }
+  if (e.target.id === 'duel-own' && e.key === 'Enter'){ e.preventDefault(); $('[data-act="duel-send"]')?.click(); } });
+// Handy: Tastatur verdeckt sonst den Knopf zum Herausfordern
+const duelSendShow = () => setTimeout(() => $('[data-act="duel-send"]')?.scrollIntoView({block:'nearest'}), 300);
+document.addEventListener('focusin', e => { if (e.target.id === 'duel-own') duelSendShow(); });
 document.addEventListener('input', e => {
   if (e.target.id !== 'duel-own' || !S.sheet) return;
   S.sheet.own = e.target.value; const v = $('#duel-own-v'); if (v) v.textContent = e.target.value.trim() || 'noch offen';
@@ -5662,7 +5666,7 @@ document.addEventListener('click', e => {
     s_.step = n; render(); return; }
   if (a === 'duel-who'){ const s_ = S.sheet, x = b.dataset.k; s_.who = x;
     if (!duelOk(s_, x, s_.kind)) s_.kind = duelKinds(s_).map(k => k[0]).find(k => duelOk(s_, x, k)); s_.step = 2; render(); return; }
-  if (a === 'duel-stake'){ S.sheet.own = $('#duel-own')?.value ?? S.sheet.own; S.sheet.stake = +b.dataset.i; render(); if (S.sheet.stake === STAKE_OWN) $('#duel-own')?.focus(); return; }
+  if (a === 'duel-stake'){ S.sheet.own = $('#duel-own')?.value ?? S.sheet.own; S.sheet.stake = +b.dataset.i; render(); if (S.sheet.stake === STAKE_OWN){ $('#duel-own')?.focus(); duelSendShow(); } return; }
   if (a === 'duel-send' || a === 'duel-again'){
     const src = a === 'duel-send' ? S.sheet : S.duels.find(x => x.id === b.dataset.id);
     if (a === 'duel-send' && src.stake === STAKE_OWN){ src.own = ($('#duel-own')?.value || '').trim().replace(/\s+/g, ' ');
