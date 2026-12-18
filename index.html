@@ -1557,6 +1557,7 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 /* Einheitliche Bausteine */
 .sortb,.srch{border-radius:999px}
 .st-sub{margin:0}
+.te-p .sl{width:78px}.te-p .sl b{max-width:76px;font-size:12px;padding-inline:4px}
 .pt-bar{padding-block:0}.pt-bar .seg{border-bottom:0}
 /* Tippflächen mind. 44 px, ohne das Layout zu verschieben */
 .td-c,.lv-x,.rx-a,.rx-c,.cm-more{position:relative}.tl .lv-x{position:relative}
@@ -2737,8 +2738,8 @@ function pstkSheet(s_){
     <h3>${x.n}</h3><p class="sub" style="text-align:center;margin:-6px 0 12px">${POS[x.pos]}, Nr. ${x.nr} · ${c.n} · ${SP[x.sp || 'fussball'].n}</p>${info}
     ${(m => m ? `<p class="note">${x.auto ? 'Automatisch angelegt aus' : 'Steht in'} der Aufstellung für ${CLUBS[m.h].s} – ${CLUBS[m.g].s}, ${m.l.split(' · ')[1]}.</p>` : '')(aufstM(x.id))}
     ${troCard(plTit(x.id), 'Trophäen')}
-    ${(f => { const a = fbList().find(y => y.id === x.id), o = FB_OFFEN[x.id]; if (!a && !o) return '';
-      return `<p class="eyebrow" style="margin-top:14px">Spielerfragebogen · ${a ? a.when : 'verschickt ' + o.when}</p>${a ? `<dl class="fb-qa">${a.a.map(([q, t]) => `<dt>${esc(FB_Q[q])}</dt><dd>${esc(t)}</dd>`).join('')}</dl>`
+    ${(f => { const a0 = fbList().find(y => y.id === x.id), a = a0 || FB0_.find(y => y.id === x.id), o = FB_OFFEN[x.id]; if (!a && !o) return '';
+      return `<p class="eyebrow" style="margin-top:14px">Spielerfragebogen · ${a ? a.when : 'verschickt ' + o.when}</p>${a && !a0 ? '<span class="bsp">Beispieldaten</span>' : ''}${a ? `<dl class="fb-qa">${a.a.map(([q, t]) => `<dt>${esc(FB_Q[q])}</dt><dd>${esc(t)}</dd>`).join('')}</dl>`
         : `<dl class="fb-qa">${o.qs.map(q => `<dt>${esc(FB_Q[q])}</dt><dd class="mut">Antwort steht noch aus</dd>`).join('')}</dl>`}`; })()}
     ${awP(x.id) ? `<p class="eyebrow" style="margin-top:14px">Auszeichnungen</p>${awBlock(awP(x.id))}` : ''}
     <p class="eyebrow" style="margin-top:14px">Karriere · ${career(x.id, x.club, POS[x.pos]).tot.sp} Spiele</p><span class="bsp">Beispieldaten</span>${careerHTML(x.id, x.club, POS[x.pos])}
@@ -4824,7 +4825,7 @@ const FB_Q = ['Wie bist du zum Verein gekommen?', 'Dein Spitzname in der Kabine?
 const FB0 = [];
 const FB_OFFEN = {wenzel:{when:'Mittwoch', qs:[0, 1, 2, 3, 6]}};  // vom Verein verschickt, noch nicht beantwortet
 const FB0_ = [{id:'wenzel', when:'Mittwoch', a:[[0, 'Mit sechs Jahren, mein Opa hat mich mitgenommen. Seitdem stehe ich am Wasen.'], [1, '„Wenze“. Kreativ sind wir in der Kabine nicht.'],
-  [2, 'Der Fallrückzieher gegen Röllfeld 2023. Der kam nie wieder so raus.'], [3, 'Romario Haumer, mit Abstand. Auch nach Niederlagen.'], [6, 'Bratwurst mit Senf. Alles andere ist Verrat.']]}];
+  [2, 'Der Fallrückzieher gegen Röllfeld 2023. Der kam nie wieder so raus.'], [3, 'Das bleibt in der Kabine.'], [6, 'Bratwurst mit Senf. Alles andere ist Verrat.']]}];
 const FB_N0 = FB_Q.length;  // ab hier eigene Fragen des Admins
 const GL_O = ['Erstes Tor für den Verein', 'Erstes Spiel für den Verein', '100. Spiel für den Verein', 'Doppelpack', 'Comeback nach Verletzung', 'Geburtstag'];
 Object.assign(S, {fbSel:[0, 1, 2, 3, 6], fbSent:null, fbMine:null, gl:null});
@@ -5142,7 +5143,7 @@ function foeAdmin(){
 const ST_T = [['team','Team'], ['rang','Ranglisten'], ['elf','Top-Elf']];
 function statTabs(k){
   const t = ST_T.some(x => x[0] === S.stT) ? S.stT : 'team';
-  return `<div class="seg st-sub" role="tablist" aria-label="Statistik">${ST_T.map(([v, l]) => `<button role="tab" data-act="st-t" data-v="${v}" aria-selected="${t === v}">${l}</button>`).join('')}</div>`
+  return `<div class="seg s3 st-sub" role="tablist" aria-label="Statistik">${ST_T.map(([v, l]) => `<button role="tab" data-act="st-t" data-v="${v}" aria-selected="${t === v}">${l}</button>`).join('')}</div>`
     + (t === 'team' ? teamStatsCard(k) : t === 'rang' ? rlCard(k) : topElfCard(k));
 }
 // Top-Elf der Saison: beste Spieler der Liga je Position im 4-4-2, aus den Saisonzahlen der Karriere
@@ -5161,7 +5162,7 @@ function topElfCard(k){
   const bank = P.filter(o => !elf.includes(o)).sort((A, B) => TE_F.findIndex(f => f[0] === B.p.pos) - TE_F.findIndex(f => f[0] === A.p.pos) || B.w - A.w);
   return `<section class="card pad"><p class="eyebrow">Top-Elf der Saison · ${SP.fussball.lg}</p><span class="bsp">Beispieldaten</span>
     <h2 class="sec-t">${mine} ${mine === 1 ? 'Spieler' : 'Spieler'} von ${CLUBS[k].s} in der Elf</h2>${sel}
-    <div class="pitch fussball">${rows.map(r => `<div class="prow">${r.map(slot).join('')}</div>`).join('')}</div>
+    <div class="pitch fussball te-p">${rows.map(r => `<div class="prow">${r.map(slot).join('')}</div>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Ersatzbank · ${bank.length} Spieler</p>${bank.map(o => { const x = PLD[o.p.id];
       return `<div class="pk"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><div class="tx"><b>${plLnk(x)}</b><span>${POS[x.pos]} · ${CLUBS[x.club].s} · ${o.sp} Spiele${o.g ? ' · ' + o.g + ' Tore' : ''}</span></div></div>`; }).join('')}</section>`;
 }
