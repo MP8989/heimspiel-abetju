@@ -3521,10 +3521,12 @@ function clubScreen(){
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
       <div class="seg" role="tablist" aria-label="Bereiche" style="grid-template-columns:repeat(${CT.length},1fr)">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="club-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
     ${ct === 'tabelle' ? clubStats(sk, key) : ''}${ct === 'statistik' ? teamStatsCard(key) + rlCard(key) : ''}${ct === 'mit' ? fbClub() : ''}
-    ${ct !== 'spiele' ? '' : `<section class="card pad"><p class="eyebrow">Spiele · ${T[1]}</p><h2 class="sec-t">${T[2]}</h2>
+    ${ct !== 'spiele' ? '' : `<section class="card pad">${(ad => `<p class="eyebrow">Spiele · ${ad ? 'Herren' : T[1]}</p><h2 class="sec-t">${ad ? '1. und 2. Mannschaft' : T[2]}</h2>`)(['1','2'].includes(T[0]))}
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${TEAMS.find(t => t[0] === e.tm)[1]} · ${e.s} · ${e.km}</span></div>${evBtn(e, i)}</div>`;
-        return L.filter(([e]) => e.tm === T[0]).map(row).join('') + `<p class="eyebrow" style="margin-top:16px">Weitere Spiele im Verein</p>` + L.filter(([e]) => e.tm !== T[0]).map(row).join(''); })()}
+        // Oben die Herren (oder die gewählte Jugendmannschaft), die übrigen Jugendspiele eingeklappt
+        const ad = x => ['1','2'].includes(x), main = ([e]) => ad(T[0]) ? ad(e.tm) : e.tm === T[0], jug = L.filter(x => !main(x) && !ad(x[0].tm));
+        return L.filter(main).map(row).join('') + (jug.length ? `<details class="ev-old"><summary>${ic('chev',16)} Jugendspiele (${jug.length})</summary>${jug.map(row).join('')}</details>` : ''); })()}
       <div class="ev"><div class="date"><small>DEZ</small><b>12</b></div><div class="tx"><b>Jahreshauptversammlung</b><span>Sportheim am Wasen · 19:30 · für alle Mitglieder</span></div></div></section>`}
     ${helf && ct === 'mit' ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}<p class="sub">Jede Schicht zählt als Helferstunden. Dazu gibt es eine Bratwurst.</p>${helferRows(false)}
       ${HEV.length ? `<p class="eyebrow" style="margin-top:16px">Weitere Helfer-Einsätze</p>${hevRows(false)}` : ''}
