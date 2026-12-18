@@ -2739,7 +2739,7 @@ function pstkSheet(s_){
     ${troCard(plTit(x.id), 'Trophäen')}
     ${(f => { const a = fbList().find(y => y.id === x.id), o = FB_OFFEN[x.id]; if (!a && !o) return '';
       return `<p class="eyebrow" style="margin-top:14px">Spielerfragebogen · ${a ? a.when : 'verschickt ' + o.when}</p>${a ? `<dl class="fb-qa">${a.a.map(([q, t]) => `<dt>${esc(FB_Q[q])}</dt><dd>${esc(t)}</dd>`).join('')}</dl>`
-        : `<dl class="fb-qa">${o.qs.map(q => `<dt>${esc(FB_Q[q])}</dt><dd class="mut">Antwort steht noch aus</dd>`).join('')}</dl><p class="note">Die Antworten erscheinen hier und im Feed, sobald ${esc(x.n.split(' ')[0])} sie abschickt.</p>`}`; })()}
+        : `<dl class="fb-qa">${o.qs.map(q => `<dt>${esc(FB_Q[q])}</dt><dd class="mut">Antwort steht noch aus</dd>`).join('')}</dl>`}`; })()}
     ${awP(x.id) ? `<p class="eyebrow" style="margin-top:14px">Auszeichnungen</p>${awBlock(awP(x.id))}` : ''}
     <p class="eyebrow" style="margin-top:14px">Karriere · ${career(x.id, x.club, POS[x.pos]).tot.sp} Spiele</p><span class="bsp">Beispieldaten</span>${careerHTML(x.id, x.club, POS[x.pos])}
     ${S.claims[x.id] === 'ok' ? `<div class="sugg" style="margin-top:12px"><div class="tx"><b style="display:flex;align-items:center;gap:4px">${ic('check',14)} Profil vom Spieler übernommen</b><span class="mut">${20 + x.pts + (S.follow[x.id] ? 1 : 0)} Fans folgen</span></div>${folBtn(x.id)}</div>`
@@ -5163,8 +5163,7 @@ function topElfCard(k){
     <h2 class="sec-t">${mine} ${mine === 1 ? 'Spieler' : 'Spieler'} von ${CLUBS[k].s} in der Elf</h2>${sel}
     <div class="pitch fussball">${rows.map(r => `<div class="prow">${r.map(slot).join('')}</div>`).join('')}</div>
     <p class="eyebrow" style="margin-top:14px">Ersatzbank · ${bank.length} Spieler</p>${bank.map(o => { const x = PLD[o.p.id];
-      return `<div class="pk"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><div class="tx"><b>${plLnk(x)}</b><span>${POS[x.pos]} · ${CLUBS[x.club].s} · ${o.sp} Spiele${o.g ? ' · ' + o.g + ' Tore' : ''}</span></div></div>`; }).join('')}
-    <p class="note">Aufstellung 4-4-2. Gewählt nach Spielen, Toren (4 Punkte) und Spielen zu null für Tor und Abwehr (2 Punkte), Karten zählen negativ. Tipp auf einen Spieler öffnet sein Profil.</p></section>`;
+      return `<div class="pk"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><div class="tx"><b>${plLnk(x)}</b><span>${POS[x.pos]} · ${CLUBS[x.club].s} · ${o.sp} Spiele${o.g ? ' · ' + o.g + ' Tore' : ''}</span></div></div>`; }).join('')}</section>`;
 }
 function rlCard(k){
   const T = S.rlT || 'spieler', se = S.rlSe || CUR_SE, all = se === 'alle', sc = RL_SC.some(x => x[0] === S.rlSc) ? S.rlSc : RL_SC[0][0];
