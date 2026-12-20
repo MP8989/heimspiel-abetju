@@ -824,6 +824,13 @@ a.ib{text-decoration:none}
 .jer.empty{background:rgba(255,255,255,.14);border:2px dashed rgba(255,255,255,.85);color:#fff;font-size:22px;box-shadow:none}
 button.lnk span.fb-ic,.fb-ic{display:inline-flex;vertical-align:-2px;margin-left:4px;color:var(--accent)}
 .jer .fb-b{position:absolute;top:-6px;left:-8px;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.lim-r{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.sheet .lim-r{justify-content:center}
+.lim-b{display:inline-flex;align-items:center;gap:5px;border:0;border-radius:999px;padding:5px 11px;min-height:30px;font:800 12px/1 var(--f-body);letter-spacing:.02em;cursor:pointer;color:#1D1E21}
+.lim-leg{background:linear-gradient(135deg,#F7D774,#D4A017);box-shadow:0 1px 4px rgba(212,160,23,.45)}
+.lim-rook{background:linear-gradient(135deg,#BFE9FF,#5BB8E8)}
+.lim-hero{display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:14px;padding:18px 12px;margin-bottom:12px;color:#1D1E21;text-align:center}
+.lim-hero b{font:800 20px/1.2 var(--f-head)}.lim-hero span{font-size:13px;font-weight:600}
+.tl .rk{min-width:22px;font-weight:800;color:var(--mute)}
 .jer .cap{position:absolute;top:-6px;right:-8px;width:18px;height:18px;border-radius:50%;background:#F2C230;color:#1D1E21;font:800 10px/18px var(--f-body);text-align:center}
 .sl b{font:700 13px/1.2 var(--f-body);background:rgba(0,0,0,.5);padding:2px 5px;border-radius:4px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sl i{font:700 12px/1 var(--f-body);font-style:normal;color:#D9F2E2}
@@ -2728,6 +2735,32 @@ function troShelf(list){
   return `<div class="tro gold">${g.map(x => `<div><div class="md">${troIc(x.i)}${x.j.length > 1 ? `<i class="tro-n">${x.j.length}×</i>` : ''}</div>${x.t}<small>${x.j.slice().sort().join(', ')}</small></div>`).join('')}</div>`;
 }
 const troCard = (list, h) => list.length ? `<p class="eyebrow" style="margin-top:16px">${h} · ${list.length}</p>${troShelf(list)}` : '';
+/* ---------- Limitierte Abzeichen: Legende und Rookie, je Verein genau ein Fan und ein Spieler ---------- */
+// Das Abzeichen wandert von selbst weiter, sobald jemand mehr Spiele hat. Rookie: im ersten Jahr dabei, die meisten Spiele bzw. Tore.
+const FAN_LV = {tobi:[131, 2011], lena:[118, 2014], flo:[40, 2019], nina:[33, 2021], kai:[22, 2023], mia:[14, 2026], ines:[9, 2026]};  // [Spiele live, Fan seit] Beispieldaten
+const FAN_NEU = 2026;
+const limFans = () => [['du', lvTotal(), 2008], ...Object.entries(FAN_LV).map(([k, [n, y]]) => [k, n, y])].sort((a, b) => b[1] - a[1]);
+const limPl = () => PL.filter(x => x.club === 'svf' && !x.auto).map(x => { const R = carOf({id:x.id, club:x.club, pos:x.pos}).rows, v = R.filter(r => r.k === 'svf'), c = R.slice(-1)[0];
+  return {x, n:v.reduce((t, r) => t + r.sp, 0), se:v[0].se, deb:SEAS.indexOf(v[0].se), sp:c.sp, g:c.g}; });
+function limAll(){
+  const F = limFans(), P = limPl(), last = Math.max(...P.map(o => o.deb));
+  return {fan:{leg:F, rook:F.filter(f => f[2] >= FAN_NEU)},
+    pl:{leg:P.slice().sort((a, b) => b.n - a.n), rook:P.filter(o => o.deb === last).sort((a, b) => b.g - a.g || b.sp - a.sp)}};
+}
+const LIM_T = {leg:['Legende', 'crown'], rook:['Rookie', 'star']};
+const limOf = id => { const L = limAll(), out = [];
+  for (const g of ['fan', 'pl']) for (const k of ['leg', 'rook']){ const h = L[g][k][0]; if (h && (g === 'fan' ? h[0] : h.x.id) === id) out.push([g, k]); }
+  return out; };
+const limBadges = id => { const B = limOf(id); return B.length ? `<span class="lim-r">${B.map(([g, k]) => `<button class="lim-b lim-${k}" data-act="lim" data-g="${g}" data-k="${k}">${ic(LIM_T[k][1], 14)} ${LIM_T[k][0]}</button>`).join('')}</span>` : ''; };
+function limSheet(s_){
+  const g = s_.g, k = s_.k, L = limAll()[g][k].slice(0, 3), fan = g === 'fan';
+  const row = (o, i) => fan
+    ? `<div class="tl"><span class="rk">${i + 1}.</span>${av(o[0], 32)}<div class="tx"><b>${o[0] === 'du' ? 'Du' : PEOPLE[o[0]].n}</b><span>${o[1]} Spiele live · Fan seit ${o[2]}</span></div></div>`
+    : `<div class="tl"><span class="rk">${i + 1}.</span><span class="jer" style="background:${CLUBS.svf.c1};color:${CLUBS.svf.c2};width:32px;height:32px;font-size:12px">${o.x.nr}</span><div class="tx"><b>${plLnk(o.x)}</b><span>${k === 'leg' ? `${o.n} Spiele für den VfL` : `seit ${o.se} · ${o.sp} Spiele, ${o.g} Tore`}</span></div></div>`;
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${LIM_T[k][0]}"><div class="grab"></div>
+    <div class="lim-hero lim-${k}">${ic(LIM_T[k][1], 40)}<b>${LIM_T[k][0]} ${fan ? 'der Fans' : 'der Spieler'}</b><span>Limitiert · 1 Profil · ${CLUBS.svf.s}</span></div>
+    <span class="bsp">Beispieldaten</span>${L.length ? L.map(row).join('') : '<p class="sub">Noch frei.</p>'}</div>`;
+}
 function pstkSheet(s_){
   const x = PLD[s_.id], v = x.seen, c = CLUBS[x.club];
   const nxt = v < 5 ? [v / 5, `Noch ${5 - v} ${5 - v === 1 ? 'Spiel' : 'Spiele'} bis Silber`] : v < 10 ? [v / 10, `Noch ${10 - v} ${10 - v === 1 ? 'Spiel' : 'Spiele'} bis Gold`] : [1, 'Gold. Du kennst jeden seiner Laufwege.'];
@@ -2736,7 +2769,7 @@ function pstkSheet(s_){
     : `<div class="bar"><i style="width:${Math.round(nxt[0] * 100)}%"></i></div><p class="note">${nxt[1]}.</p>`;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spieler-Sticker ${x.n}"><div class="grab"></div>
     <div class="stk-big">${pstkHTML(x, true)}</div>
-    <h3>${x.n}</h3><p class="sub" style="text-align:center;margin:-6px 0 12px">${POS[x.pos]}, Nr. ${x.nr} · ${c.n} · ${SP[x.sp || 'fussball'].n}</p>${info}
+    <h3>${x.n}</h3>${(b => b ? `<div style="text-align:center;margin:-4px 0 10px">${b}</div>` : '')(limBadges(x.id))}<p class="sub" style="text-align:center;margin:-6px 0 12px">${POS[x.pos]}, Nr. ${x.nr} · ${c.n} · ${SP[x.sp || 'fussball'].n}</p>${info}
     ${(m => m ? `<p class="note">${x.auto ? 'Automatisch angelegt aus' : 'Steht in'} der Aufstellung für ${CLUBS[m.h].s} – ${CLUBS[m.g].s}, ${m.l.split(' · ')[1]}.</p>` : '')(aufstM(x.id))}
     ${troCard(plTit(x.id), 'Trophäen')}
     ${(f => { const a0 = fbList().find(y => y.id === x.id), a = a0 || FB0_.find(y => y.id === x.id), o = FB_OFFEN[x.id]; if (!a && !o) return '';
@@ -2852,6 +2885,7 @@ function sheetHTML(){
   if (s.t === 'stk') return stkSheet(s);
   if (s.t === 'duel') return duelSheet(s);
   if (s.t === 'pstk') return pstkSheet(s);
+  if (s.t === 'lim') return limSheet(s);
   if (s.t === 'gm') return gmSheet(s);
   if (s.t === 'fbst'){ const x = fbList().find(y => y.id === s.id); return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Als Story teilen"><div class="grab"></div><h3>Als Story teilen</h3>
     <img class="fb-st" src="${fbStory(x)}" alt="Story-Bild: ${x.a.length} Fragen an ${esc(fbWho(x).n)}">
@@ -4688,7 +4722,7 @@ const SCREENS = {
     const head = `<section class="card" style="padding-top:0"><div class="cover cv-${cv}"${cv === 'foto' ? ` style="background-image:url(${S.pf.foto})"` : ''}></div>
       <div class="pad">
         <div class="ph-row">${av('du',88)}<div class="ph-b"><button class="btn ghost sm pf-ed" data-act="pf-open" data-t="steck" aria-label="Profil bearbeiten" title="Profil bearbeiten">${ic('pen',18)}</button></div></div>
-        <h2 class="pname">${PEOPLE.du.n}</h2>
+        <h2 class="pname">${PEOPLE.du.n}</h2>${limBadges('du')}
         <p class="phl">${pl ? `Fan und Spieler des ${CLUBS[pl.club].n} · ${pl.team}${pl.pos ? ', ' + pl.pos : ''}` : PEOPLE.du.h}</p>
         <p class="pnet"><b>${lvTotal()}</b> Spiele live · <b>${P.grounds}</b> Stadien · <b>112</b> Follower</p>
         <div class="ph-btns">${dk ? `<button class="btn sm dk-btn" data-act="ticket" data-id="dk" style="--c1:${CLUBS[dk.club].c1}">${ic('ticket',16)} Dauerkarte</button>` : ''}<button class="btn sm ghost" data-act="pf-open" data-t="look">Profil gestalten</button></div>
@@ -5764,6 +5798,7 @@ document.addEventListener('click', e => {
   if (a === 'spons-rep'){ toast('Bericht an 4 Sponsoren geschickt'); return; }
   if (a === 'alb-team'){ S.albTeam = b.dataset.id; render(); return; }
   if (a === 'pstk'){ S.sheet = {t:'pstk', id:b.dataset.id}; render(); return; }
+  if (a === 'lim'){ S.sheet = {t:'lim', g:b.dataset.g, k:b.dataset.k}; render(); return; }
   if (a === 'alb-spieler'){ S.sheet = null; S.albPage = 'spieler'; S.albTeam = S.lastPl.club; if (current() === 'album') render(); else location.hash = 'album'; return; }
   if (a === 'alb-pg'){ S.albPage = b.dataset.id; render(); return; }
   if (a === 'stk'){ S.sheet = {t:'stk', id:b.dataset.id}; render(); return; }
