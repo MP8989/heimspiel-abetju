@@ -824,28 +824,19 @@ a.ib{text-decoration:none}
 .jer.empty{background:rgba(255,255,255,.14);border:2px dashed rgba(255,255,255,.85);color:#fff;font-size:22px;box-shadow:none}
 button.lnk span.fb-ic,.fb-ic{display:inline-flex;vertical-align:-2px;margin-left:4px;color:var(--accent)}
 .jer .fb-b{position:absolute;top:-6px;left:-8px;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.lim-b{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:3px 11px 3px 3px;min-height:30px;font:800 12px/1 var(--f-body);letter-spacing:.02em;cursor:pointer;color:#1D1E21}
-.lim-leg{background:linear-gradient(135deg,#FFF1B8 0%,#F2C94C 35%,#C9971A 70%,#F7DD7A 100%)}
-.lim-ser{background:linear-gradient(135deg,#FFD7B0 0%,#FF8A3D 40%,#D9480F 75%,#FFB070 100%)}
-.lim-rook{background:linear-gradient(135deg,#F2FBFF 0%,#A9DDF7 40%,#5BA8D6 75%,#D4F0FF 100%)}
-.lim-b.lim-leg{box-shadow:0 1px 5px rgba(201,151,26,.45)}.lim-b.lim-ser{box-shadow:0 1px 5px rgba(217,72,15,.35)}.lim-b.lim-rook{box-shadow:0 1px 5px rgba(91,168,214,.4)}
-.lim-m{position:relative;flex:none;display:inline-grid;place-items:center;width:var(--z);height:var(--z);border-radius:50%;color:#1D1E21;box-shadow:inset 0 0 0 calc(var(--z)*.07) rgba(255,255,255,.55),inset 0 calc(var(--z)*-.08) calc(var(--z)*.12) rgba(0,0,0,.18),0 2px 6px rgba(0,0,0,.18)}
-.lim-m>svg{stroke-width:2}.lim-m i{position:absolute;right:-6%;bottom:-6%;display:grid;place-items:center;width:44%;height:44%;border-radius:50%;background:#1D1E21;color:#fff;box-shadow:0 0 0 2px var(--card,#fff)}
-.lim-m.lim-leg i{color:#F2C94C}.lim-m.lim-ser i{color:#FF8A3D}.lim-m.lim-rook i{color:#A9DDF7}
-.lim-b .lim-m{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}.lim-b .lim-m i{box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
-.lim-r{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.sheet .lim-r{justify-content:center}
-.lim-h{display:flex;align-items:center;gap:6px;font:800 14px/1.2 var(--f-head);margin:14px 0 8px}
-.lim-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.lim-c{display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff);cursor:pointer;font:inherit;color:inherit;text-align:center}
-.lim-c b{font:800 12px/1.1 var(--f-body)}.lim-c span{font-size:12px;line-height:1.25;font-weight:600;color:var(--muted)}.lim-c span.lim-me{color:var(--accent)}
-.lim-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:8px;border-radius:16px;padding:20px 12px 16px;margin-bottom:12px;color:#1D1E21;text-align:center}
-.lim-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-100%);animation:lim-glanz 3.2s ease-in-out 0.3s infinite}
-@keyframes lim-glanz{0%{transform:translateX(-100%)}45%,100%{transform:translateX(100%)}}
-@media (prefers-reduced-motion:reduce){.lim-hero::after{animation:none;display:none}}
-.lim-hero .lim-m{background:rgba(255,255,255,.35)}.lim-b .lim-m{background:rgba(255,255,255,.4)}
-.lim-hero b{font:800 20px/1.2 var(--f-head)}.lim-hero span{font-size:13px;font-weight:600}
+.lim-r{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.sheet .lim-r{justify-content:center}
+.lim-b{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px 5px 8px;min-height:34px;font:700 13px/1.1 var(--f-body);color:var(--ink);cursor:pointer}
+.lim-b svg{color:#1B7A3D;stroke-width:2.1;flex:none}
+.lim-t{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(27,122,61,.12);color:#1B7A3D}.lim-t svg{stroke-width:2}
+.lim-h{font:800 15px/1.2 var(--f-head);margin:16px 0 4px}
+.lim-c{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.lim-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lim-tx small{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.lim-tx b{font-size:16px;line-height:1.2}.lim-tx b.lim-me{color:#1B7A3D}
+.lim-v{flex:none;display:flex;flex-direction:column;align-items:flex-end;max-width:96px;text-align:right}.lim-v b{font:800 22px/1 var(--f-head)}.lim-v small{font-size:11px;line-height:1.2;color:var(--mute)}
+.lim-hero{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 12px 4px;text-align:center}
+.lim-hero .lim-t{width:84px;height:84px;border-radius:24px;background:#1B7A3D;color:#fff}
+.lim-hero b{font:800 22px/1.2 var(--f-head)}.lim-hero span:last-child{font-size:13px;font-weight:600;color:var(--mute)}
+.lim-info{font-size:14px;line-height:1.45;margin:10px 0 12px;text-align:center}
 .seg.sc{display:flex;overflow-x:auto;scrollbar-width:none}.seg.sc::-webkit-scrollbar{display:none}.seg.sc button{flex:1 0 auto;white-space:nowrap;padding-inline:10px}
-.lim-info{font-size:14px;line-height:1.45;margin:0 0 12px}
 .tl .rk{min-width:22px;font-weight:800;color:var(--mute)}
 .jer .cap{position:absolute;top:-6px;right:-8px;width:18px;height:18px;border-radius:50%;background:#F2C230;color:#1D1E21;font:800 10px/18px var(--f-body);text-align:center}
 .sl b{font:700 13px/1.2 var(--f-body);background:rgba(0,0,0,.5);padding:2px 5px;border-radius:4px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1725,6 +1716,7 @@ const IC = {
   hand:'<circle cx="12" cy="12" r="9"/><path d="M3.5 9.5c5 1.5 12 1.5 17 0M3.5 14.5c5-1.5 12-1.5 17 0M12 3v18"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  karte:'<rect x="7" y="3.5" width="10" height="15" rx="1.6" transform="rotate(12 12 11)"/>',
   tac:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM8 10l2 2m0-2l-2 2M15.5 16.5a1.5 1.5 0 1 1-.01 0M10 16.5l3.5-3.5m0 0h-2m2 0v2"/>',
   goal:'<path d="M3 19V6h18v13M3 6l3 4h12l3-4M6 10v9M18 10v9M10 10v9M14 10v9"/>',
   map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>',
@@ -2760,43 +2752,53 @@ const FAN_LV = {tobi:[131, 2011, 1988, 9, 6, 488, 11, 17, 1240, 12, 17], lena:[1
   ines:[9, 2026, 2005, 3, 1, 120, 2, 7, 90, 2, 4], paul:[6, 2025, 2008, 0, 0, 88, 6, 9, 0, 0, 0]};
 const limY = () => +CUR_SE.slice(0, 4);  // CUR_SE steht weiter unten
 const limFans = () => [['du', lvTotal(), 2008, 1990, P.games, SER.n, 412, 14, 17, 980, 18, 17], ...Object.entries(FAN_LV).map(([k, v]) => [k, ...v])];
-const LIM_G = {fan:['Fan', 'Spiele live', 'Spieltage in Folge dabei', 'Spiele diese Saison', 'Fan'],
-  pl:['Spieler', 'Spiele für den VfL', 'Spiele in Folge', 'Spiele diese Saison', 'Spieler'],
-  tipp:['Tippkönig', 'Tipp-Punkte gesamt', 'Spieltage in Folge getippt', 'Spieltage getippt diese Saison', 'Tipper'],
-  mgr:['Manager', 'Top-Elf-Punkte gesamt', 'Spieltage in Folge aufgestellt', 'Spieltage aufgestellt diese Saison', 'Manager']};
-const LIM_T = {leg:['Legende', 'crown'], ser:['Dauerbrenner', 'flame'], rook:['Rookie', 'star']};
-const limN = (g, k) => LIM_G[g][0] + '-' + LIM_T[k][0];
-const LIM_A = {fan:'flag', pl:'ball', tipp:'dice', mgr:'tac'};
-const limMed = (g, k, z) => `<span class="lim-m lim-${k}" style="--z:${z}px">${ic(LIM_A[g], Math.round(z * .5))}<i>${ic(LIM_T[k][1], Math.round(z * .26))}</i></span>`;
-const LIM_I = {leg:g => `Die meisten ${LIM_G[g][1]} beim ${CLUBS.svf.s}. Wer mehr hat, übernimmt den Titel.`,
-  ser:g => `Die längste laufende Serie: ${LIM_G[g][2]}. Reißt die Serie, geht der Titel an den Nächsten.`,
-  rook:g => `Der jüngste ${LIM_G[g][4]}, der in dieser Saison dabei war. Wird ein Jüngerer aktiv, geht der Titel an ihn.`};
-function limRows(g){
-  if (g === 'pl') return PL.filter(x => x.club === 'svf' && !x.auto).map(x => { const R = carOf({id:x.id, club:x.club, pos:x.pos}).rows, c = R.slice(-1)[0];
-    return {id:x.id, x, leg:R.filter(r => r.k === 'svf').reduce((t, r) => t + r.sp, 0), ser:c.sp + Math.floor(hsh(x.id + 'ser') * 15), alt:c.alt, akt:c.sp}; });
-  const o = {fan:[0, 4, 3], tipp:[5, 6, 7], mgr:[8, 9, 10]}[g];
-  return limFans().map(([id, ...v]) => ({id, leg:v[o[0]], ser:v[o[1]], alt:limY() - v[2], akt:v[o[2]]}));
+const LIM_NUM = n => n.toLocaleString('de-DE');
+// VfL-Spieler: Werte der laufenden Saison oder Summe aller Saisons beim VfL
+const limPls = all => PL.filter(x => x.club === 'svf' && !x.auto).map(x => { const R = carOf({id:x.id, club:x.club, pos:x.pos}).rows.filter(r => r.k === 'svf' && (all || r.se === CUR_SE)), f = g => R.reduce((t, r) => t + g(r), 0);
+  return {id:x.id, x, sp:f(r => r.sp), g:f(r => r.g), ga:f(r => r.ga), y:f(r => r.y), r:f(r => r.r), min:f(r => r.min), alt:R.length ? R[R.length - 1].alt : 99}; }).filter(o => o.sp);
+const limDesc = (L, f) => L.filter(o => f(o) > 0).sort((A, B) => f(B) - f(A));
+const limDef = (L, min) => L.filter(o => ['TW', 'ABW'].includes(o.x.pos) && o.sp >= min).sort((A, B) => A.ga / A.sp - B.ga / B.sp);
+const limGa = o => (o.ga / o.sp).toFixed(1).replace('.', ',');
+// Jeder Titel: Gruppe g, Schlüssel k, Kurzname n, voller Name full, Symbol i, Infotext t, Rangliste L() als [Profil, Zahl, Einheit]
+let LIM_C;  // erst beim ersten Aufruf bauen: CUR_SE und SEAS stehen weiter unten
+const LIMS = () => LIM_C ||= limBuild();
+function limBuild(){ const LIM = [];
+for (const [all, g] of [[false, 'pls'], [true, 'pll']]){
+  const z = all ? 'beim VfL Mönchberg seit ' + SEAS[0] : 'in dieser Saison', P = () => limPls(all), F = n => all ? 'Legende · ' + n : n + ' ' + CUR_SE;
+  LIM.push({g, k:'tor', n:'Top-Torschütze', i:'goal', t:`Die meisten Tore ${z}.`, L:() => limDesc(P(), o => o.g).map(o => [o, o.g, 'Tore'])},
+    {g, k:'sp', n:'Dauerbrenner', i:'flame', t:`Die meisten Spiele ${z}.`, L:() => limDesc(P(), o => o.sp + o.min / 1e5).map(o => [o, o.sp, 'Spiele'])},
+    {g, k:'def', n:'Defensivspezialist', i:'shield', t:`Die wenigsten Gegentore pro Spiel ${z}, unter Torhütern und Abwehrspielern mit mindestens ${all ? 20 : 5} Spielen.`, L:() => limDef(P(), all ? 20 : 5).map(o => [o, limGa(o), 'Gegentore pro Spiel'])},
+    {g, k:'karte', n:'Kartenkönig', i:'karte', t:`Die meisten Karten ${z}, Gelb und Rot zusammen.`, L:() => limDesc(P(), o => o.y + o.r + o.r / 100).map(o => [o, o.y + o.r, 'Karten'])});
+  if (!all) LIM.push({g, k:'rook', n:'Rookie', i:'star', t:'Das beste Talent der Saison: die meisten Spiele und Tore unter den jüngsten Spielern im Kader.',
+    L:() => { const L = P(), m = Math.min(...L.map(o => o.alt)); return L.filter(o => o.alt <= m + 2).sort((A, B) => B.sp + 4 * B.g - A.sp - 4 * A.g).map(o => [o, o.g, `Tore · ${o.alt} Jahre`]); }});
+  LIM.forEach(e => e.g === g && (e.full = F(e.n)));
 }
-const limList = (g, k) => { const R = limRows(g);
-  return k === 'rook' ? R.filter(o => o.akt > 0).sort((a, b) => a.alt - b.alt || b.akt - a.akt) : R.filter(o => o[k] > 0).sort((a, b) => b[k] - a[k]); };
-const limOf = id => { const out = [];
-  for (const g of Object.keys(LIM_G)) for (const k of Object.keys(LIM_T)){ const h = limList(g, k)[0]; if (h && h.id === id) out.push([g, k]); }
-  return out; };
-const limChip = (g, k) => `<button class="lim-b lim-${k}" data-act="lim" data-g="${g}" data-k="${k}">${limMed(g, k, 24)}${limN(g, k)}</button>`;
-const limBadges = id => { const B = limOf(id); return B.length ? `<span class="lim-r">${B.map(([g, k]) => limChip(g, k)).join('')}</span>` : ''; };
-const limWho = o => o.x ? plLnk(o.x) : o.id === 'du' ? 'Du' : PEOPLE[o.id].n;
-const limVal = (g, k, o) => k === 'rook' ? `${o.alt} Jahre · ${o.akt} ${LIM_G[g][3]}` : `${o[k].toLocaleString('de-DE')} ${LIM_G[g][k === 'leg' ? 1 : 2]}`;
+for (const [g, n, i, o, u, w] of [['fan', 'Fan', 'flag', [0, 4, 3], ['Spiele live', 'Spieltage in Folge dabei', 'Spiele'], 'Fan'],
+    ['tipp', 'Tippkönig', 'dice', [5, 6, 7], ['Punkte', 'Spieltage in Folge getippt', 'Spieltage getippt'], 'Tipper'],
+    ['mgr', 'Manager', 'tac', [8, 9, 10], ['Punkte', 'Spieltage in Folge aufgestellt', 'Spieltage aufgestellt'], 'Manager']]){
+  const R = () => limFans().map(([id, ...v]) => ({id, a:v[o[0]], s:v[o[1]], c:v[o[2]], alt:limY() - v[2]}));
+  LIM.push({g, k:'leg', n:'Legende', full:n + '-Legende', i, t:`Die meisten ${g === 'fan' ? 'Spiele live' : (g === 'tipp' ? 'Tipp-Punkte' : 'Top-Elf-Punkte')} beim VfL Mönchberg. Wer mehr hat, übernimmt den Titel.`, L:() => limDesc(R(), x => x.a).map(x => [x, LIM_NUM(x.a), u[0]])},
+    {g, k:'ser', n:'Dauerbrenner', full:n + '-Dauerbrenner', i, t:`Die längste laufende Serie: ${u[1]}. Reißt die Serie, geht der Titel an den Nächsten.`, L:() => limDesc(R(), x => x.s).map(x => [x, x.s, 'in Folge'])},
+    {g, k:'rook', n:'Rookie', full:n + '-Rookie', i, t:`Der jüngste ${w}, der in dieser Saison dabei war. Wird ein Jüngerer aktiv, geht der Titel an ihn.`, L:() => R().filter(x => x.c > 0).sort((A, B) => A.alt - B.alt || B.c - A.c).map(x => [x, x.alt, 'Jahre'])});
+}
+return LIM; }
+const limE = (g, k) => LIMS().find(e => e.g === g && e.k === k);
+const limOf = id => LIMS().filter(e => { const h = e.L()[0]; return h && h[0].id === id; });
+const limChip = e => `<button class="lim-b" data-act="lim" data-g="${e.g}" data-k="${e.k}">${ic(e.i, 18)}${e.full}</button>`;
+const limBadges = id => { const B = limOf(id); return B.length ? `<span class="lim-r">${B.map(limChip).join('')}</span>` : ''; };
+const limName = o => o.x ? o.x.n : o.id === 'du' ? 'Du' : PEOPLE[o.id].n;
+const limPic = o => o.x ? `<span class="jer" style="background:${CLUBS.svf.c1};color:${CLUBS.svf.c2};width:32px;height:32px;font-size:12px">${o.x.nr}</span>` : av(o.id, 32);
 function limSheet(s_){
-  const g = s_.g, k = s_.k, L = limList(g, k).slice(0, 3);
-  const pic = o => o.x ? `<span class="jer" style="background:${CLUBS.svf.c1};color:${CLUBS.svf.c2};width:32px;height:32px;font-size:12px">${o.x.nr}</span>` : av(o.id, 32);
-  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${limN(g, k)}"><div class="grab"></div>
-    <div class="lim-hero lim-${k}">${limMed(g, k, 76)}<b>${limN(g, k)}</b><span>Limitiert · 1 Profil · ${CLUBS.svf.s}</span></div>
-    <p class="lim-info">${LIM_I[k](g)}</p>
-    <span class="bsp">Beispieldaten</span>${L.length ? L.map((o, i) => `<div class="tl"><span class="rk">${i + 1}.</span>${pic(o)}<div class="tx"><b>${limWho(o)}</b><span>${limVal(g, k, o)}</span></div></div>`).join('') : '<p class="sub">Noch frei.</p>'}</div>`;
+  const e = limE(s_.g, s_.k), L = e.L().slice(0, 3);
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${e.full}"><div class="grab"></div>
+    <div class="lim-hero"><span class="lim-t">${ic(e.i, 40)}</span><b>${e.full}</b><span>Limitiert · 1 Profil · ${CLUBS.svf.s}</span></div>
+    <p class="lim-info">${e.t}</p>
+    <span class="bsp">Beispieldaten</span>${L.length ? L.map(([o, v, u], i) => `<div class="tl"><span class="rk">${i + 1}.</span>${limPic(o)}<div class="tx"><b>${o.x ? plLnk(o.x) : limName(o)}</b><span>${v} ${u}</span></div></div>`).join('') : '<p class="sub">Noch frei.</p>'}</div>`;
 }
-// Alle Titel des Vereins mit ihren Inhabern
-const limCard = (t, G) => `<section class="card pad"><p class="eyebrow">Auszeichnungen · ${CLUBS.svf.s}</p><h2 class="sec-t">${t}</h2>${G.map(g => `${G.length > 1 ? `<h3 class="lim-h">${ic(LIM_A[g], 16)} ${LIM_G[g][0]}</h3>` : ''}<div class="lim-g">${Object.keys(LIM_T).map(k => { const h = limList(g, k)[0];
-  return `<button class="lim-c" data-act="lim" data-g="${g}" data-k="${k}">${limMed(g, k, 54)}<b>${LIM_T[k][0]}</b><span class="${h && h.id === 'du' ? 'lim-me' : ''}">${h ? (h.x ? h.x.n : h.id === 'du' ? 'Du' : PEOPLE[h.id].n) : 'frei'}</span></button>`; }).join('')}</div>`).join('')}</section>`;
+// Übersicht im Reiter Auszeichnungen: je Titel eine Zeile mit Symbol, Inhaber und Wert
+const limRow = e => { const h = e.L()[0];
+  return `<button class="lim-c" data-act="lim" data-g="${e.g}" data-k="${e.k}"><span class="lim-t">${ic(e.i, 26)}</span><span class="lim-tx"><small>${e.n}</small><b class="${h && h[0].id === 'du' ? 'lim-me' : ''}">${h ? limName(h[0]) : 'frei'}</b></span>${h ? `<span class="lim-v"><b>${h[1]}</b><small>${h[2]}</small></span>` : ''}</button>`; };
+const limCard = (t, parts) => `<section class="card pad"><p class="eyebrow">Auszeichnungen · ${CLUBS.svf.s}</p><h2 class="sec-t">${t}</h2><span class="bsp">Beispieldaten</span>${parts.map(([l, g]) => `<h3 class="lim-h">${l}</h3>${LIMS().filter(e => e.g === g).map(limRow).join('')}`).join('')}</section>`;
 function pstkSheet(s_){
   const x = PLD[s_.id], v = x.seen, c = CLUBS[x.club];
   const nxt = v < 5 ? [v / 5, `Noch ${5 - v} ${5 - v === 1 ? 'Spiel' : 'Spiele'} bis Silber`] : v < 10 ? [v / 10, `Noch ${10 - v} ${10 - v === 1 ? 'Spiel' : 'Spiele'} bis Gold`] : [1, 'Gold. Du kennst jeden seiner Laufwege.'];
@@ -3587,7 +3589,7 @@ function clubScreen(){
   const day = m => m.l.split(' · ')[1], fol = A ? A.fans : ABT.reduce((n, x) => n + x.fans, 0);
   const helf = !A || A.s === 'fussball';
   const frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f);
-  const CT = [['spiele','Spiele'], ...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Statistik']] : []), ['ausz','Auszeichnungen'], ['mit','Mitmachen']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : 'spiele';
+  const CT = [['spiele','Spiele'], ...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['ausz','Auszeichnungen'], ['mit','Mitmachen']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : 'spiele';
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
       <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg} · Abteilung seit ${A.since}` : 'Sportverein · gegründet 1920'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
@@ -3596,7 +3598,7 @@ function clubScreen(){
       ${spHead()}${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
       <div class="seg sc" role="tablist" aria-label="Bereiche">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="club-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
-    ${ct === 'tabelle' ? clubStats(sk, key) : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limCard('Spieler', ['pl']) + limCard('Fans', ['fan', 'tipp', 'mgr']) : ''}${ct === 'mit' && S.role === 'admin' ? fbClub() : ''}
+    ${ct === 'tabelle' ? clubStats(sk, key) : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limCard('Spieler', [['Aktuelle Saison ' + CUR_SE, 'pls'], ['Legende · seit ' + SEAS[0], 'pll']]) + limCard('Fans', [['Fan', 'fan'], ['Tippkönig', 'tipp'], ['Manager', 'mgr']]) : ''}${ct === 'mit' && S.role === 'admin' ? fbClub() : ''}
     ${ct !== 'spiele' ? '' : `<section class="card pad">${(ad => `<p class="eyebrow">Spiele · ${ad ? 'Herren' : T[1]}</p><h2 class="sec-t">${ad ? '1. und 2. Mannschaft' : T[2]}</h2>`)(['1','2'].includes(T[0]))}
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${TEAMS.find(t => t[0] === e.tm)[1]} · ${e.s} · ${e.km}</span></div>${evBtn(e, i)}</div>`;
@@ -5210,7 +5212,7 @@ function foeAdmin(){
 const ST_T = [['elf','Team'], ['rang','Ranglisten']];
 function statTabs(k){
   const t = ST_T.some(x => x[0] === S.stT) ? S.stT : 'elf';
-  return `<div class="seg st-sub" role="tablist" aria-label="Statistik">${ST_T.map(([v, l]) => `<button role="tab" data-act="st-t" data-v="${v}" aria-selected="${t === v}">${l}</button>`).join('')}</div>`
+  return `<div class="seg st-sub" role="tablist" aria-label="Kader">${ST_T.map(([v, l]) => `<button role="tab" data-act="st-t" data-v="${v}" aria-selected="${t === v}">${l}</button>`).join('')}</div>`
     + (t === 'rang' ? rlCard(k) : topElfCard(k));
 }
 // Top-Elf der Saison: beste Spieler der Liga je Position im 4-4-2, aus den Saisonzahlen der Karriere
