@@ -4667,8 +4667,6 @@ const SCREENS = {
   posten:{title:'Beitrag erstellen', render: postScreen},
   netzwerk:{title:'Netzwerk', render: netzScreen},
   gruppen:{title:'Gruppen', render(){
-    const me = S.mine ? [2, 49.2] : [1, 36.8];
-    const rows = [['tobi',1,68.2],['du',...me],['lena',2,48.0],['mia',1,12.4],['kai',1,8.9]].sort((a,b) => b[2]-a[2]);
     const CH = [
       {id:'nov', i:'calendar', t:'November-Heimspiele', d:'Vier Heimspiele des VfL im November besuchen.', pz:'Abzeichen und eine Stadionbrezel', p:2 + (S.mine?1:0), g:4},
     ];
@@ -4676,10 +4674,7 @@ const SCREENS = {
       <section class="card" style="padding-top:0"><div class="band scn-fanblock" style="height:110px" role="img" aria-label="Fanblock des VfL Mönchberg"></div>
         <div class="pad"><div class="grp">${crest('svf',62)}<div><h2>VfL Mönchberg Fans</h2><p class="sub">214 Mitglieder · Kreisklasse</p></div></div>
         <p class="gdesc" style="margin-top:12px">Die offizielle Fangruppe des VfL Mönchberg. Hier verabreden wir uns für Heimspiele, organisieren Auswärtsfahrten und küren den Fan des Monats.</p><div class="gbtns"><button class="pill" data-act="liga-inv">Leute einladen</button></div>
-        <h3 class="sec-t" style="margin-top:18px">Rangliste dieser Woche</h3>
-        <table class="lb"><thead><tr><th>#</th><th>Fan</th><th>Events</th><th>km</th></tr></thead><tbody>
-        ${rows.map(([k,e,d],i) => `<tr class="${k==='du'?'me':''}"><td>${i+1}</td><td>${av(k,28)} ${k==='du'?'Du':PEOPLE[k].n}</td><td>${e}</td><td>${km(d)}</td></tr>`).join('')}
-        </tbody></table></div>
+</div>
       </section>
       <section class="card pad compose"><div class="c-row">${av('du',44)}<button class="c-in" data-act="fg-post">Was gibt es Neues?</button></div>
         <div class="c-acts"><button class="i2" data-act="fg-post" data-k="foto">${ic('camera',20)} Foto</button><button class="i1" data-act="fg-post" data-k="fahrt">${ic('bus',20)} Fahrt</button><button class="i3" data-act="fg-post" data-k="umfrage">${ic('star',20)} Umfrage</button></div></section>
