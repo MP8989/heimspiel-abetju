@@ -825,9 +825,11 @@ a.ib{text-decoration:none}
 button.lnk span.fb-ic,.fb-ic{display:inline-flex;vertical-align:-2px;margin-left:4px;color:var(--accent)}
 .jer .fb-b{position:absolute;top:-6px;left:-8px;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .lim-r{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.sheet .lim-r{justify-content:center}
-.lim-b{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px 5px 8px;min-height:34px;font:700 13px/1.1 var(--f-body);color:var(--ink);cursor:pointer}
-.lim-b svg{color:#1B7A3D;stroke-width:2.1;flex:none}
+.lim-b{display:inline-flex;align-items:center;gap:8px;border:0;background:#1B7A3D;border-radius:999px;padding:4px 15px 4px 4px;min-height:40px;font:800 14px/1.1 var(--f-body);color:#fff;box-shadow:0 2px 8px rgba(27,122,61,.35);cursor:pointer}
+.lim-bi{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;color:#1B7A3D;flex:none}.lim-bi svg{stroke-width:2.2}
+.lim-r{gap:8px;margin:8px 0 10px}
 .lim-t{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:rgba(27,122,61,.12);color:#1B7A3D}.lim-t svg{stroke-width:2}
+.erf-h{display:flex;align-items:center;gap:6px;font:800 15px/1.2 var(--f-head);margin:14px 0 2px}.erf-h svg{color:#1B7A3D}
 .lim-h{font:800 15px/1.2 var(--f-head);margin:16px 0 4px}
 .lim-c{display:flex;align-items:center;gap:12px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .lim-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lim-tx small{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.lim-tx b{font-size:16px;line-height:1.2}.lim-tx b.lim-me{color:#1B7A3D}
@@ -2784,7 +2786,7 @@ for (const [g, n, i, o, u, w] of [['fan', 'Fan', 'flag', [0, 4, 3], ['Spiele liv
 return LIM; }
 const limE = (g, k) => LIMS().find(e => e.g === g && e.k === k);
 const limOf = id => LIMS().filter(e => { const h = e.L()[0]; return h && h[0].id === id; });
-const limChip = e => `<button class="lim-b" aria-label="${e.full}" data-act="lim" data-g="${e.g}" data-k="${e.k}">${ic(e.i, 20)}${e.chip || e.full}</button>`;
+const limChip = e => `<button class="lim-b" aria-label="${e.full}" data-act="lim" data-g="${e.g}" data-k="${e.k}"><span class="lim-bi">${ic(e.i, 19)}</span>${e.chip || e.full}</button>`;
 const limBadges = id => { const B = limOf(id); return B.length ? `<span class="lim-r">${B.map(limChip).join('')}</span>` : ''; };
 const limName = o => o.x ? o.x.n : o.id === 'du' ? 'Du' : PEOPLE[o.id].n;
 const limPic = o => o.x ? `<span class="jer" style="background:${CLUBS.svf.c1};color:${CLUBS.svf.c2};width:32px;height:32px;font-size:12px">${o.x.nr}</span>` : av(o.id, 32);
@@ -4786,8 +4788,10 @@ const SCREENS = {
         : '<div class="gbtns"><button class="btn sm" data-act="lf-open" data-r="spieler">Als Spieler</button><button class="btn sm ghost" data-act="lf-open" data-r="trainer">Als Trainer</button></div>'}
       ${LF.length > 2 ? `<button class="pf-more" data-act="proftab" data-t="${LF[0].r}">Alle ${LF.length} Stationen anzeigen</button>` : ''}</section>`;
     const erfolge = `<section class="card pad">${hdr('Erfolge', pen('Erfolge bearbeiten'))}
-      ${vitrine() || ''}
-      ${(S.pf.erf || []).map(t => row(ic('trophy', 22), esc(t), 'Größter Erfolg')).join('')}
+      <h3 class="erf-h">${ic('ball', 18)} Fußball</h3>
+      ${(S.pf.erf || []).map(t => row(ic('trophy', 22), esc(t), '')).join('') || '<p class="sub">Noch keine Erfolge.</p>'}
+      <h3 class="erf-h">${ic('trophy', 18)} Arena</h3>
+      ${(V => S.pf.vit.map(id => V.find(x => x.id === id)).filter(Boolean))(vitItems()).map(x => row(ic('trophy', 22), esc(x.t), esc(x.d))).join('') || '<p class="sub">Noch keine Erfolge.</p>'}
       ${S.pfAll.tro ? `<p class="eyebrow" style="margin-top:18px">Trophäenschrank</p>${troShelf(FAN_TIT.du)}` : ''}
       ${more('tro', 'Alle Trophäen anzeigen')}</section>`;
     const saisonC = `<section class="card pad"><h2 class="sec-t">Stadionbesuche</h2>
