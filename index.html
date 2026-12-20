@@ -822,6 +822,8 @@ a.ib{text-decoration:none}
 .sl{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;width:62px;color:#fff;padding:0;cursor:pointer}
 .jer{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--f-head);box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #fff;position:relative;flex:none}
 .jer.empty{background:rgba(255,255,255,.14);border:2px dashed rgba(255,255,255,.85);color:#fff;font-size:22px;box-shadow:none}
+button.lnk span.fb-ic,.fb-ic{display:inline-flex;vertical-align:-2px;margin-left:4px;color:var(--accent)}
+.jer .fb-b{position:absolute;top:-6px;left:-8px;width:18px;height:18px;border-radius:50%;background:#fff;color:var(--accent);display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .jer .cap{position:absolute;top:-6px;right:-8px;width:18px;height:18px;border-radius:50%;background:#F2C230;color:#1D1E21;font:800 10px/18px var(--f-body);text-align:center}
 .sl b{font:700 13px/1.2 var(--f-body);background:rgba(0,0,0,.5);padding:2px 5px;border-radius:4px;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sl i{font:700 12px/1 var(--f-body);font-style:normal;color:#D9F2E2}
@@ -5007,7 +5009,9 @@ function teamAgg(k, ses){
   return {n:G.length, w, d, l:G.length - w - d, gf:G.reduce((t, g) => t + g.f, 0), ga:G.reduce((t, g) => t + g.a, 0), run:best, runSe:bestSe,
     zero:G.filter(g => !g.a).length, top, sc:by(o => o.g), dau:by(o => o.min), rup:by(o => o.y + 3 * o.r)};
 }
-const plLnk = p => p.id === 'du' ? 'Du' : `<button class="lnk" data-act="pstk" data-id="${p.id}">${p.n}</button>`;
+const hasFb = id => fbList().some(y => y.id === id) || FB0_.some(y => y.id === id) || !!FB_OFFEN[id];
+const fbIc = id => hasFb(id) ? `<span class="fb-ic" role="img" aria-label="Spielerfragebogen" title="Spielerfragebogen">${ic('comment',13)}</span>` : '';
+const plLnk = p => p.id === 'du' ? 'Du' : `<button class="lnk" data-act="pstk" data-id="${p.id}">${p.n}${fbIc(p.id)}</button>`;
 function teamStatsCard(k){ const r = REAL_TAB.find(x => x[0] === k); if (!r) return teamStatsCard0(k);
   const [, sp, w, d, l, gf, ga] = r, T = TOR.filter(x => x[0] === k), top = T[0], pl = top && PL.find(x => x.n === top[2] && x.club === k);
   return `<section class="card pad"><p class="eyebrow">Teamstatistik · ${CLUBS[k].s}</p><h2 class="sec-t">Saison 2026/27</h2>
@@ -5156,7 +5160,7 @@ function topElfCard(k){
     o.w = o.sp + 4 * o.g + (['TW','ABW'].includes(p.pos) ? 2 * o.z : 0) - o.y - 3 * o.r; return o; }).filter(o => o.sp);
   const sel = `<label class="tor-f" for="rl-se" style="margin-top:10px">Saison<select id="rl-se"><option value="alle"${all ? ' selected' : ''}>Alle Saisons seit 2019</option>${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>`;
   const slot = o => { const x = PLD[o.p.id];
-    return `<button class="sl" data-act="pstk" data-id="${x.id}" aria-label="${x.n}, ${POS[x.pos]}, ${CLUBS[x.club].s}"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><b>${x.n.split(' ').pop()}</b><i>${o.g && o.p.pos !== 'TW' ? o.g + ' Tore' : o.sp + ' Spiele'}</i></button>`; };
+    return `<button class="sl" data-act="pstk" data-id="${x.id}" aria-label="${x.n}, ${POS[x.pos]}, ${CLUBS[x.club].s}"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}${hasFb(x.id) ? `<span class="fb-b" aria-label="Spielerfragebogen">${ic('comment',11)}</span>` : ''}</span><b>${x.n.split(' ').pop()}</b><i>${o.g && o.p.pos !== 'TW' ? o.g + ' Tore' : o.sp + ' Spiele'}</i></button>`; };
   const rows = TE_F.map(([pos, n]) => P.filter(o => o.p.pos === pos).sort((A, B) => B.w - A.w || A.p.n.localeCompare(B.p.n)).slice(0, n));
   const elf = rows.flat(), mine = elf.filter(o => o.p.club === k).length;
   const bank = P.filter(o => !elf.includes(o)).sort((A, B) => TE_F.findIndex(f => f[0] === B.p.pos) - TE_F.findIndex(f => f[0] === A.p.pos) || B.w - A.w);
@@ -5454,7 +5458,7 @@ function trainerTab(){
       <p class="note">22 Spieler im Kader.</p></section>
     <section class="card pad"><p class="eyebrow">Dein Kader · Saison 2026/27</p>
       <table class="lb car"><thead><tr><th>Nr.</th><th>Spieler</th><th>Sp</th><th>Tore</th><th>Note</th></tr></thead>
-        <tbody>${kader.map(({x, r}) => `<tr><td>${x.nr}</td><td><button class="lnk" data-act="pstk" data-id="${x.id}">${x.n}</button></td><td>${r.sp}</td><td>${r.g}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>
+        <tbody>${kader.map(({x, r}) => `<tr><td>${x.nr}</td><td>${plLnk(x)}</td><td>${r.sp}</td><td>${r.g}</td><td>${r.note}</td></tr>`).join('')}</tbody></table>
       </section>
     <section class="card pad"><p class="eyebrow">Aktuelle Station</p>
       <div class="tl">${crest(t.club,28)}<div class="tx"><b>seit Juli 2024 · ${c.s}</b><span>${t.team} · ${27 + n} Spiele</span></div></div>
