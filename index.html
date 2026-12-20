@@ -2764,8 +2764,8 @@ let LIM_C;  // erst beim ersten Aufruf bauen: CUR_SE und SEAS stehen weiter unte
 const LIMS = () => LIM_C ||= limBuild();
 function limBuild(){ const LIM = [];
 for (const [all, g] of [[false, 'pls'], [true, 'pll']]){
-  const z = all ? 'beim VfL Mönchberg seit ' + SEAS[0] : 'in dieser Saison', P = () => limPls(all), F = n => all ? 'Legende · ' + n : n + ' ' + CUR_SE;
-  LIM.push({g, k:'tor', n:'Top-Torschütze', i:'goal', t:`Die meisten Tore ${z}.`, L:() => limDesc(P(), o => o.g).map(o => [o, o.g, 'Tore'])},
+  const z = all ? 'beim VfL Mönchberg seit ' + SEAS[0] : 'in dieser Saison', P = () => limPls(all), F = n => all ? 'Legende ' + n : n + ' ' + CUR_SE;
+  LIM.push({g, k:'tor', n:'Top Torschütze', i:'goal', t:`Die meisten Tore ${z}.`, L:() => limDesc(P(), o => o.g).map(o => [o, o.g, 'Tore'])},
     {g, k:'sp', n:'Dauerbrenner', i:'flame', t:`Die meisten Spiele ${z}.`, L:() => limDesc(P(), o => o.sp + o.min / 1e5).map(o => [o, o.sp, 'Spiele'])},
     {g, k:'def', n:'Defensivspezialist', i:'shield', t:`Die wenigsten Gegentore pro Spiel ${z}, unter Torhütern und Abwehrspielern mit mindestens ${all ? 20 : 5} Spielen.`, L:() => limDef(P(), all ? 20 : 5).map(o => [o, limGa(o), 'Gegentore pro Spiel'])},
     {g, k:'karte', n:'Kartenkönig', i:'karte', t:`Die meisten Karten ${z}, Gelb und Rot zusammen.`, L:() => limDesc(P(), o => o.y + o.r + o.r / 100).map(o => [o, o.y + o.r, 'Karten'])});
@@ -2777,9 +2777,9 @@ for (const [g, n, i, o, u, w] of [['fan', 'Fan', 'flag', [0, 4, 3], ['Spiele liv
     ['tipp', 'Tippkönig', 'dice', [5, 6, 7], ['Punkte', 'Spieltage in Folge getippt', 'Spieltage getippt'], 'Tipper'],
     ['mgr', 'Manager', 'tac', [8, 9, 10], ['Punkte', 'Spieltage in Folge aufgestellt', 'Spieltage aufgestellt'], 'Manager']]){
   const R = () => limFans().map(([id, ...v]) => ({id, a:v[o[0]], s:v[o[1]], c:v[o[2]], alt:limY() - v[2]}));
-  LIM.push({g, k:'leg', n:'Legende', full:n + '-Legende', i, t:`Die meisten ${g === 'fan' ? 'Spiele live' : (g === 'tipp' ? 'Tipp-Punkte' : 'Top-Elf-Punkte')} beim VfL Mönchberg. Wer mehr hat, übernimmt den Titel.`, L:() => limDesc(R(), x => x.a).map(x => [x, LIM_NUM(x.a), u[0]])},
-    {g, k:'ser', n:'Dauerbrenner', full:n + '-Dauerbrenner', i, t:`Die längste laufende Serie: ${u[1]}. Reißt die Serie, geht der Titel an den Nächsten.`, L:() => limDesc(R(), x => x.s).map(x => [x, x.s, 'in Folge'])},
-    {g, k:'rook', n:'Rookie', full:n + '-Rookie', i, t:`Der jüngste ${w}, der in dieser Saison dabei war. Wird ein Jüngerer aktiv, geht der Titel an ihn.`, L:() => R().filter(x => x.c > 0).sort((A, B) => A.alt - B.alt || B.c - A.c).map(x => [x, x.alt, 'Jahre'])});
+  LIM.push({g, k:'leg', n:'Legende', full:n + ' Legende', i, t:`Die meisten ${g === 'fan' ? 'Spiele live' : (g === 'tipp' ? 'Tipp-Punkte' : 'Top-Elf-Punkte')} beim VfL Mönchberg. Wer mehr hat, übernimmt den Titel.`, L:() => limDesc(R(), x => x.a).map(x => [x, LIM_NUM(x.a), u[0]])},
+    {g, k:'ser', n:'Dauerbrenner', full:n + ' Dauerbrenner', i, t:`Die längste laufende Serie: ${u[1]}. Reißt die Serie, geht der Titel an den Nächsten.`, L:() => limDesc(R(), x => x.s).map(x => [x, x.s, 'in Folge'])},
+    {g, k:'rook', n:'Rookie', full:n + ' Rookie', i, t:`Der jüngste ${w}, der in dieser Saison dabei war. Wird ein Jüngerer aktiv, geht der Titel an ihn.`, L:() => R().filter(x => x.c > 0).sort((A, B) => A.alt - B.alt || B.c - A.c).map(x => [x, x.alt, 'Jahre'])});
 }
 return LIM; }
 const limE = (g, k) => LIMS().find(e => e.g === g && e.k === k);
