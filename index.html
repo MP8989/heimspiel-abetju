@@ -4703,10 +4703,9 @@ const SCREENS = {
     const info = `<section class="card pad">${hdr('Info', pen('Info bearbeiten'))}${S.pf.satz ? `<p class="pf-bio">${esc(S.pf.satz)}</p>` : ''}</section>`;
     const it = S.pfInt || 'vereine', sp_ = PLD[S.pf.sp];
     const interessen = `<section class="card pad">${hdr('Interessen', pen('Interessen bearbeiten'))}
-      <div class="seg" role="tablist" aria-label="Interessen" style="margin-top:8px">${[['vereine', 'Vereine'], ['spieler', 'Spieler']].map(([k, l]) => `<button role="tab" aria-selected="${it === k}" data-act="pf-int" data-v="${k}">${l}</button>`).join('')}</div>
-      ${it === 'vereine' ? myClubs().map(k => row(crest(k, 32), `<button class="lnk" data-act="fav-club" data-k="${k}">${k === 'svf' ? CLUBS.svf.n : CLUBS[k].s}</button>`, k === 'svf' ? 'Mein Verein' + (TICKETS[0].club === k ? ' · Dauerkarte' : '') : 'Folge ich')).join('')
-          + (S.pf.lvv || []).map(t => row(ic('shield', 22), esc(t), 'Lieblingsverein')).join('')
-        : sp_ ? row(ini(sp_.n, CLUBS[sp_.club].c1, 44), `<button class="lnk" data-act="pstk" data-id="${sp_.id}">${esc(sp_.n)}</button>`, `Lieblingsspieler · ${esc(CLUBS[sp_.club].s)}`) : '<p class="sub">Noch kein Lieblingsspieler.</p>'}</section>`;
+      <div class="seg" role="tablist" aria-label="Interessen" style="margin-top:8px">${[['vereine', 'Lieblingsvereine'], ['spieler', 'Lieblingsspieler']].map(([k, l]) => `<button role="tab" aria-selected="${it === k}" data-act="pf-int" data-v="${k}">${l}</button>`).join('')}</div>
+      ${it === 'vereine' ? myClubs().map(k => row(crest(k, 32), `<button class="lnk" data-act="fav-club" data-k="${k}">${k === 'svf' ? CLUBS.svf.n : CLUBS[k].s}</button>`, k === 'svf' ? 'Mein Verein' : 'Folge ich')).join('')
+        : sp_ ? row(ini(sp_.n, CLUBS[sp_.club].c1, 44), `<button class="lnk" data-act="pstk" data-id="${sp_.id}">${esc(sp_.n)}</button>`, esc(CLUBS[sp_.club].s)) : '<p class="sub">Noch kein Lieblingsspieler.</p>'}</section>`;
     const more = (k, l) => `<button class="pf-more" data-act="pf-all" data-k="${k}" aria-expanded="${!!S.pfAll[k]}">${S.pfAll[k] ? 'Weniger anzeigen' : l}</button>`;
     const LF = S.lauf.slice().sort((a, b) => (b.bis || 9999) - (a.bis || 9999) || b.von - a.von);
     const laufTeaser = `<section class="card pad">${hdr('Sportliche Laufbahn', `<button class="ib" data-act="lf-open" data-r="spieler" aria-label="Station hinzufügen" title="Station hinzufügen">${ic('plus',20)}</button>`)}
@@ -5240,7 +5239,6 @@ function pfSheet(){
       <label for="pf-satz">Über dich<input id="pf-satz" maxlength="120" value="${esc(f.satz)}" placeholder="Ein Satz, der zu dir passt"></label>
       <div class="erf-f"><span>Größte Erfolge</span>${[0, 1, 2].map(i => `<input id="pf-erf${i}" maxlength="60" value="${esc((f.erf || [])[i] || '')}" placeholder="${['z. B. Aufstieg 2017', 'z. B. 100 Spiele für den Verein', 'z. B. Kreispokalsieger 2024'][i]}" aria-label="Größter Erfolg ${i + 1}">`).join('')}
         ${erfSugg().length ? `<div class="chips wrap" role="group" aria-label="Vorschläge">${erfSugg().map(t => `<button class="chip" data-act="pf-erf-add" data-t="${esc(t)}">${ic('plus',13)} ${esc(t)}</button>`).join('')}</div>` : ''}</div>
-      <div class="erf-f"><span>Lieblingsvereine</span>${[0, 1, 2].map(i => `<input id="pf-lvv${i}" maxlength="40" value="${esc((f.lvv || [])[i] || '')}" placeholder="${['z. B. 1. FC Nürnberg', 'z. B. Eintracht Frankfurt', 'z. B. FC Barcelona'][i]}" aria-label="Lieblingsverein ${i + 1}">`).join('')}</div>
       <label for="pf-sp">Lieblingsspieler<select id="pf-sp"><option value="">Keiner</option>${sp.map(x => `<option value="${x.id}"${f.sp === x.id ? ' selected' : ''}>${esc(x.n)} · ${esc(CLUBS[x.club].s)}</option>`).join('')}</select></label></div>
     <p class="eyebrow" style="margin-top:16px">Vitrine · ${n} von 3</p>
     ${V.map(x => { const on = f.vit.includes(x.id); return `<div class="sugg"><span class="vt-i" style="--c:${x.c}">${ic(x.i,18)}</span><div class="tx"><b>${esc(x.t)}</b><span class="mut">${esc(x.d)}</span></div><button class="fol" data-act="pf-vit" data-id="${x.id}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Zeigen'}</button></div>`; }).join('')}
