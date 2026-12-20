@@ -2139,7 +2139,7 @@ const TOPSP = {
   cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
 const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
-const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', evCi:{}, elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, chatF:'alle', role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
+const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', evCi:{}, elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, chatF:'alle', role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015, liga:'Kreisklasse', sp:112, g:31}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019, liga:'A-Klasse', sp:64, g:12}],
   erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, polls:[], pollTpl:'tor', pollForm:false, spon:'brunner', sponFmt:'anim', sponAt:{spiel:1, wand:1, chat:1, feed:1}, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
   foe:{art:'tor', amt:2, cap:100, on:false}, foeCfg:{},
@@ -3604,7 +3604,7 @@ function fansCard(){
 const ini = (n, c, s=40) => `<span class="av" style="--s:${s}px;background-color:${c}" aria-hidden="true">${n.split(' ').map(w => w[0]).join('').slice(0,2)}</span>`;
 const textCard = p => `<article class="card">
   <div class="act-h pad">${p.verein ? crest('svf',40) : av('du',40)}<div class="who"><b>${p.verein ? 'VfL Mönchberg 1920 <span class="role">Verein</span>' : PEOPLE.du.n + (S.player ? ' <span class="role">Spieler</span>' : '')}</b><span>Gerade eben · ${esc(p.aud)}</span></div></div>
-  <div class="pad">${p.text ? `<p class="post-txt">${esc(p.text)}</p>` : ''}${tagLine(p.tags)}${p.poll ? postPoll(p) : ''}${p.tkt ? tktBox(p.tkt, 'du', p.id) : ''}${p.arena ? arenaArt(p.arena) : ''}${p.match ? `<a class="linkchip" href="#spiel">${crest('svf',22)} VfL Mönchberg – TSV Röllfeld</a>` : ''}</div>
+  <div class="pad">${p.text ? `<p class="post-txt">${esc(p.text)}</p>` : ''}${tagLine(p.tags)}${p.poll ? postPoll(p) : ''}${p.tkt ? tktBox(p.tkt, 'du', p.id) : ''}${p.ride ? `<a class="linkchip" href="#fahrten">${ic('bus',18)} Mitfahren</a>` : ''}${p.arena ? arenaArt(p.arena) : ''}${p.match ? `<a class="linkchip" href="#spiel">${crest('svf',22)} VfL Mönchberg – TSV Röllfeld</a>` : ''}</div>
   ${p.photo ? '<div class="ph ph0 post-ph" role="img" aria-label="Foto (Platzhalter)"><em>Foto</em></div>' : ''}${p.gif ? gifBox() : ''}
   ${kudosRow(p)}
 </article>`;
@@ -3620,6 +3620,9 @@ function postScreen(){
       <label for="tkt-c">Konzert<select id="tkt-c">${kDates().map(x => `<option value="${x.id}"${S.postTkt.id === x.id ? ' selected' : ''}>${x.a.n} · ${cDay(x.d)} ${x.d[1]}</option>`).join('')}</select></label>
       <label for="tkt-n">Anzahl<select id="tkt-n">${[1,2,3,4].map(n => `<option${S.postTkt.n === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
       <p class="tkt-h">Nur zum Originalpreis. Bezahlt wird unter euch bei der Übergabe, die App nimmt kein Geld an.</p></div>` : ''}
+    ${S.postRide ? `<div class="tkt-f"><div class="seg" role="tablist" aria-label="Biete oder suche" style="margin-top:0">${[['suche','Suche Mitfahrt'],['biete','Biete Fahrt']].map(([k, l]) => `<button role="tab" aria-selected="${S.postRide.art === k}" data-act="p-ride-art" data-k="${k}">${l}</button>`).join('')}</div>
+      <label for="ride-a">Spiel<select id="ride-a">${AWAY.map(x => `<option value="${x.id}"${S.postRide.a === x.id ? ' selected' : ''}>${CLUBS[x.h].s} – ${CLUBS[x.g].s} · ${x.d}</option>`).join('')}</select></label>
+      <label for="ride-n">Plätze<select id="ride-n">${[1,2,3,4].map(n => `<option${S.postRide.n === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>` : ''}
     ${S.postPoll ? `<div class="form pp-f"><div class="pp-h"><b>${ic('star',16)} Umfrage</b><button class="lnk" data-act="p-poll" aria-label="Umfrage entfernen">Entfernen</button></div>
       <label for="pp-q">Frage<input id="pp-q" maxlength="90" placeholder="Zum Beispiel: Wer fährt mit zum Auswärtsspiel?"></label>
       ${[0, 1, 2, 3].map(i => `<label for="pp-o${i}">Antwort ${i + 1}${i > 1 ? ' (freiwillig)' : ''}<input id="pp-o${i}" maxlength="40"></label>`).join('')}
@@ -3630,6 +3633,7 @@ function postScreen(){
       <button class="chip" data-act="p-match" aria-pressed="${S.postMatch}">${ic('ball',16)} Spiel verknüpfen</button>
       ${S.role === 'admin' ? '' : `<button class="chip" data-act="p-tkt" aria-pressed="${!!S.postTkt}">${ic('ticket',16)} Ticket</button>
       <button class="chip" data-act="share-arena" aria-pressed="${!!S.postArena}">${ic('trophy',16)} Arena</button>`}
+      ${S.role === 'admin' ? '' : `<button class="chip" data-act="p-ride" aria-pressed="${!!S.postRide}">${ic('bus',16)} Fahrt</button>`}
       <button class="chip" data-act="p-poll" aria-pressed="${S.postPoll}">${ic('star',16)} Umfrage</button>
     </div>
     <button class="btn" style="margin-top:16px" data-act="p-send">Posten</button>
@@ -4560,6 +4564,8 @@ document.addEventListener('change', e => { if (e.target.id !== 'er-st') return;
 document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'tkt-c' && S.postTkt) S.postTkt.id = t.value;
   if (t.id === 'tkt-n' && S.postTkt) S.postTkt.n = +t.value;
+  if (t.id === 'ride-a' && S.postRide) S.postRide.a = t.value;
+  if (t.id === 'ride-n' && S.postRide) S.postRide.n = +t.value;
   if (t.id === 'post-aud') S.postAud = t.value;
   if (t.id === 'rl-se'){ S.rlSe = t.value; keepRender(); }
   if (t.id === 'ts-se'){ S.tsSe = t.value; keepRender(); }
@@ -4675,17 +4681,11 @@ const SCREENS = {
         ${rows.map(([k,e,d],i) => `<tr class="${k==='du'?'me':''}"><td>${i+1}</td><td>${av(k,28)} ${k==='du'?'Du':PEOPLE[k].n}</td><td>${e}</td><td>${km(d)}</td></tr>`).join('')}
         </tbody></table></div>
       </section>
+      <section class="card pad compose"><div class="c-row">${av('du',44)}<button class="c-in" data-act="fg-post">Was gibt es Neues?</button></div>
+        <div class="c-acts"><button class="i2" data-act="fg-post" data-k="foto">${ic('camera',20)} Foto</button><button class="i1" data-act="fg-post" data-k="fahrt">${ic('bus',20)} Fahrt</button><button class="i3" data-act="fg-post" data-k="umfrage">${ic('star',20)} Umfrage</button></div></section>
+      ${S.posts.filter(p => p.aud === 'Gruppe VfL Mönchberg Fans').map(textCard).join('')}
       ${(() => { const a = AWAY[0]; return `<section class="card pad"><p class="eyebrow">In der Gruppe · Mitfahren</p><h2 class="sec-t">Auswärts bei ${CLUBS[a.g].s} · ${a.d}</h2>
         ${RIDES.filter(r => r.a === a.id).slice(0, 2).map(rideCard).join('')}<a class="pill" href="#fahrten" style="margin-top:12px">${ic('bus',18)} Alle Fahrten, Fanbus und eigene Fahrt posten</a></section>`; })()}
-      <section class="card pad"><p class="eyebrow">Challenges</p><h2 class="sec-t">Vom Verein ausgeschrieben</h2>
-        ${CH.map(c => `<div class="ch"><div class="medal">${ic(c.i,24)}</div><div class="tx"><b>${c.t}</b><p>${c.d}</p><p class="pz">Preis: ${c.pz}</p>
-          ${S.joined[c.id] ? `<div class="prog" style="margin-top:8px"><span>${c.p} von ${c.g}</span></div><div class="bar"><i style="width:${c.p/c.g*100}%"></i></div>` : ''}
-          <button class="join" data-act="join" data-id="${c.id}" aria-pressed="${!!S.joined[c.id]}">${S.joined[c.id] ? 'Dabei' : 'Mitmachen'}</button></div></div>`).join('')}
-      </section>
-      ${abzPrCard()}
-      <section class="card pad"><p class="eyebrow">Tipprunde</p><h2 class="sec-t">Kreisliga-A-Tipprunde des VfL</h2><p class="sub">Rang 3 von 41 · ${Math.round(112 * HS_F)} Punkte · Preis für die ${HS}: signiertes Trikot</p>
-        <button class="btn" style="margin-top:12px" data-act="tips">Tipps für Sonntag abgeben</button>
-      </section>
     </div>`;
   }},
   du:{title:'Du', render(){
@@ -6136,6 +6136,10 @@ document.addEventListener('click', e => {
   else if (a === 'p-match'){ S.postMatch = !S.postMatch; keepRender(); }
   else if (a === 'p-tkt'){ S.postAud = $('#post-aud').value; S.postTkt = S.postTkt ? null : {art:'biete', id:kDates()[0].id, n:1}; keepRender(); }
   else if (a === 'p-tkt-art'){ S.postTkt.art = b.dataset.k; S.postAud = $('#post-aud').value; keepRender(); }
+  else if (a === 'fg-post'){ const k = b.dataset.k; S.postAud = 'Gruppe VfL Mönchberg Fans'; S.postTkt = null; S.postPhoto = k === 'foto'; S.postPoll = k === 'umfrage';
+    S.postRide = k === 'fahrt' ? {art:'suche', a:AWAY[0].id, n:1} : null; location.hash = 'posten'; }
+  else if (a === 'p-ride'){ S.postAud = $('#post-aud').value; S.postRide = S.postRide ? null : {art:'suche', a:AWAY[0].id, n:1}; keepRender(); }
+  else if (a === 'p-ride-art'){ S.postRide.art = b.dataset.k; S.postAud = $('#post-aud').value; keepRender(); }
   else if (a === 'grp-post'){ const g = findGrp(b.dataset.id); S.postAud = 'Gruppe ' + g.n; S.postTkt = b.dataset.t ? {art:'biete', id:kDates()[0].id, n:1} : null; location.hash = 'posten'; }
   else if (a === 'tkt-weg'){ S.tktWeg[b.dataset.id] = !S.tktWeg[b.dataset.id]; render(); }
   else if (a === 'tkt-msg') toast(`Nachricht an ${first(b.dataset.k)}: Bezahlt wird bei der Übergabe, nicht vorher`);
@@ -6143,7 +6147,8 @@ document.addEventListener('click', e => {
   else if (a === 'p-poll'){ S.postPoll = !S.postPoll; keepRender(); if (S.postPoll) $('#pp-q').focus(); }
   else if (a === 'pp-v'){ const P = S.posts.find(x => x.id === b.dataset.id).poll; if (P.mine != null) return; P.mine = +b.dataset.i; P.v[P.mine]++; keepRender(); toast('Danke für deine Stimme'); }
   else if (a === 'p-send'){
-    const tk = S.postTkt, x = tk && tktOf(tk), t = $('#post-text').value.trim() || (S.postArena ? S.postArena.txt : '') || (x ? `${tk.art === 'biete' ? 'Gebe' : 'Suche'} ${tk.n} ${tk.n === 1 ? 'Ticket' : 'Tickets'} für ${x.a.n} am ${cDay(x.d)} in ${x.d[1]}.` : '');
+    const rd = S.postRide, ra = rd && AWAY.find(y => y.id === rd.a), rt = ra ? `${rd.art === 'biete' ? 'Biete Fahrt' : 'Suche Mitfahrt'} zu ${CLUBS[ra.h].s} – ${CLUBS[ra.g].s}, ${ra.d}, ${ra.t} · ${rd.n} ${rd.n === 1 ? 'Platz' : 'Plätze'}${rd.art === 'biete' ? ' frei' : ''}` : '';
+    const tk = S.postTkt, x = tk && tktOf(tk), t = [$('#post-text').value.trim(), rt].filter(Boolean).join('\n') || (S.postArena ? S.postArena.txt : '') || (x ? `${tk.art === 'biete' ? 'Gebe' : 'Suche'} ${tk.n} ${tk.n === 1 ? 'Ticket' : 'Tickets'} für ${x.a.n} am ${cDay(x.d)} in ${x.d[1]}.` : '');
     let poll = null;
     if (S.postPoll){ const q = $('#pp-q').value.trim(), o = [0, 1, 2, 3].map(i => $('#pp-o' + i).value.trim()).filter(Boolean);
       if (!q || o.length < 2){ toast('Umfrage: bitte eine Frage und mindestens zwei Antworten'); return; }
@@ -6151,11 +6156,11 @@ document.addEventListener('click', e => {
       poll = {q, o, v:o.map(() => 0), mine:null, dur:$('#pp-d').value}; }
     if (!t && !poll){ toast('Schreib zuerst ein paar Worte'); return; }
     const aud = $('#post-aud').value, g = NET.gruppen.find(q => 'Gruppe ' + q.n === aud);
-    S.posts.unshift({id:'u' + (S.posts.length + 1), who:'du', text:t, aud, tkt:tk ? {...tk} : null, match:S.postMatch, tags:S.postTags.slice(), poll, arena:S.postArena, photo:S.postPhoto, gif:!!S.postGif, verein:S.role === 'admin', kudos:0, com:0, likers:[]});
-    S.postPre = ''; const tg = S.postTags; S.postPoll = false; S.postPhoto = S.postMatch = S.postGif = false; S.postTkt = S.postArena = null; S.postTags = []; S.postAud = 'Alle';
-    if (g){ S.grp = g.id; location.hash = 'gruppe'; } else location.hash = 'feed';
+    S.posts.unshift({id:'u' + (S.posts.length + 1), who:'du', text:t, aud, tkt:tk ? {...tk} : null, ride:rd ? {...rd} : null, match:S.postMatch, tags:S.postTags.slice(), poll, arena:S.postArena, photo:S.postPhoto, gif:!!S.postGif, verein:S.role === 'admin', kudos:0, com:0, likers:[]});
+    S.postPre = ''; const tg = S.postTags; S.postPoll = false; S.postPhoto = S.postMatch = S.postGif = false; S.postTkt = S.postArena = S.postRide = null; S.postTags = []; S.postAud = 'Alle';
+    if (g){ S.grp = g.id; location.hash = 'gruppe'; } else location.hash = aud === 'Gruppe VfL Mönchberg Fans' ? 'gruppen' : 'feed';
     if (poll) [1, 2, 3, 4, 5].forEach(n => setTimeout(() => { poll.v[Math.floor(hsh(poll.q + n) * poll.o.length)] += 1 + n % 2; if (['feed','gruppe'].includes(current())) keepRender(); }, n * 1500));
-    toast((g ? `In ${g.n} gepostet` : aud === 'Umgebung 50 km' ? 'Für Fans im Umkreis von 50 km veröffentlicht' : 'Beitrag veröffentlicht') + (tg.length ? ` · ${namen(tg.map(first))} ${tg.length > 1 ? 'werden' : 'wird'} benachrichtigt` : ''));
+    toast((g ? `In ${g.n} gepostet` : aud === 'Gruppe VfL Mönchberg Fans' ? 'In VfL Mönchberg Fans gepostet' : aud === 'Umgebung 50 km' ? 'Für Fans im Umkreis von 50 km veröffentlicht' : 'Beitrag veröffentlicht') + (tg.length ? ` · ${namen(tg.map(first))} ${tg.length > 1 ? 'werden' : 'wird'} benachrichtigt` : ''));
   }
   else if (a === 'helfer') toast('34 Helfer gefragt. Lena hat schon zugesagt.');
   else if (a === 'mitglied') toast('Einladung an 38 Stammfans geschickt');
