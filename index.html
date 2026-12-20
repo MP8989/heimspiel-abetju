@@ -1560,6 +1560,7 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 .sortb,.srch{border-radius:999px}
 .st-sub{margin:0}
 .te-p .sl{width:78px}.te-p .sl b{max-width:76px;font-size:12px;padding-inline:4px}
+.pt-bar .seg button{white-space:nowrap;padding-inline:4px}
 .pt-bar{padding-block:0}.pt-bar .seg{border-bottom:0}
 /* Tippflächen mind. 44 px, ohne das Layout zu verschieben */
 .td-c,.lv-x,.rx-a,.rx-c,.cm-more{position:relative}.tl .lv-x{position:relative}
@@ -2452,8 +2453,7 @@ function rankCard(){
   return `<section class="card pad"><p class="eyebrow">Punkte und Ranking · ${HS} 2026/27</p>
     <div class="tot">${R.map(([l, r, n]) => `<div><span>${l}</span><b>${de(r)}.</b><span>von ${de(n)}</span></div>`).join('')}<div><span>Punkte gesamt</span><b>${de(gval(s_, 'gesamt', 0))}</b><span>+${gval(s_, 'gesamt', 1)} am 18. Spieltag</span></div></div>
     <div class="rk-l">${[...G.map(([l, v, g]) => [l, de(Math.round(v[0] * HS_F)), `Platz ${de(KREIS_DU[g])} im Kreis Aschaffenburg`])]
-      .map(([l, pt, r]) => `<div class="rk-r"><div><b>${l}</b><small>${r}</small></div><b class="rk-p">${pt}</b></div>`).join('')}</div>
-    <div class="gbtns"><a class="btn sm ghost" href="#liga" style="text-decoration:none">Zur Fan-Liga</a></div></section>`;
+      .map(([l, pt, r]) => `<div class="rk-r"><div><b>${l}</b><small>${r}</small></div><b class="rk-p">${pt}</b></div>`).join('')}</div></section>`;
 }
 function ligenTab(){
   const L = ligaList(), id = S.ligaL, g = curGame(), gn = GAMES.find(x => x[0] === g)[1], {rows, size} = ligaRows(id), name = (L.find(l => l[0] === id) || [0,'Liga'])[1];
@@ -4704,7 +4704,8 @@ const SCREENS = {
     const it = S.pfInt || 'vereine', sp_ = PLD[S.pf.sp];
     const interessen = `<section class="card pad">${hdr('Interessen', pen('Interessen bearbeiten'))}
       <div class="seg" role="tablist" aria-label="Interessen" style="margin-top:8px">${[['vereine', 'Lieblingsvereine'], ['spieler', 'Lieblingsspieler']].map(([k, l]) => `<button role="tab" aria-selected="${it === k}" data-act="pf-int" data-v="${k}">${l}</button>`).join('')}</div>
-      ${it === 'vereine' ? myClubs().map(k => row(crest(k, 32), `<button class="lnk" data-act="fav-club" data-k="${k}">${k === 'svf' ? CLUBS.svf.n : CLUBS[k].s}</button>`, k === 'svf' ? 'Mein Verein' : 'Folge ich')).join('')
+      ${it === 'vereine' ? myClubs().map(k => row(crest(k, 32), `<button class="lnk" data-act="fav-club" data-k="${k}">${k === 'svf' ? CLUBS.svf.n : CLUBS[k].s}</button>`, k === 'svf' ? '' : 'Folge ich')).join('')
+          + ['1. FC Nürnberg'].map(t => row(ic('shield', 22), t, '')).join('')
         : sp_ ? row(ini(sp_.n, CLUBS[sp_.club].c1, 44), `<button class="lnk" data-act="pstk" data-id="${sp_.id}">${esc(sp_.n)}</button>`, esc(CLUBS[sp_.club].s)) : '<p class="sub">Noch kein Lieblingsspieler.</p>'}</section>`;
     const more = (k, l) => `<button class="pf-more" data-act="pf-all" data-k="${k}" aria-expanded="${!!S.pfAll[k]}">${S.pfAll[k] ? 'Weniger anzeigen' : l}</button>`;
     const LF = S.lauf.slice().sort((a, b) => (b.bis || 9999) - (a.bis || 9999) || b.von - a.von);
@@ -4717,13 +4718,12 @@ const SCREENS = {
       ${(S.pf.erf || []).map(t => row(ic('trophy', 22), esc(t), 'Größter Erfolg')).join('')}
       ${S.pfAll.tro ? `<p class="eyebrow" style="margin-top:18px">Trophäenschrank</p>${troShelf(FAN_TIT.du)}` : ''}
       ${more('tro', 'Alle Trophäen anzeigen')}</section>`;
-    const saisonC = `<section class="card pad"><h2 class="sec-t">Saison 2026</h2>
-        <div class="tot"><div><span>Events</span><b>${P.games}</b></div><div><span>Fan-Kilometer</span><b>${km(P.km)}</b></div><div><span>Stadien und Hallen</span><b>${P.grounds}</b></div><div><span>Tore gesehen</span><b>${P.goals}</b></div></div>
-        ${more('rank', 'Punkte und Ranking anzeigen')}</section>`;
+    const saisonC = `<section class="card pad"><h2 class="sec-t">Stadionbesuche</h2>
+        <div class="tot"><div><span>Events</span><b>${P.games}</b></div><div><span>Fan-Kilometer</span><b>${km(P.km)}</b></div><div><span>Stadien und Hallen</span><b>${P.grounds}</b></div><div><span>Tore gesehen</span><b>${P.goals}</b></div></div></section>`;
     // Fan-Profil in drei Reitern statt einer 3.400 px langen Seite
-    const PT = [['ich','Über mich'], ['spiele','Spiele'], ['abz','Abzeichen']], pt = PT.some(t => t[0] === S.pfSec) ? S.pfSec : 'ich';
+    const PT = [['ich','Über mich'], ['spiele','Live gesehen'], ['abz','Rang']], pt = PT.some(t => t[0] === S.pfSec) ? S.pfSec : 'ich';
     const ptBar = `<section class="card pad pt-bar"><div class="seg" role="tablist" aria-label="Profil" style="margin-top:0;grid-template-columns:repeat(3,1fr)">${PT.map(([k, l]) => `<button role="tab" aria-selected="${pt === k}" data-act="pf-sec" data-k="${k}">${l}</button>`).join('')}</div></section>`;
-    return `<div class="stack li" style="${pfStyle()}">${head}${ptBar}${pt === 'ich' ? info + laufTeaser + interessen : ''}${pt === 'spiele' ? liveCard() + erfolge + saisonC + (S.pfAll.rank ? rankCard() : '') : ''}${pt === 'abz' ? serieCard() + abzCard() + rbTeaser() : ''}
+    return `<div class="stack li" style="${pfStyle()}">${head}${ptBar}${pt === 'ich' ? info + laufTeaser + erfolge + interessen : ''}${pt === 'spiele' ? liveCard() + saisonC : ''}${pt === 'abz' ? rankCard() + serieCard() + abzCard() + rbTeaser() : ''}
     </div>`;
   }}
 };
