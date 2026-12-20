@@ -829,6 +829,7 @@ button.lnk span.fb-ic,.fb-ic{display:inline-flex;vertical-align:-2px;margin-left
 .lim-leg{background:linear-gradient(135deg,#F7D774,#D4A017);box-shadow:0 1px 4px rgba(212,160,23,.45)}
 .lim-rook{background:linear-gradient(135deg,#BFE9FF,#5BB8E8)}
 .lim-ser{background:linear-gradient(135deg,#FFC59A,#F0712C)}
+.seg.sc{display:flex;overflow-x:auto;scrollbar-width:none}.seg.sc::-webkit-scrollbar{display:none}.seg.sc button{flex:1 0 auto;white-space:nowrap;padding-inline:10px}
 .lim-info{font-size:14px;line-height:1.45;margin:0 0 12px}
 .lim-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.lim-row:first-of-type{border-top:0}.lim-row>span{font-weight:600;text-align:right}.lim-me{color:var(--accent)}
 .lim-hero{display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:14px;padding:18px 12px;margin-bottom:12px;color:#1D1E21;text-align:center}
@@ -2779,7 +2780,7 @@ function limSheet(s_){
     <span class="bsp">Beispieldaten</span>${L.length ? L.map((o, i) => `<div class="tl"><span class="rk">${i + 1}.</span>${pic(o)}<div class="tx"><b>${limWho(o)}</b><span>${limVal(g, k, o)}</span></div></div>`).join('') : '<p class="sub">Noch frei.</p>'}</div>`;
 }
 // Alle Titel des Vereins mit ihren Inhabern
-const limCard = () => `<section class="card pad"><h2 class="sec-t">Titel beim ${CLUBS.svf.s}</h2>${Object.keys(LIM_G).map(g => Object.keys(LIM_T).map(k => { const h = limList(g, k)[0];
+const limCard = (t, G) => `<section class="card pad"><p class="eyebrow">Auszeichnungen · ${CLUBS.svf.s}</p><h2 class="sec-t">${t}</h2>${G.map(g => Object.keys(LIM_T).map(k => { const h = limList(g, k)[0];
   return `<div class="lim-row">${limChip(g, k)}<span class="${h && h.id === 'du' ? 'lim-me' : ''}">${h ? limWho(h) : 'frei'}</span></div>`; }).join('')).join('')}</section>`;
 function pstkSheet(s_){
   const x = PLD[s_.id], v = x.seen, c = CLUBS[x.club];
@@ -3571,7 +3572,7 @@ function clubScreen(){
   const day = m => m.l.split(' · ')[1], fol = A ? A.fans : ABT.reduce((n, x) => n + x.fans, 0);
   const helf = !A || A.s === 'fussball';
   const frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f);
-  const CT = [['spiele','Spiele'], ...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Statistik']] : []), ['mit','Mitmachen']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : 'spiele';
+  const CT = [['spiele','Spiele'], ...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Statistik']] : []), ['ausz','Auszeichnungen'], ['mit','Mitmachen']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : 'spiele';
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
       <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg} · Abteilung seit ${A.since}` : 'Sportverein · gegründet 1920'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
@@ -3579,8 +3580,8 @@ function clubScreen(){
         </div>
       ${spHead()}${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
-      <div class="seg" role="tablist" aria-label="Bereiche" style="grid-template-columns:repeat(${CT.length},1fr)">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="club-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
-    ${ct === 'tabelle' ? clubStats(sk, key) : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'mit' && S.role === 'admin' ? fbClub() : ''}
+      <div class="seg sc" role="tablist" aria-label="Bereiche">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="club-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
+    ${ct === 'tabelle' ? clubStats(sk, key) : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limCard('Spieler', ['pl']) + limCard('Fans', ['fan', 'tipp', 'mgr']) : ''}${ct === 'mit' && S.role === 'admin' ? fbClub() : ''}
     ${ct !== 'spiele' ? '' : `<section class="card pad">${(ad => `<p class="eyebrow">Spiele · ${ad ? 'Herren' : T[1]}</p><h2 class="sec-t">${ad ? '1. und 2. Mannschaft' : T[2]}</h2>`)(['1','2'].includes(T[0]))}
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${TEAMS.find(t => t[0] === e.tm)[1]} · ${e.s} · ${e.km}</span></div>${evBtn(e, i)}</div>`;
@@ -4777,7 +4778,7 @@ const SCREENS = {
     // Fan-Profil in drei Reitern statt einer 3.400 px langen Seite
     const PT = [['ich','Über mich'], ['spiele','Live gesehen'], ['abz','Rang']], pt = PT.some(t => t[0] === S.pfSec) ? S.pfSec : 'ich';
     const ptBar = `<section class="card pad pt-bar"><div class="seg" role="tablist" aria-label="Profil" style="margin-top:0;grid-template-columns:repeat(3,1fr)">${PT.map(([k, l]) => `<button role="tab" aria-selected="${pt === k}" data-act="pf-sec" data-k="${k}">${l}</button>`).join('')}</div></section>`;
-    return `<div class="stack li" style="${pfStyle()}">${head}${ptBar}${pt === 'ich' ? info + laufTeaser + erfolge + interessen : ''}${pt === 'spiele' ? liveCard() + saisonC : ''}${pt === 'abz' ? rankCard() + limCard() + serieCard() + abzCard() + rbTeaser() : ''}
+    return `<div class="stack li" style="${pfStyle()}">${head}${ptBar}${pt === 'ich' ? info + laufTeaser + erfolge + interessen : ''}${pt === 'spiele' ? liveCard() + saisonC : ''}${pt === 'abz' ? rankCard() + serieCard() + abzCard() + rbTeaser() : ''}
     </div>`;
   }}
 };
@@ -6059,7 +6060,7 @@ document.addEventListener('click', e => {
   else if (a === 'dk-club'){ const k = b.dataset.k, T = TICKETS[0]; Object.assign(T, {club:k, nr:CLUBS[k].ab + '-2026-0412', sub:k === 'svf' ? 'Alle Heimspiele der Herren' : 'Alle Heimspiele der Saison', seat:SEATS[0]}); render(); toast(`Dauerkarte gilt jetzt für ${CLUBS[k].s}`); }
   else if (a === 'chat-all'){ S.chatAll = true; render(); }
   else if (a === 'pf-sec'){ S.pfSec = b.dataset.k; render(); }
-  else if (a === 'club-tab'){ S.clubTab = b.dataset.k; render(); }
+  else if (a === 'club-tab'){ const x = b.parentElement.scrollLeft; S.clubTab = b.dataset.k; render(); const g = $('.seg.sc'); if (g){ g.scrollLeft = x; g.querySelector('[aria-selected="true"]').scrollIntoView({inline:'nearest', block:'nearest'}); } }
   else if (a === 'club-fol'){ S.clubFol = !S.clubFol; render(); }
   else if (a === 'tr-save'){ S.trainer = {club:$('#tr-club').value, team:$('#tr-team').value, ok:true}; render(); toast('Trainerprofil angelegt'); }
   else if (a === 'tr-rem'){ S.trZu[b.dataset.k] = true; render(); toast('Erinnerung verschickt'); }
