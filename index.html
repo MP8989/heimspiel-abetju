@@ -2777,14 +2777,14 @@ for (const [g, n, i, o, u, w] of [['fan', 'Fan', 'flag', [0, 4, 3], ['Spiele liv
     ['tipp', 'Tippkönig', 'dice', [5, 6, 7], ['Punkte', 'Spieltage in Folge getippt', 'Spieltage getippt'], 'Tipper'],
     ['mgr', 'Manager', 'tac', [8, 9, 10], ['Punkte', 'Spieltage in Folge aufgestellt', 'Spieltage aufgestellt'], 'Manager']]){
   const R = () => limFans().map(([id, ...v]) => ({id, a:v[o[0]], s:v[o[1]], c:v[o[2]], alt:limY() - v[2]}));
-  LIM.push({g, k:'leg', n:'Legende', full:n + ' Legende', i, t:`Die meisten ${g === 'fan' ? 'Spiele live' : (g === 'tipp' ? 'Tipp-Punkte' : 'Top-Elf-Punkte')} beim VfL Mönchberg. Wer mehr hat, übernimmt den Titel.`, L:() => limDesc(R(), x => x.a).map(x => [x, LIM_NUM(x.a), u[0]])},
-    {g, k:'ser', n:'Dauerbrenner', full:n + ' Dauerbrenner', i, t:`Die längste laufende Serie: ${u[1]}. Reißt die Serie, geht der Titel an den Nächsten.`, L:() => limDesc(R(), x => x.s).map(x => [x, x.s, 'in Folge'])},
-    {g, k:'rook', n:'Rookie', full:n + ' Rookie', i, t:`Der jüngste ${w}, der in dieser Saison dabei war. Wird ein Jüngerer aktiv, geht der Titel an ihn.`, L:() => R().filter(x => x.c > 0).sort((A, B) => A.alt - B.alt || B.c - A.c).map(x => [x, x.alt, 'Jahre'])});
+  LIM.push({g, k:'leg', n:'Legende', full:n + ' Legende', chip:'Legende', i, t:`Die meisten ${g === 'fan' ? 'Spiele live' : (g === 'tipp' ? 'Tipp-Punkte' : 'Top-Elf-Punkte')} beim VfL Mönchberg. Wer mehr hat, übernimmt den Titel.`, L:() => limDesc(R(), x => x.a).map(x => [x, LIM_NUM(x.a), u[0]])},
+    {g, k:'ser', n:'Dauerbrenner', full:n + ' Dauerbrenner', chip:'Dauerbrenner', i, t:`Die längste laufende Serie: ${u[1]}. Reißt die Serie, geht der Titel an den Nächsten.`, L:() => limDesc(R(), x => x.s).map(x => [x, x.s, 'in Folge'])},
+    {g, k:'rook', n:'Rookie', full:n + ' Rookie', chip:'Rookie', i, t:`Der jüngste ${w}, der in dieser Saison dabei war. Wird ein Jüngerer aktiv, geht der Titel an ihn.`, L:() => R().filter(x => x.c > 0).sort((A, B) => A.alt - B.alt || B.c - A.c).map(x => [x, x.alt, 'Jahre'])});
 }
 return LIM; }
 const limE = (g, k) => LIMS().find(e => e.g === g && e.k === k);
 const limOf = id => LIMS().filter(e => { const h = e.L()[0]; return h && h[0].id === id; });
-const limChip = e => `<button class="lim-b" data-act="lim" data-g="${e.g}" data-k="${e.k}">${ic(e.i, 18)}${e.full}</button>`;
+const limChip = e => `<button class="lim-b" aria-label="${e.full}" data-act="lim" data-g="${e.g}" data-k="${e.k}">${ic(e.i, 20)}${e.chip || e.full}</button>`;
 const limBadges = id => { const B = limOf(id); return B.length ? `<span class="lim-r">${B.map(limChip).join('')}</span>` : ''; };
 const limName = o => o.x ? o.x.n : o.id === 'du' ? 'Du' : PEOPLE[o.id].n;
 const limPic = o => o.x ? `<span class="jer" style="background:${CLUBS.svf.c1};color:${CLUBS.svf.c2};width:32px;height:32px;font-size:12px">${o.x.nr}</span>` : av(o.id, 32);
