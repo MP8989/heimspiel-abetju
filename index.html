@@ -3250,9 +3250,8 @@ let spEnd = false;
 setInterval(() => { document.querySelectorAll('.sp-cd[data-end]').forEach(e => e.textContent = spCd(+e.dataset.end));
   if (!spEnd && !PROJ.days){ spEnd = true; render(); } }, 1000);
 const spHead = () => { const have = PROJ.have + S.donated, off = !PROJ.days;
-  return `<div class="sk-don sp-hd"><div class="tx"><b>Spendenprojekt: ${PROJ.t}</b><div class="pbar"><i style="width:${Math.min(100, Math.round(have / PROJ.goal * 100))}%"></i></div>`
-    + `<span>${eur(have)} von ${eur(PROJ.goal)} · ${PROJ.backers + (S.donated ? 1 : 0)} Unterstützer</span>`
-    + `<span class="sp-cd" data-end="${+PROJ.end}" role="timer">${spCd(+PROJ.end)}</span><small>Läuft bis ${PROJ.end.toLocaleDateString('de-DE')}</small></div>`
+  return `<div class="sk-don sp-hd"><div class="tx"><b>${PROJ.t}</b><div class="pbar"><i style="width:${Math.min(100, Math.round(have / PROJ.goal * 100))}%"></i></div>`
+    + `<span>${eur0(have)} von ${eur0(PROJ.goal)}${off ? '' : ` · noch ${PROJ.days} Tage`}</span></div>`
     + `<button class="btn sm" data-act="spende"${off ? ' disabled' : ''}>Spenden</button></div>`; };
 function spendeCard(club){
   const have = PROJ.have + S.donated, pc = Math.min(100, Math.round(have / PROJ.goal * 100));
@@ -3455,6 +3454,7 @@ function liveMore(){
 
 
 const eur = n => n.toLocaleString('de-DE', {style:'currency', currency:'EUR'});
+const eur0 = n => n.toLocaleString('de-DE', {style:'currency', currency:'EUR', maximumFractionDigits:0});
 const PRODUCTS = [
   {id:'schal', n:'Fanschal Mönchberg', base:14.9},
   {id:'shirt', n:'Fanshirt „Am Wasen“', base:17.9},
