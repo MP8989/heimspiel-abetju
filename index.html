@@ -4160,7 +4160,6 @@ function konzertArena(ak){
   const tiles = [['k-elf', 'Top-Elf', 'users', `${kElfN()} von 11 aufgestellt · ${kElfPts()} Punkte`],
     ['k-duel', 'Duelle', 'duel', duelTile(ak)],
     ['k-bingo', 'Konzert-Bingo', 'list', !d ? 'Beim nächsten Konzert' : bingoWon(bid) ? 'Bingo geschafft!' : `${(S.bingo[bid] || []).length} von 9 · ${aktiv ? 'läuft jetzt' : d[0] === C_TODAY ? 'heute mit Check-in' : 'am ' + cDay(d)}`],
-    ['k-fc', 'Foto-Challenge', 'camera', !d ? 'Beim nächsten Konzert' : `${(S.fc[fid] || []).length} von 5 Motiven · ${aktiv ? 'läuft jetzt' : d[0] === C_TODAY ? 'heute mit Check-in' : 'am ' + cDay(d)}`],
     ['k-vb', 'Vorband-Sammler', 'music', `${vs} ${vs === 1 ? 'Vorband' : 'Vorbands'} gesehen`],
     ['k-alb', 'Konzert-Album', 'book', `${MUS.filter(musSeen).length} Musiker-Sticker · ${hg} von ${H.length} Hallen`]];
   return `<div class="stack">${arenaSel(false)}
@@ -4368,8 +4367,6 @@ function arenaSport(){
   const tiles = [big() && ['elf', topSpiel(), 'users', club ? `${s_.elf[1]} Punkte am Spieltag · aufstellen bis Anpfiff<br><b class="kick-cd">${cdTxt()}</b>` : `Für ${CLUBS.svf.s} · ${s_.elf[1]} Punkte am Spieltag`],
     ['tipps', 'Tippspiel', 'dice', (club ? '' : `Für ${CLUBS.svf.s} · `) + (open ? `${open} ${open === 1 ? 'Tipp' : 'Tipps'} offen` : 'Alle Tipps abgegeben')],
     ['duelle', 'Duelle', 'duel', duelTile()],
-    ['fc', 'Foto-Challenge', 'camera', `${(S.fc['sp-' + S.sport] || []).length} von 5 Motiven · ${R.st === 'live' && !fern() ? 'läuft jetzt' : 'startet mit deinem Check-in'}`],
-    ['tour', 'Fan-Tour', 'bus', club ? `${x.run} ${x.run === 1 ? 'Heimspiel' : 'Heimspiele'} in Folge · mit dir ${x.pc} % Siege` : `${x.vis} ${x.vis === 1 ? 'Konzert' : 'Konzerte'} gesehen${x.run ? ` · ${x.run} in Folge` : ''}`],
     ['album', 'Album', 'book', `${got} von ${all.length} Stickern · ${FOTO.length} Fotoalben`]].filter(Boolean);
   return `<div class="stack">${arenaSel(false)}
     <section class="card pad"><div class="arena-grid">${tiles.map(([t, l, i, sub]) => `<button class="arena-t" data-act="arena" data-t="${t}">${ic(i,22)}<b>${l}</b><span>${sub}</span></button>`).join('')}</div></section>
