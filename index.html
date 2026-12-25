@@ -3825,6 +3825,7 @@ function geoCheck(cb){
   if (!navigator.geolocation) return cb(null);
   navigator.geolocation.getCurrentPosition(p => cb({m:Math.round(geoKm(PLATZ_GEO, [p.coords.latitude, p.coords.longitude]) * 1000), acc:Math.round(p.coords.accuracy)}), () => cb(null), {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
 }
+const setAuto = on => { S.geo.auto = !!on; try { localStorage.setItem('stpmb-autoci', on ? '1' : ''); } catch (e){} autoCi(); };
 const geoAm = g => !!g && g.acc <= GEO_ACC && g.m <= GEO_R + Math.min(g.acc, 100);
 function ciTry(){
   if (sp().ci === 'qr'){ S.sheet = {t:'qr'}; return render(); }
@@ -4664,7 +4665,7 @@ function kontoScreen(){
   if (!f) return `<div class="stack"><section class="card pad"><p class="eyebrow">Dein Konto</p><h2 class="sec-t">${esc(k.vorname)} ${esc(k.nachname)}</h2>
       <p class="sub">@${esc(k.handle)} · ${SICHT.find(x => x[0] === k.sicht)[1]} · seit ${new Date(k.angelegt).toLocaleDateString('de-DE')}</p>
       <dl class="kto">${[['E-Mail', esc(k.email)], ['Geburtsjahr', esc(k.jahr) || '–'], ['Wohnort', esc([k.plz, k.ort].filter(Boolean).join(' ')) || '–'],
-        ['Anmeldung', k.via && k.via !== 'email' ? 'über ' + VIA[k.via][0] : 'E-Mail und Passwort'], ['Ich bin', k.rollen.map(r => ROLLEN.find(x => x[0] === r)[1]).join(', ')], ['Standort für Check-in', k.standort ? 'erlaubt' : 'nicht erlaubt'], ['Neuigkeiten vom Verein', k.news ? 'ja' : 'nein'],
+        ['Anmeldung', k.via && k.via !== 'email' ? 'über ' + VIA[k.via][0] : 'E-Mail und Passwort'], ['Ich bin', k.rollen.map(r => ROLLEN.find(x => x[0] === r)[1]).join(', ')], ['Standort für Check-in', k.standort ? 'erlaubt' : 'nicht erlaubt'], ['Automatisch einchecken', S.geo.auto ? 'an' : 'aus'], ['Neuigkeiten vom Verein', k.news ? 'ja' : 'nein'],
         ['Einwilligung', `Nutzungsbedingungen und Datenschutz, Fassung ${esc(k.agb)}`]].map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>
       <p class="note">${DBX ? 'Gespeichert in deinem privaten Bereich der Datenbank. Nur du kannst ihn lesen.' : 'Im Prototyp nur in dieser Sitzung gespeichert. In der veröffentlichten App landet es in der Datenbank.'}${k.sicht === 'privat' ? '' : ' Anzeigename, Verein und Rollen sehen andere Fans.'}</p>
       <div class="kto-b"><button class="btn" data-act="reg-edit">Daten ändern</button>${REG_AKTIV ? '<button class="btn ghost" data-act="logout">Abmelden</button>' : ''}
@@ -4686,6 +4687,7 @@ function kontoScreen(){
       <label class="chk reg-eltern" ${v.jahr && alter(v.jahr) < 16 ? '' : 'hidden'}><input type="checkbox" id="reg-eltern" ${v.eltern ? 'checked' : ''}> Ein Elternteil ist einverstanden (unter 16 Jahren nötig). Dein Profil bleibt dann privat.</label>
       <fieldset class="reg-f"><legend>Ich bin</legend><div class="chips wrap">${ROLLEN.map(([r, l]) => `<label class="chip"><input type="checkbox" name="reg-r" value="${r}"${v.rollen.includes(r) ? ' checked' : ''}> ${l}</label>`).join('')}</div></fieldset>
       <label class="chk"><input type="checkbox" id="reg-geo" ${v.standort ? 'checked' : ''}> Standort für den Check-in am Platz nutzen</label>
+      <label class="chk"><input type="checkbox" id="reg-auto" ${S.geo.auto ? 'checked' : ''}> Automatisch einchecken, wenn ich am Platz bin</label>
       <label class="chk"><input type="checkbox" id="reg-news" ${v.news ? 'checked' : ''}> Neuigkeiten von meinem Verein per E-Mail</label>
       ${k ? '' : '<label class="chk"><input type="checkbox" id="reg-agb" required> Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung. *</label>'}
       <p class="reg-err" id="reg-err" role="alert" hidden></p>
@@ -4750,13 +4752,14 @@ document.addEventListener('submit', async e => {
   const k = {vorname:val('reg-vn'), nachname:val('reg-nn'), handle:val('reg-h'), email:val('reg-mail'), jahr:val('reg-j'), plz:val('reg-plz'), ort:val('reg-ort'),
     sport:[...F.querySelectorAll('[name=reg-sp]:checked')].map(x => x.value), kuenstler:[...F.querySelectorAll('[name=reg-ku]')].map(x => x.value), rollen, sicht:jung ? 'privat' : 'oeffentlich', eltern:jung && $('#reg-eltern').checked, standort:$('#reg-geo').checked, news:$('#reg-news').checked,
     agb:alt.agb || '2026-12', via:alt.via || S.regVia || 'email', angelegt:alt.angelegt || new Date().toISOString(), geaendert:new Date().toISOString()};
+  const au = $('#reg-auto') ? $('#reg-auto').checked && k.standort : S.geo.auto;
   F.querySelectorAll('[type=password]').forEach(x => x.value = '');   // Passwort verlässt die Maske nie
   try {
     if (DBX){ await DBX.db.doc(`data/users/${DBX.id}/konto`).set(k);
       const pub = DBX.db.doc('profiles/' + DBX.id);
       if (k.sicht === 'privat') await pub.delete(); else await pub.set({handle:k.handle, name:`${k.vorname} ${k.nachname}`, sport:k.sport, kuenstler:k.kuenstler, rollen:k.rollen.filter(r => r === 'fan'), sicht:k.sicht}); }
   } catch (x) { err.textContent = x && x.code === 'quota_exceeded' ? 'Die Datenbank ist voll. Bitte später noch einmal.' : 'Speichern hat nicht geklappt. Bitte noch einmal versuchen.'; err.hidden = false; return; }
-  const neu = !S.konto; kontoApply(k); setRollen(k.rollen); S.regEdit = false; S.regOpen = false; S.regVia = null; if (neu) location.hash = 'du'; render(); scrollTo(0, 0);
+  const neu = !S.konto; kontoApply(k); setRollen(k.rollen); setAuto(au); S.regEdit = false; S.regOpen = false; S.regVia = null; if (neu) location.hash = 'du'; render(); scrollTo(0, 0);
   toast(neu ? `Willkommen, ${k.vorname}! Dein Konto ist angelegt.` : 'Deine Daten sind gespeichert.');
 });
 const SCREENS = {
@@ -5996,7 +5999,7 @@ document.addEventListener('click', e => {
   else if (a === 'rec-start'){ if (ciOpen(sp().time.split(' · ')[1])) ciTry(); }
   else if (a === 'ci-fern'){ S.sheet = null; ciStart('fern'); }
   else if (a === 'qr-scan'){ S.sheet = null; ciStart('platz'); toast('QR-Code erkannt · eingecheckt'); }
-  else if (a === 'ci-auto'){ S.geo.auto = !S.geo.auto; try { localStorage.setItem('stpmb-autoci', S.geo.auto ? '1' : ''); } catch (e){} render(); autoCi(); }
+  else if (a === 'ci-auto'){ setAuto(!S.geo.auto); if (S.geo.auto && S.konto) S.konto.standort = true; render(); }
   else if (a === 'geo-sim'){ S.geo.sim = b.dataset.k || null; keepRender(); autoCi(); }
   else if (a === 'ev-ci'){ if (!evOpen(EVENTS[+b.dataset.i])) return; const i = +b.dataset.i, e = EVENTS[i], k = Object.keys(SP).find(x => SP[x].n === e.f);
     if (k && e.tm === '1'){ S.evCi[i] = true; setSport(k); ciStart(); } else { S.evCi[i] = true; render(); toast(`Eingecheckt: ${e.t}`); } }
