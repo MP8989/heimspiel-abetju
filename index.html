@@ -2813,16 +2813,16 @@ const limBadges = id => { const B = limOf(id); return B.length ? `<span class="l
 const limName = o => o.x ? o.x.n : o.id === 'du' ? 'Du' : PEOPLE[o.id].n;
 const limPic = o => o.x ? `<span class="jer" style="background:${CLUBS.svf.c1};color:${CLUBS.svf.c2};width:32px;height:32px;font-size:12px">${o.x.nr}</span>` : av(o.id, 32);
 function limSheet(s_){
-  const e = limE(s_.g, s_.k), L = e.L().slice(0, 3);
+  const e = limE(s_.g, s_.k), L = e.L();
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${e.full}"><div class="grab"></div>
     <div class="lim-hero"><span class="lim-t">${ic(e.i, 40)}</span><b>${e.full}</b><span>Limitiert · 1 Profil · ${CLUBS.svf.s}</span></div>
     <p class="lim-info">${e.t}</p>
     <span class="bsp">Beispieldaten</span>${L.length ? L.map(([o, v, u], i) => `<div class="tl"><span class="rk">${i + 1}.</span>${limPic(o)}<div class="tx"><b>${o.x ? plLnk(o.x) : limName(o)}</b><span>${v} ${u}</span></div></div>`).join('') : '<p class="sub">Noch frei.</p>'}</div>`;
 }
-// Übersicht im Reiter Auszeichnungen: je Titel eine Zeile mit Symbol, Inhaber und Wert
+// Übersicht im Reiter Ranglisten: je Titel eine Zeile mit Symbol, Inhaber und Wert
 const limRow = e => { const h = e.L()[0];
   return `<button class="lim-c" data-act="lim" data-g="${e.g}" data-k="${e.k}"><span class="lim-t">${ic(e.i, 26)}</span><span class="lim-tx"><small>${e.n}</small><b class="${h && h[0].id === 'du' ? 'lim-me' : ''}">${h ? limName(h[0]) : 'frei'}</b></span>${h ? `<span class="lim-v"><b>${h[1]}</b><small>${h[2]}</small></span>` : ''}</button>`; };
-const limCard = (t, parts) => `<section class="card pad"><p class="eyebrow">Auszeichnungen · ${CLUBS.svf.s}</p><h2 class="sec-t">${t}</h2><span class="bsp">Beispieldaten</span>${parts.map(([l, g]) => `<h3 class="lim-h">${l}</h3>${LIMS().filter(e => e.g === g).map(limRow).join('')}`).join('')}</section>`;
+const limCard = (t, parts) => `<section class="card pad"><p class="eyebrow">Ranglisten · ${CLUBS.svf.s}</p><h2 class="sec-t">${t}</h2><span class="bsp">Beispieldaten</span>${parts.map(([l, g]) => `<h3 class="lim-h">${l}</h3>${LIMS().filter(e => e.g === g).map(limRow).join('')}`).join('')}</section>`;
 function pstkSheet(s_){
   const x = PLD[s_.id], v = x.seen, c = CLUBS[x.club];
   const nxt = v < 5 ? [v / 5, `Noch ${5 - v} ${5 - v === 1 ? 'Spiel' : 'Spiele'} bis Silber`] : v < 10 ? [v / 10, `Noch ${10 - v} ${10 - v === 1 ? 'Spiel' : 'Spiele'} bis Gold`] : [1, 'Gold. Du kennst jeden seiner Laufwege.'];
@@ -3625,7 +3625,7 @@ function clubScreen(){
   const day = m => m.l.split(' · ')[1], fol = A ? A.fans : ABT.reduce((n, x) => n + x.fans, 0);
   const helf = !A || A.s === 'fussball';
   const frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f);
-  const CT = [['spiele','Spiele'], ...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['ausz','Auszeichnungen'], ['mit','Mitmachen']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : 'spiele';
+  const CT = [['spiele','Spiele'], ...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['ausz','Ranglisten'], ['mit','Mitmachen']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : 'spiele';
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
       <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg} · Abteilung seit ${A.since}` : 'Sportverein · gegründet 1920'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
@@ -5282,12 +5282,8 @@ function foeAdmin(){
     <div class="gbtns" style="margin-top:14px"><button class="btn" data-act="foe-save">Speichern</button></div>
     `;
 }
-const ST_T = [['elf','Team'], ['rang','Ranglisten']];
-function statTabs(k){
-  const t = ST_T.some(x => x[0] === S.stT) ? S.stT : 'elf';
-  return `<div class="seg st-sub" role="tablist" aria-label="Kader">${ST_T.map(([v, l]) => `<button role="tab" data-act="st-t" data-v="${v}" aria-selected="${t === v}">${l}</button>`).join('')}</div>`
-    + (t === 'rang' ? rlCard(k) : topElfCard(k));
-}
+// Kader zeigt nur noch das Team; die Ranglisten stehen im eigenen Reiter (Titel mit allen Spielern)
+const statTabs = k => topElfCard(k);
 // Top-Elf der Saison: beste Spieler der Liga je Position im 4-4-2, aus den Saisonzahlen der Karriere
 // ponytail: Wertung = Spiele + 4 je Tor + 2 je Spiel zu null (nur Tor/Abwehr) − Karten; echte Noten, sobald es sie gibt
 const TE_F = [['ST',2], ['MF',4], ['ABW',4], ['TW',1]];
