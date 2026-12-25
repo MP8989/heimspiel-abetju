@@ -5284,25 +5284,25 @@ function foeAdmin(){
 }
 // Kader zeigt nur noch das Team; die Ranglisten stehen im eigenen Reiter (Titel mit allen Spielern)
 const statTabs = k => topElfCard(k);
-// Top-Elf der Saison: beste Spieler der Liga je Position im 4-4-2, aus den Saisonzahlen der Karriere
+// Kader: Spieler des Vereins, die besten je Position im 4-4-2 auf dem Platz, der Rest darunter; aus den Saisonzahlen der Karriere
 // ponytail: Wertung = Spiele + 4 je Tor + 2 je Spiel zu null (nur Tor/Abwehr) − Karten; echte Noten, sobald es sie gibt
 const TE_F = [['ST',2], ['MF',4], ['ABW',4], ['TW',1]];
 function topElfCard(k){
   const se = S.rlSe || CUR_SE, all = se === 'alle';
-  const P = awPool().filter(p => PLD[p.id]).map(p => { const R = carOf(p).rows.filter(x => all || x.se === se), f = g => R.reduce((t, x) => t + g(x), 0);
+  const P = awPool().filter(p => PLD[p.id] && p.club === k).map(p => { const R = carOf(p).rows.filter(x => x.k === k && (all || x.se === se)), f = g => R.reduce((t, x) => t + g(x), 0);
     const o = {p, sp:f(x => x.sp), g:f(x => x.g), z:f(x => x.z), y:f(x => x.y), r:f(x => x.r)};
-    o.w = o.sp + 4 * o.g + (['TW','ABW'].includes(p.pos) ? 2 * o.z : 0) - o.y - 3 * o.r; return o; }).filter(o => o.sp);
+    o.w = o.sp + 4 * o.g + (['TW','ABW'].includes(p.pos) ? 2 * o.z : 0) - o.y - 3 * o.r; return o; });
   const sel = `<label class="tor-f" for="rl-se" style="margin-top:10px">Saison<select id="rl-se"><option value="alle"${all ? ' selected' : ''}>Alle Saisons seit 2019</option>${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>`;
   const slot = o => { const x = PLD[o.p.id];
     return `<button class="sl" data-act="pstk" data-id="${x.id}" aria-label="${x.n}, ${POS[x.pos]}, ${CLUBS[x.club].s}"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}${hasFb(x.id) ? `<span class="fb-b" aria-label="Spielerfragebogen">${ic('comment',11)}</span>` : ''}</span><b>${x.n.split(' ').pop()}</b><i>${o.g && o.p.pos !== 'TW' ? o.g + ' Tore' : o.sp + ' Spiele'}</i></button>`; };
   const rows = TE_F.map(([pos, n]) => P.filter(o => o.p.pos === pos).sort((A, B) => B.w - A.w || A.p.n.localeCompare(B.p.n)).slice(0, n));
-  const elf = rows.flat(), mine = elf.filter(o => o.p.club === k).length;
+  const elf = rows.flat();
   const bank = P.filter(o => !elf.includes(o)).sort((A, B) => TE_F.findIndex(f => f[0] === B.p.pos) - TE_F.findIndex(f => f[0] === A.p.pos) || B.w - A.w);
-  return `<section class="card pad"><p class="eyebrow">Top-Elf der Saison · ${SP.fussball.lg}</p><span class="bsp">Beispieldaten</span>
-    <h2 class="sec-t">${mine} ${mine === 1 ? 'Spieler' : 'Spieler'} von ${CLUBS[k].s} in der Elf</h2>${sel}
+  return `<section class="card pad"><p class="eyebrow">Kader · ${CLUBS[k].s}</p><span class="bsp">Beispieldaten</span>
+    <h2 class="sec-t">${P.length} Spieler</h2>${sel}
     <div class="pitch fussball te-p">${rows.map(r => `<div class="prow">${r.map(slot).join('')}</div>`).join('')}</div>
-    <p class="eyebrow" style="margin-top:14px">Ersatzbank · ${bank.length} Spieler</p>${bank.map(o => { const x = PLD[o.p.id];
-      return `<div class="pk"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><div class="tx"><b>${plLnk(x)}</b><span>${POS[x.pos]} · ${CLUBS[x.club].s} · ${o.sp} Spiele${o.g ? ' · ' + o.g + ' Tore' : ''}</span></div></div>`; }).join('')}</section>`;
+    ${bank.length ? `<p class="eyebrow" style="margin-top:14px">Weitere Spieler · ${bank.length}</p>` : ''}${bank.map(o => { const x = PLD[o.p.id];
+      return `<div class="pk"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><div class="tx"><b>${plLnk(x)}</b><span>${POS[x.pos]} · ${o.sp} Spiele${o.g ? ' · ' + o.g + ' Tore' : ''}</span></div></div>`; }).join('')}</section>`;
 }
 function rlCard(k){
   const T = S.rlT || 'spieler', se = S.rlSe || CUR_SE, all = se === 'alle', sc = RL_SC.some(x => x[0] === S.rlSc) ? S.rlSc : RL_SC[0][0];
