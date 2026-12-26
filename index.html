@@ -3472,7 +3472,7 @@ function liveMore(){
         return `<div class="vr${S.vote === i ? ' me' : ''}"><div class="vr-l"><span>${p[0]}${S.vote === i ? ' · deine Stimme' : ''}</span><b>${pc} %</b></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; }).join('')}</div>`;
   // Unter dem Chat nur Live-Umfragen, jede eingeklappt; offen bleibt, was der Fan aufgeklappt hat
   const lu = (k, q, st, body) => `<details class="lu" data-k="${k}"${S.luOpen[k] ? ' open' : ''}><summary><b>${q}</b><span>${st}</span></summary><div class="lu-b">${body}</div></details>`;
-  const L = [...(S.sdsOn ? [lu('sds', 'Wer war heute der Beste?', S.vote == null ? 'läuft' : 'abgestimmt', vote)] : []),
+  const L = [...(S.sdsOn ? [lu('sds', 'Wer war der beste Spieler?', S.vote == null ? 'läuft' : 'abgestimmt', vote)] : []),
     ...S.polls.map((P, i) => [P, i]).filter(([P]) => P.open).map(([P, i]) => lu('p' + i, esc(P.q), P.mine != null ? 'abgestimmt' : 'läuft',
       P.mine == null && ci ? `<div class="poll-o">${P.o.map((o, j) => `<button class="pill" data-act="poll-v" data-p="${i}" data-i="${j}">${esc(o)}</button>`).join('')}</div>` : pollRes(P) + (P.mine == null ? '<p class="note">Abstimmen am Platz</p>' : '')))];
   return `<div class="stack vo-x">${L.length || S.role === 'admin' ? `<section class="card pad">${admHead('Live-Umfragen', 'sds')}${L.join('') || '<p class="note">Gerade keine Umfrage</p>'}</section>` : ''}
@@ -3853,7 +3853,7 @@ function exploreHTML(){
 // Am Platz: bis 250 m vom Platz (plus Messfehler bis 100 m); ungenauer als 150 m zählt nicht
 // ponytail: Koordinaten fest für den Sportplatz am Wasen; mit mehreren Plätzen aus den Platzdaten je Spiel nehmen
 const PLATZ_GEO = [49.7934, 9.2667], GEO_R = 250, GEO_ACC = 150;
-S.geo = {sim:null};
+S.geo = {sim:'platz'};  // ponytail: Demo steht am Platz, damit der Push-Ablauf sichtbar ist; Admin-Zahnrad stellt auf Echt
 const geoKm = (a, b) => { const r = x => x * Math.PI / 180, h = Math.sin(r(b[0] - a[0]) / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(r(b[1] - a[1]) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 function geoCheck(cb){
   if (S.geo.sim) return cb({m:S.geo.sim === 'platz' ? 80 : 12400, acc:12});
@@ -3872,15 +3872,15 @@ function pushKind(){
   if (S.role === 'admin' || !S.konto) return '';
   if (S.push === 'ci' && R.st === 'idle') return 'ci';
   if (!(checkedIn() || fern())) return '';
-  if (S.pq.sds && S.vote == null && !S.pqNo.sds) return 'sds';
-  if (S.pq.tipp && !getTipM(sp().mid) && !S.pqNo.tipp) return 'tipp';
+  if ((S.pq.tipp || !R.kick) && !getTipM(sp().mid) && !S.pqNo.tipp) return 'tipp';
+  if ((S.pq.sds || R.min >= 80 || R.st === 'save') && S.sdsOn && S.vote == null && !S.pqNo.sds) return 'sds';
   return '';
 }
 function pushHTML(k){
   const s_ = sp(), m = `${CLUBS[s_.h].s} – ${CLUBS[s_.g].s}`;
-  const body = k === 'ci' ? `<p><b>${m}</b>${s_.venue} · ${s_.time.split(' · ')[1]} Uhr</p><h4>Schaust du zu?</h4><div class="pu-b"><button class="btn sm" data-act="pu-ja">Ja</button><button class="btn sm ghost" data-act="pu-nein">Nein</button></div>`
-    : k === 'sds' ? `<p><b>${m}</b>Frage vom Verein</p><h4>Wer war heute der Beste?</h4><div class="pu-v">${sdsList().map((x, i) => `<button class="pill" data-act="vote" data-i="${i}">${x[0]}</button>`).join('')}</div><button class="lnk pu-x" data-act="pu-no" data-k="sds">Nicht jetzt</button>`
-    : `<p><b>${m}</b>Frage vom Verein</p><h4>Wie geht es aus?</h4><div class="tip"><input id="pu-h" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[0]}" aria-label="${CLUBS[s_.h].s}"><span>:</span><input id="pu-g" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[1]}" aria-label="${CLUBS[s_.g].s}"><button class="btn" data-act="pu-tip">Tippen</button></div><button class="lnk pu-x" data-act="pu-no" data-k="tipp">Nicht jetzt</button>`;
+  const body = k === 'ci' ? `<p><b>${m}</b>${s_.venue} · ${s_.time.split(' · ')[1]} Uhr</p><h4>Schaust du das Spiel?</h4><div class="pu-b"><button class="btn sm" data-act="pu-ja">Ja</button><button class="btn sm ghost" data-act="pu-nein">Nein</button></div>`
+    : k === 'sds' ? `<p><b>${m}</b>Frage vom Verein</p><h4>Wer war der beste Spieler?</h4><div class="pu-v">${sdsList().map((x, i) => `<button class="pill" data-act="vote" data-i="${i}">${x[0]}</button>`).join('')}</div><button class="lnk pu-x" data-act="pu-no" data-k="sds">Nicht jetzt</button>`
+    : `<p><b>${m}</b>Frage vom Verein</p><h4>Wie tippst du?</h4><div class="tip"><input id="pu-h" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[0]}" aria-label="${CLUBS[s_.h].s}"><span>:</span><input id="pu-g" type="number" min="0" max="199" inputmode="numeric" value="${s_.def[1]}" aria-label="${CLUBS[s_.g].s}"><button class="btn" data-act="pu-tip">Tippen</button></div><button class="lnk pu-x" data-act="pu-no" data-k="tipp">Nicht jetzt</button>`;
   return `<div class="push" role="alertdialog" aria-label="Mitteilung von Heimspiel"><div class="pu-h">${crest(s_.h,22)}<b>Heimspiel</b><small>jetzt</small></div>${body}</div>`;
 }
 function ciStart(via = 'platz', auto = false){
@@ -5781,8 +5781,7 @@ function render(){
   if (!tabK) { const e = $('#main .eyebrow'); if (e && e.textContent.trim() === tt) e.hidden = true; }
   updLiveBar();
   const sh = $('#sheet'), sk = S.sheet ? S.sheet.t + S.sheet.id : ''; sh.classList.toggle('static', !!sk && sk === lastSheet); lastSheet = sk; const shh = sheetHTML(); if (shh !== lastSheetHTML){ sh.innerHTML = shh; lastSheetHTML = shh; } sh.hidden = !S.sheet;
-  const pk = pushKind(), pu = $('#push') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'push'}));
-  if (pu.dataset.k !== pk){ pu.dataset.k = pk; pu.innerHTML = pk ? pushHTML(pk) : ''; }
+  updPush();
   const rb = $('#rb'), rbh = S.story == null ? '' : rbHTML(); if (rbh !== lastRb){ rb.innerHTML = rbh; lastRb = rbh; } rb.hidden = S.story == null;
   if (k === 'mitteilungen' && !S.seenNotif) setTimeout(() => { S.seenNotif = true; if (current() === 'mitteilungen') keepRender(); }, 2500);
   const T = (S.role === 'admin' ? TABS_A : TABS).filter(t => big() || t[0] !== 'netzwerk');
@@ -5814,7 +5813,9 @@ function liveBarHTML(){
   return `<a class="lbar${q || ch ? ' ask' : ''}" href="#aufzeichnen" data-act="live-g" data-i="0"><span class="lb-dot" aria-hidden="true"></span><span class="lb-s">${crest(x.h,20)}<b>${R.h}:${R.g}</b>${crest(x.g,20)}</span>
     <span class="lb-m">${x.clock(R.min)}</span>${ch ? `<span class="lb-d">${ic('flame',14)} Riesenchance ${CLUBS[ch.side === 'h' ? x.h : x.g].ab}</span>` : L ? `<span class="lb-d">${q ? 'Live-Duell: Frage offen' : `Live-Duell ${a}:${b}`}</span>` : `<span class="lb-d">${CLUBS[x.h].ab} gegen ${CLUBS[x.g].ab}</span>`}${ic('chev',16)}</a>`;
 }
-function updLiveBar(){ const h = liveBarHTML(), el = $('#lbar'); if (el.innerHTML !== h) el.innerHTML = h; document.body.classList.toggle('has-lb', !!h); }
+function updPush(){ const pk = pushKind(), pu = $('#push') || document.body.appendChild(Object.assign(document.createElement('div'), {id:'push'}));
+  if (pu.dataset.k !== pk){ pu.dataset.k = pk; pu.innerHTML = pk ? pushHTML(pk) : ''; } }
+function updLiveBar(){ updPush(); const h = liveBarHTML(), el = $('#lbar'); if (el.innerHTML !== h) el.innerHTML = h; document.body.classList.toggle('has-lb', !!h); }
 // Torjubel in den Vereinsfarben; ohne Animation, wenn das System reduzierte Bewegung wünscht
 function celebrate(side){
   const k = side === 'h' ? sp().h : sp().g, c = CLUBS[k], el = $('#goal');
