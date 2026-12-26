@@ -1167,6 +1167,8 @@ button:active,.pill:active,.qn:active,.chip:active{transform:scale(.97)}
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .counts b{font:800 24px/1.1 var(--f-head);font-variant-numeric:tabular-nums}
 .counts span{display:block;font-size:13px;color:var(--mute)}
+.ar-sh{display:flex;justify-content:center;gap:6px;width:100%;margin-top:12px}
+.ng-new{display:block;text-align:center;text-decoration:none;margin-bottom:12px}
 .counts button{all:unset;cursor:pointer;text-align:center;padding:8px 2px;border-radius:12px;border:1px solid var(--line)}
 .counts button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .counts button[aria-pressed="true"] span{color:inherit;font-weight:700}
@@ -2248,7 +2250,7 @@ const composer = () => S.role === 'admin' ? `<section class="card pad compose">
   <div class="c-acts"><a class="i2" href="#posten">${ic('camera',20)} Foto</a><a class="i1" href="#spiel">${ic('ball',20)} Spieltag</a><button class="i3" data-act="adm" data-k="posts">${ic('star',20)} Vorschläge</button></div>
 </section>` : `<section class="card pad compose">
   <div class="c-row">${av('du',44)}<a class="c-in" href="#posten" style="text-decoration:none">Was hast du erlebt?</a></div>
-  <div class="c-acts"><a class="i1" href="#aufzeichnen">${ic('pin',20)} Check-in</a><a class="i2" href="#posten">${ic('camera',20)} Foto</a><button class="i3" data-act="share-arena">${ic('trophy',20)} Arena</button></div>
+  <div class="c-acts"><a class="i1" href="#aufzeichnen">${ic('pin',20)} Check-in</a><a class="i2" href="#posten">${ic('camera',20)} Foto</a><button class="i3" data-act="p-ev-go">${ic('calendar',20)} Event</button></div>
 </section>`;
 const miniProfile = () => S.role === 'admin' ? `<section class="card mini"><a href="#verein"><div class="band"></div><div class="in">${crest('svf',64)}<h3>VfL Mönchberg 1920</h3><p>Du bist als Verein unterwegs</p></div></a>
   <dl class="pad" style="padding-inline:12px"><dt>Follower</dt><dd>1.386</dd><dt>Check-ins heute</dt><dd>${fansSvf()}</dd><dt>Stammfans</dt><dd>38</dd></dl></section>` : `<section class="card mini"><a href="#du"><div class="band"></div><div class="in">${av('du',64)}<h3>${PEOPLE.du.n}</h3><p>${PEOPLE.du.h}</p></div></a>
@@ -3729,9 +3731,11 @@ function fansCard(){
   </div></section>`;
 }
 const ini = (n, c, s=40) => `<span class="av" style="--s:${s}px;background-color:${c}" aria-hidden="true">${n.split(' ').map(w => w[0]).join('').slice(0,2)}</span>`;
+const evBox = e => { const d = new Date(e.d + 'T12:00');
+  return `<div class="ev"><div class="date"><small>${d.toLocaleDateString('de-DE', {weekday:'short'}).slice(0, 2).toUpperCase()}</small><b>${d.getDate()}</b></div><div class="tx"><b>${esc(e.t)}</b><span>${[d.toLocaleDateString('de-DE', {day:'numeric', month:'short'}), e.z && e.z + ' Uhr', e.o && esc(e.o)].filter(Boolean).join(' · ')}</span></div></div>`; };
 const textCard = p => `<article class="card">
   <div class="act-h pad">${p.verein ? crest('svf',40) : av('du',40)}<div class="who"><b>${p.verein ? 'VfL Mönchberg 1920 <span class="role">Verein</span>' : PEOPLE.du.n + (S.player ? ' <span class="role">Spieler</span>' : '')}</b><span>Gerade eben · ${esc(p.aud)}</span></div></div>
-  <div class="pad">${p.text ? `<p class="post-txt">${esc(p.text)}</p>` : ''}${tagLine(p.tags)}${p.poll ? postPoll(p) : ''}${p.tkt ? tktBox(p.tkt, 'du', p.id) : ''}${p.ride ? `<a class="linkchip" href="#fahrten">${ic('bus',18)} Mitfahren</a>` : ''}${p.arena ? arenaArt(p.arena) : ''}${p.match ? `<a class="linkchip" href="#spiel">${crest('svf',22)} VfL Mönchberg – TSV Röllfeld</a>` : ''}</div>
+  <div class="pad">${p.text ? `<p class="post-txt">${esc(p.text)}</p>` : ''}${tagLine(p.tags)}${p.poll ? postPoll(p) : ''}${p.ev ? evBox(p.ev) : ''}${p.tkt ? tktBox(p.tkt, 'du', p.id) : ''}${p.ride ? `<a class="linkchip" href="#fahrten">${ic('bus',18)} Mitfahren</a>` : ''}${p.arena ? arenaArt(p.arena) : ''}${p.match ? `<a class="linkchip" href="#spiel">${crest('svf',22)} VfL Mönchberg – TSV Röllfeld</a>` : ''}</div>
   ${p.photo ? '<div class="ph ph0 post-ph" role="img" aria-label="Foto (Platzhalter)"><em>Foto</em></div>' : ''}${p.gif ? gifBox() : ''}
   ${kudosRow(p)}
 </article>`;
@@ -3754,12 +3758,17 @@ function postScreen(){
       <label for="pp-q">Frage<input id="pp-q" maxlength="90" placeholder="Zum Beispiel: Wer fährt mit zum Auswärtsspiel?"></label>
       ${[0, 1, 2, 3].map(i => `<label for="pp-o${i}">Antwort ${i + 1}${i > 1 ? ' (freiwillig)' : ''}<input id="pp-o${i}" maxlength="40"></label>`).join('')}
       <label for="pp-d">Läuft<select id="pp-d"><option>1 Tag</option><option selected>3 Tage</option><option>1 Woche</option></select></label></div>` : ''}
+    ${S.postEv ? `<div class="form pp-f"><div class="pp-h"><b>${ic('calendar',16)} Event</b><button class="lnk" data-act="p-ev" aria-label="Event entfernen">Entfernen</button></div>
+      <label for="ev-t">Titel<input id="ev-t" maxlength="60"></label>
+      <label for="ev-d">Datum<input id="ev-d" type="date" min="${C_TODAY}"></label>
+      <label for="ev-z">Uhrzeit<input id="ev-z" type="time"></label>
+      <label for="ev-o">Ort<input id="ev-o" maxlength="60"></label></div>` : ''}
     <div class="ptools">
       <button class="chip" data-act="p-tag" aria-pressed="${S.postTags.length > 0}">${ic('users',16)} Markieren</button>
       <button class="chip" data-act="p-photo" aria-pressed="${S.postPhoto}">${ic('camera',16)} Foto</button>
       <button class="chip" data-act="p-match" aria-pressed="${S.postMatch}">${ic('ball',16)} Spiel verknüpfen</button>
       ${S.role === 'admin' ? '' : `<button class="chip" data-act="p-tkt" aria-pressed="${!!S.postTkt}">${ic('ticket',16)} Ticket</button>
-      <button class="chip" data-act="share-arena" aria-pressed="${!!S.postArena}">${ic('trophy',16)} Arena</button>`}
+      <button class="chip" data-act="p-ev" aria-pressed="${!!S.postEv}">${ic('calendar',16)} Event</button>`}
       ${S.role === 'admin' ? '' : `<button class="chip" data-act="p-ride" aria-pressed="${!!S.postRide}">${ic('bus',16)} Fahrt</button>`}
       <button class="chip" data-act="p-poll" aria-pressed="${S.postPoll}">${ic('star',16)} Umfrage</button>
     </div>
@@ -3814,7 +3823,7 @@ function netzScreen(){
     <section class="card pad">
 
       
-      <div class="ngrid">${NET[S.netCat].map(ncard).join('')}</div>
+      ${S.netCat === 'gruppen' ? '<a class="btn ng-new" href="#gruppe-neu">+ Gruppe gründen</a>' : ''}<div class="ngrid">${NET[S.netCat].map(ncard).join('')}</div>
     </section>
   </div>`;
 }
@@ -4184,7 +4193,7 @@ function konzertArena(ak){
     ['k-alb', 'Konzert-Album', 'book', `${MUS.filter(musSeen).length} Musiker-Sticker · ${hg} von ${H.length} Hallen`]];
   return `<div class="stack">${arenaSel(false)}
     ${kevLink(ak, d)}
-    <section class="card pad"><div class="arena-grid">${tiles.map(([k, l, i, sub]) => `<button class="arena-t" data-act="${k}" data-k="${ak}">${ic(i,22)}<b>${l}</b><span>${esc(sub)}</span></button>`).join('')}</div></section>
+    <section class="card pad"><div class="arena-grid">${tiles.map(([k, l, i, sub]) => `<button class="arena-t" data-act="${k}" data-k="${ak}">${ic(i,22)}<b>${l}</b><span>${esc(sub)}</span></button>`).join('')}</div><button class="btn sm ghost ar-sh" data-act="share-arena">${ic('trophy',16)} Arena-Erfolg teilen</button></section>
     ${superfans(ak)}
   </div>`;
 }
@@ -4389,7 +4398,7 @@ function arenaSport(){
     ['duelle', 'Duelle', 'duel', duelTile()],
     ['album', 'Album', 'book', `${got} von ${all.length} Stickern · ${FOTO.length} Fotoalben`]].filter(Boolean);
   return `<div class="stack">${arenaSel(false)}
-    <section class="card pad"><div class="arena-grid">${tiles.map(([t, l, i, sub]) => `<button class="arena-t" data-act="arena" data-t="${t}">${ic(i,22)}<b>${l}</b><span>${sub}</span></button>`).join('')}</div></section>
+    <section class="card pad"><div class="arena-grid">${tiles.map(([t, l, i, sub]) => `<button class="arena-t" data-act="arena" data-t="${t}">${ic(i,22)}<b>${l}</b><span>${sub}</span></button>`).join('')}</div><button class="btn sm ghost ar-sh" data-act="share-arena">${ic('trophy',16)} Arena-Erfolg teilen</button></section>
   </div>`;
 }
 // Legendenelf: Vereinslegenden aufstellen; je größer der Legendenstatus, desto mehr Punkte
@@ -6313,6 +6322,8 @@ document.addEventListener('click', e => {
   else if (a === 'tkt-weg'){ S.tktWeg[b.dataset.id] = !S.tktWeg[b.dataset.id]; render(); }
   else if (a === 'tkt-msg') toast(`Nachricht an ${first(b.dataset.k)}: Bezahlt wird bei der Übergabe, nicht vorher`);
   else if (a === 'tkt-grp'){ S.grp = 'g:konzert'; location.hash = 'gruppe'; }
+  else if (a === 'p-ev-go'){ S.postEv = true; location.hash = 'posten'; }
+  else if (a === 'p-ev'){ S.postAud = $('#post-aud').value; S.postEv = !S.postEv; keepRender(); if (S.postEv) $('#ev-t').focus(); }
   else if (a === 'p-poll'){ S.postPoll = !S.postPoll; keepRender(); if (S.postPoll) $('#pp-q').focus(); }
   else if (a === 'pp-v'){ const P = S.posts.find(x => x.id === b.dataset.id).poll; if (P.mine != null) return; P.mine = +b.dataset.i; P.v[P.mine]++; keepRender(); toast('Danke für deine Stimme'); }
   else if (a === 'p-send'){
@@ -6323,10 +6334,14 @@ document.addEventListener('click', e => {
       if (!q || o.length < 2){ toast('Umfrage: bitte eine Frage und mindestens zwei Antworten'); return; }
       if (new Set(o.map(x => x.toLowerCase())).size < o.length){ toast('Umfrage: jede Antwort nur einmal'); return; }
       poll = {q, o, v:o.map(() => 0), mine:null, dur:$('#pp-d').value}; }
-    if (!t && !poll){ toast('Schreib zuerst ein paar Worte'); return; }
+    let ev = null;
+    if (S.postEv){ const et = $('#ev-t').value.trim(), ed = $('#ev-d').value;
+      if (!et || !ed){ toast('Event: bitte Titel und Datum'); return; }
+      ev = {t:et, d:ed, z:$('#ev-z').value, o:$('#ev-o').value.trim()}; }
+    if (!t && !poll && !ev){ toast('Schreib zuerst ein paar Worte'); return; }
     const aud = $('#post-aud').value, g = NET.gruppen.find(q => 'Gruppe ' + q.n === aud);
-    S.posts.unshift({id:'u' + (S.posts.length + 1), who:'du', text:t, aud, tkt:tk ? {...tk} : null, ride:rd ? {...rd} : null, match:S.postMatch, tags:S.postTags.slice(), poll, arena:S.postArena, photo:S.postPhoto, gif:!!S.postGif, verein:S.role === 'admin', kudos:0, com:0, likers:[]});
-    S.postPre = ''; const tg = S.postTags; S.postPoll = false; S.postPhoto = S.postMatch = S.postGif = false; S.postTkt = S.postArena = S.postRide = null; S.postTags = []; S.postAud = 'Alle';
+    S.posts.unshift({id:'u' + (S.posts.length + 1), who:'du', text:t, aud, tkt:tk ? {...tk} : null, ride:rd ? {...rd} : null, match:S.postMatch, tags:S.postTags.slice(), poll, ev, arena:S.postArena, photo:S.postPhoto, gif:!!S.postGif, verein:S.role === 'admin', kudos:0, com:0, likers:[]});
+    S.postPre = ''; const tg = S.postTags; S.postPoll = false; S.postPhoto = S.postMatch = S.postGif = false; S.postTkt = S.postArena = S.postRide = null; S.postEv = false; S.postTags = []; S.postAud = 'Alle';
     if (g){ S.grp = g.id; location.hash = 'gruppe'; } else location.hash = aud === 'Gruppe VfL Mönchberg Fans' ? 'gruppen' : 'feed';
     if (poll) [1, 2, 3, 4, 5].forEach(n => setTimeout(() => { poll.v[Math.floor(hsh(poll.q + n) * poll.o.length)] += 1 + n % 2; if (['feed','gruppe'].includes(current())) keepRender(); }, n * 1500));
     toast((g ? `In ${g.n} gepostet` : aud === 'Gruppe VfL Mönchberg Fans' ? 'In VfL Mönchberg Fans gepostet' : aud === 'Umgebung 50 km' ? 'Für Fans im Umkreis von 50 km veröffentlicht' : 'Beitrag veröffentlicht') + (tg.length ? ` · ${namen(tg.map(first))} ${tg.length > 1 ? 'werden' : 'wird'} benachrichtigt` : ''));
