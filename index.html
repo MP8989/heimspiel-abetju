@@ -163,6 +163,11 @@ h2,h3{text-wrap:balance}
 .vo-b .ci-b{width:100%;padding:13px;font-size:18px !important;gap:4px}.vo-b .ci-b small{font-size:13px}
 .vo-ok{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-weight:700;color:var(--good)}.vo-ok small{font:inherit}
 .vo-chat{padding-top:8px}
+.card>.media>.ph,.card>.media>.map-w{max-height:200px;overflow:hidden}
+.us-1{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--soft);color:var(--ink)}
+.us-1>span{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.us-1 .us-p{flex:none;border:0;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:700;background:var(--accent);color:var(--accent-ink,#fff);cursor:pointer}
+.us-1 .us-x1{flex:none;border:0;background:none;font-size:20px;line-height:1;color:var(--mute);cursor:pointer;padding:4px 6px}
 .nx-k{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
 .nx-k .nx-c{display:flex;flex:none}.nx-k .nx-c>*:last-child{margin-left:-8px}
 .nx-k .tx{flex:1;min-width:0;display:flex;flex-direction:column}.nx-k .tx b{font-size:15px;line-height:1.25}
@@ -2254,23 +2259,26 @@ function actCard(p){
       <h3 class="act-t">${esc(p.title)}</h3>${p.artist ? artLink(p.artist) : ''}
       ${p.desc ? `<p class="act-d">${esc(p.desc)}</p>` : ''}
       ${p.match ? scoreline(p.match) : ''}
-      <p class="sub" style="margin-top:8px">${p.stats.filter(([l]) => l !== 'Tore gesehen').map(([l,v]) => `${l} ${v}`).join(' · ')}</p>
-      ${p.ach.slice(0, 1).map(([i,t]) => `<div class="ach">${ic(i,18)}<span>${t}</span></div>`).join('')}
     </div>
     <div class="media">${p.photos.length ? '' : `<div class="map-w">${mapSVG(p.map)}</div>`}${p.photos.slice(0, 1).map(c => `<div class="ph ${c}" role="img" aria-label="Foto vom Event (Platzhalter)"><em>Foto</em></div>`).join('')}</div>
     ${kudosRow(p)}
   </article>`;
 }
+// Spielbeitrag: weitere Mannschaften (Ergebnis-Automatik) und Glückwunsch an den Torschützen
+const spielExtra = () => { const d = S.grz, res = ABT.length > 1 && !(S.cAuto === 'aus' || (S.cAuto === 'frei' && !S.cAutoOk));
+  return (res ? resBlock() : '') + (d ? `<p class="cs-ok">${ic('check',15)} Du hast Louis Elter gratuliert: „${esc(d)}“</p>`
+    : `<p class="eyebrow" style="margin-top:12px">Louis Elter gratulieren</p><div class="chips wrap" style="margin-top:6px" role="group" aria-label="Glückwunsch wählen">${GRZ_P.map(t => `<button class="chip" data-act="grz" data-t="${t}">${t}</button>`).join('')}</div>`); };
+const spielPost = () => clubCard(POSTS.find(x => x.id === 'c1'));
 function clubCard(p){
   const c = CLUBS[p.club];
   return `<article class="card">
-    <div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>${p.when}</span></div>${p.id === 'c1' ? admCog('gl') : ''}</div>
+    <div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>${p.when}</span></div>${p.id === 'c1' ? admCog('gl') + admCog('posts') : ''}</div>
     <div class="pad"><p class="act-d" style="margin-top:12px">${esc(p.text)}</p>${p.id === 'c1' ? glBlock() : ''}
       <div class="gfx" role="img" aria-label="Spieltagsgrafik: VfL Mönchberg gegen FC Kickers Kirchzell 2 zu 2">
         <div class="lbl">ENDSTAND · KREISKLASSE</div>
         <div class="row">${crest('svf',54)}<div class="big">2:2</div>${crest('tsk',54)}</div>
         <div class="sc">Tore: Elter 18., Haumer 90. · Götzinger 34., 47.</div>
-      </div>
+      </div>${p.id === 'c1' ? spielExtra() : ''}
     </div>
     ${kudosRow(p)}
   </article>`;
@@ -2302,7 +2310,7 @@ function evCard(p, small){
 const evSugg = () => `<section class="card"><div class="pad" style="padding-bottom:12px"><h2 class="sec-t">Events in deiner Nähe</h2></div>
   <div class="evc">${EV_SUGG.map(p => evCard(p, true)).join('')}</div>
   <a class="evall" href="#aufzeichnen">Alle Events anzeigen ${ic('chev',16)}</a></section>`;
-const sortBar = () => `<div class="sortbar pad" role="group" aria-label="Feed sortieren">${[['top','Top'],['neu','Neueste']].map(([k,l]) => `<button class="sortb" data-act="sort" data-v="${k}" aria-pressed="${S.sort === k}">${l}</button>`).join('')}</div>`;
+const sortBar = () => `<div class="sortbar pad" role="group" aria-label="Beiträge filtern">${[['alle','Alle'],['verein','Verein'],['fans','Fans']].map(([k,l]) => `<button class="sortb" data-act="feedf" data-v="${k}" aria-pressed="${(S.feedF || 'alle') === k}">${l}</button>`).join('')}</div>`;
 const convName = c => c.k ? PEOPLE[c.k].n : c.name;
 const convSub = c => c.k ? PEOPLE[c.k].h : c.sub;
 const convPic = (c, s) => c.k ? av(c.k, s) : crest(c.g || c.club, Math.round(s * .87));
@@ -2926,10 +2934,12 @@ function rbHTML(){
 const rbTeaser = () => `<section class="card pad rb-tz"><div class="rb-tz-in"><div><p class="eyebrow">Neu · Saison 2026</p><b>Dein Jahr am Platz ist da</b><span>${P.games} Spiele, ${kmR()} km und dein Moment des Jahres.</span></div><button class="btn sm" data-act="rb-open">Ansehen</button></div></section>`;
 let lastRb = '';
 const gifBox = () => `<button class="gifbox" data-act="gif" aria-label="GIF anhalten oder abspielen">${GIF_SVG}<span class="gif-b">GIF</span><span class="gif-p">Angehalten</span></button>`;
-const postBox = p => (p.list ? `<ol class="ueb">${p.list.map(([t, d, m]) => `<li><div><b>${t}</b><span>${m}</span></div><p>${d}</p></li>`).join('')}</ol>` : '')
+const postBox = p => { const op = !!S.pfAll['p' + p.id], more = p.list && p.list.length > 1;
+  return (p.list ? `<ol class="ueb">${(op ? p.list : p.list.slice(0, 1)).map(([t, d, m]) => `<li><div><b>${t}</b><span>${m}</span></div><p>${d}</p></li>`).join('')}</ol>` : '')
   + (p.gift ? `<div class="pbox">${ic('star',20)}<div><small>Zu verschenken</small><b>${p.gift[0]}</b><span>${p.gift[1]}</span></div></div>` : '')
   + (p.wx ? `<div class="pbox wxp"><div><small>${ic('flag',13)} Offen für neue Herausforderung</small><dl>${p.wx.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div></div>` : '')
-  + (p.ask ? `<button class="btn sm${S.asks[p.id] ? ' ghost' : ''}" style="margin-top:10px" data-act="p-ask" data-id="${p.id}"${S.asks[p.id] ? ' disabled' : ''}>${S.asks[p.id] ? ic('check',14) + ' ' + p.asked : p.ask}</button>` : '');
+  + (more ? `<button class="pf-more" data-act="pf-all" data-k="p${p.id}" aria-expanded="${op}">${op ? 'Weniger anzeigen' : `Alle ${p.list.length} anzeigen`}</button>` : '')
+  + (p.ask ? `<button class="btn sm${S.asks[p.id] ? ' ghost' : ''}" style="margin-top:10px" data-act="p-ask" data-id="${p.id}"${S.asks[p.id] ? ' disabled' : ''}>${S.asks[p.id] ? ic('check',14) + ' ' + p.asked : p.ask}</button>` : ''); };
 function gifCard(p){
   const P_ = PEOPLE[p.who];
   return `<article class="card">
@@ -4437,14 +4447,13 @@ const USUG = () => { const got = Object.values(STK).filter(vis).length, rk = ALB
 // btn: Schließen und Posten; im Beitrag und im Profil steht das Ticket ohne Knöpfe
 const usGfx = (x, btn = '') => `<div class="us-t" style="--c:${x.c}">${x.i ? `<span class="us-w">${ic(x.i,120)}</span>` : ''}<small>${x.l}</small><div class="us-n">${x.big}</div><b class="us-l">${x.t}</b><div class="us-v">${x.v}</div>${btn}</div>`;
 function usugCard(){
-  // Der Spieltag aus dem Check-in steht vorn, solange er nicht geteilt ist
-  const L = [...(S.sk ? [] : [{k:'spieltag', c:'#0B2340,#1B7A3D', l:'Dein Spieltag', big:`${crest(SKD.h,40)}${SKD.s[0]}:${SKD.s[1]}${crest(SKD.g,40)}`, t:'Karte fürs Album',
-    v:'<input id="auto-txt" maxlength="120" placeholder="Ein Satz dazu?" aria-label="Ein Satz zu deinem Spieltag">'}]), ...USUG().filter(x => !S.usug[x.k])];
+  // eine Zeile im Eingabefeld: der Spieltag aus dem Check-in zuerst, dann die übrigen Vorschläge nacheinander
+  const L = [...(S.sk ? [] : [{k:'spieltag', i:'ball', l:'Dein Spieltag', n:`${SKD.s[0]}:${SKD.s[1]}`}]), ...USUG().filter(x => !S.usug[x.k]).map(x => ({...x, n:`${x.big} ${x.t}`}))];
   if (!L.length) return '';
-  return `<section class="card pad"><h2 class="sec-t" style="font-size:16px">Für dich zum Posten</h2>
-    <div class="us-s${L.length === 1 ? ' solo' : ''}">${L.map(x => { const sk = x.k === 'spieltag';
-      return usGfx(x, `<button class="us-x" data-act="${sk ? 'auto-skip' : 'us-x'}" data-k="${x.k}" aria-label="${x.l}: nicht jetzt">×</button><button class="us-b" data-act="${sk ? 'auto-share' : 'us-post'}" data-k="${x.k}">Posten</button>`); }).join('')}</div></section>`;
+  const x = L[0], sk = x.k === 'spieltag';
+  return `<div class="us-1">${ic(x.i || 'star',18)}<span><b>${x.l}</b> ${x.n}</span><button class="us-p" data-act="${sk ? 'auto-share' : 'us-post'}" data-k="${x.k}">Posten</button><button class="us-x1" data-act="${sk ? 'auto-skip' : 'us-x'}" data-k="${x.k}" aria-label="${x.l}: nicht jetzt">×</button></div>`;
 }
+
 const uSugPosts = () => USUG().filter(x => S.usug[x.k] === 'posted').map(x => `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>Gerade eben</span></div></div>
   <div class="pad">${usGfx(x)}</div>${kudosRow({id:'us-' + x.k, kudos:4, com:0, likers:['lena','tobi']})}</article>`).join('');
 /* ---------- Konzerte statt Tabelle ---------- */
@@ -4779,23 +4788,21 @@ const SCREENS = {
   nachrichten:{title:'Nachrichten', render: inboxScreen},
   feed:{title:'<span class="mark">Stamm</span>platz', render(){
     const own = S.mine ? actCard(S.mine) : '';
-    const score = p => (p.kudos || 0) + 3 * (p.com || 0) + (p.ev ? p.ev.int / 3 : 0);
-    const list = POSTS.filter(p => !p.ad), top = S.sort === 'top';
-    if (top) list.sort((a,b) => score(b) - score(a));
-    list.splice(5, 0, POSTS.find(p => p.ad));
+    const F = S.role === 'admin' ? 'alle' : S.feedF || 'alle', vOk = F !== 'fans', fOk = F !== 'verein';
+    const isV = p => !!(p.club || p.fdm || p.iv || p.spende || (p.ev && !/Fans/.test(p.ev.org)));
+    const list = POSTS.filter(p => !p.ad && p.id !== 'c1' && (isV(p) ? vOk : fOk));
     const card = postCard;
     const more = S.feedAll ? 0 : Math.max(0, list.length - 6);
-    const posts = list.slice(0, list.length - more).map((p,i) => card(p)
-      + (i === 4 && big() ? grpSide('m-only') : '')).join('')
+    const posts = list.slice(0, list.length - more).map(card).join('')
       + (more ? `<button class="btn ghost feed-more" data-act="feed-more">${more} weitere Beiträge</button>` : '');
     if (S.role === 'admin') return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>${clubAuto()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>${spielPost()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${spielKarte()}${composer()}${usugCard()}${fbInbox()}${sortBar()}${S.role === 'admin' ? `<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>` : ''}${clubAuto()}${uSugPosts()}${gratzCard()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}${autoPost()}${own}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${spielKarte()}${composer().replace(/<\/section>\s*$/, usugCard() + '</section>')}${fbInbox()}${sortBar()}${vOk ? spielPost() + cSugPosts() + fbList().map(fbPost).join('') + S.posts.map(textCard).join('') : ''}${fOk ? uSugPosts() + autoPost() + own : ''}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
   }},
@@ -6034,7 +6041,7 @@ document.addEventListener('click', e => {
     else if (S.evt[id] === 'int') toast('Gemerkt. Das Event steht jetzt in deinem Kalender.');
   }
   else if (a === 'ev-share') toast('Link kopiert');
-  else if (a === 'sort'){ S.sort = b.dataset.v; render(); }
+  else if (a === 'feedf'){ S.feedF = b.dataset.v; S.feedAll = false; render(); }
   else if (a === 'g-img'){ S.gImg = b.dataset.k; keepRender(); }
   else if (a === 'g-inv'){ S.gInv[b.dataset.k] = !S.gInv[b.dataset.k]; keepRender(); }
   else if (a === 'g-create'){
