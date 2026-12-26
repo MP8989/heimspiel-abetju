@@ -3351,7 +3351,7 @@ function skCard(n){
     <div class="sk-top"><span>Spieltagskarte · ${A.lg}</span><b>${lab}</b></div>
     <div class="sk-sc">${crest(A.h,44)}<b>${A.s[0]}:${A.s[1]}</b>${crest(A.g,44)}</div>
     <div class="sk-tor">Elter 18., Haumer 90. · Götzinger 34., 47.</div>
-    <div class="sk-g">${[['Zuschauer', A.zu.toLocaleString('de-DE')], ['Fans eingecheckt', A.ci[0] + ':' + A.ci[1]], ['Dein Check-in', 'Nr. ' + A.nr], ['Tore gesehen', A.tore]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
+    <div class="sk-g">${[['Zuschauer', A.zu.toLocaleString('de-DE')], ['Spieler des Spiels', PLD.wenzel.n.split(' ').pop()]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
     <div class="sk-f">${GM[0].d} · ${PEOPLE.du.n} · ${A.besuch}. Besuch am Wasen</div></div>`;
 }
 const skKey = () => [SKD.h, SKD.g, SKD.lg].join('|');
