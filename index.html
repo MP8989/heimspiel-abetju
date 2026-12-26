@@ -1293,6 +1293,7 @@ a.ev{text-decoration:none;color:inherit}
 .cs-ev li.ch .t{font-weight:700;color:#C2410C}
 .poll-lk{margin:6px 0 0;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
 .vo-ok.off{color:var(--mute)}
+.vo-zu{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:13px;color:var(--mute)}.vo-zu .avs{display:flex;flex:none}.vo-zu .av{margin-left:-7px;box-shadow:0 0 0 2px var(--card)}.vo-zu .av:first-child{margin-left:0}
 .vo-f{width:100%;justify-content:center;margin-top:8px}
 .vo-a{margin-top:12px}.vo-a>div{flex:1}
 .qr-v{width:170px;height:170px;margin:14px auto;border-radius:18px;border:3px dashed var(--line);background:var(--bg);display:grid;place-items:center;color:var(--mute)}
@@ -5678,11 +5679,14 @@ const kickLeft = () => Math.max(0, (hm2m(sp().time.split(' · ')[1]) - hm2m(NOW_
 const cdTxt = () => { const n = kickLeft(), h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60), z = x => String(x).padStart(2, '0');
   return n ? `Anpfiff in ${h ? h + ':' : ''}${z(m)}:${z(n % 60)}` : 'Anpfiff!'; };
 setInterval(() => document.querySelectorAll('.kick-cd').forEach(x => { x.textContent = cdTxt(); }), 1000);
+// Wer gerade zuschaut: Freunde am Platz zuerst, dazu die Zahl aller Zuschauer mit App
+const zuRow = () => { const L = [...(checkedIn() ? ['du'] : []), ...LD_FANS], nm = L.slice(0, 2).map(k => k === 'du' ? 'Du' : first(k));
+  return `<p class="vo-zu"><span class="avs">${L.slice(0, 3).map(k => av(k, 24)).join('')}</span><span>${nm.join(', ')} und ${fansSvf() + 41 - nm.length} weitere schauen zu</span></p>`; };
 function voCard(){
   const t = sp().time.split(' · ')[1], ci = checkedIn(), m = matchState(), open = ciOpen(t);
   const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`, cd = `<small class="kick-cd" aria-live="off">${cdTxt()}</small>`;
   const box = `<div class="vo-b"><p class="vo-i"><b>${sp().n} · ${sp().lg} · ${t}</b><span>${ic('pin',15)} ${sp().venue} · 0,4 km</span></p>
-      <div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div>
+      <div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div>${open || ci ? zuRow() : ''}
       ${ci ? `<p class="vo-ok">${ic('check',18)} Du bist dabei · ${m.live || m.st === 'Abpfiff' ? (m.live ? '<span class="pulse"></span>' : '') + m.st : cd}</p>`
         : fern() ? `<p class="vo-ok off">${ic('pin',18)} Unterwegs · ${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
         : `<p class="vo-ok off">${ic('clock',18)} ${hm2m(NOW_HM) - hm2m(t) > 150 ? 'Vorbei' : cd}</p>${open ? `<button class="pill vo-f" data-act="ci-fern">${ic('comment',16)} Live verfolgen</button>` : ''}`}</div>`;
