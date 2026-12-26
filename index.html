@@ -1167,6 +1167,9 @@ button:active,.pill:active,.qn:active,.chip:active{transform:scale(.97)}
 .counts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .counts b{font:800 24px/1.1 var(--f-head);font-variant-numeric:tabular-nums}
 .counts span{display:block;font-size:13px;color:var(--mute)}
+.counts button{all:unset;cursor:pointer;text-align:center;padding:8px 2px;border-radius:12px;border:1px solid var(--line)}
+.counts button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.counts button[aria-pressed="true"] span{color:inherit;font-weight:700}
 .ngrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .ncard{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;padding-bottom:12px;min-width:0}
 .ncard .nb{height:46px;width:100%}
@@ -3773,9 +3776,7 @@ const NET = {
   sportler:[
     {id:'p:wenzel', n:'Louis Elter', c:'#1B7A3D', sub:'VfL Mönchberg · Tor zum 1:0 gegen Kirchzell', mut:`Du hast ${PLD.wenzel.seen} Spiele von ihm gesehen`},
     {id:'p:brandl', n:'Romario Haumer', c:'#2A6FBF', sub:'VfL Mönchberg · Tor zum 2:2 gegen Kirchzell', mut:'Lena und 23 weitere folgen'},
-    {id:'p:roth', n:'Jana Roth', c:'#5B2C83', sub:'Rückraum, HSG Rednitztal · 61 Tore', mut:'Mia folgt'},
     {id:'p:hoffmann', n:'Ben Hoffmann', c:'#1F7A3A', sub:'Torwart, FC Kickers Kirchzell', mut:'Hielt am Wasen einen Elfmeter'},
-    {id:'p:nowak', n:'Sara Nowak', c:'#B4441B', sub:'Läuferin, LG Rednitz · Frankenmeisterin 10 km', mut:'Läuft beim Silvesterlauf in Miltenberg'},
     {id:'p:yilmaz', n:'Moritz Bohn', c:'#0F766E', sub:'Abwehr, VfL Mönchberg · Kapitän', mut:'Tobi und 12 weitere folgen'}
   ],
   gruppen:[
@@ -3799,17 +3800,17 @@ function ncard(x){
 function netzScreen(){
   const n = pre => Object.keys(S.follow).filter(k => S.follow[k] && k.startsWith(pre)).length;
   const clubs = Object.keys(CLUBS).filter(k => S.follow[k]).length;
-  const cats = [['vereine','Vereine'],['sportler','Sportler'],['gruppen','Gruppen'],['fans','Fans']];
-  const intro = {vereine:'Vereine aus deiner Region', sportler:'Sportler, die du live gesehen hast oder kennen könntest', gruppen:'Gruppen zu deinen Vereinen und Hobbys', fans:'Fans, die oft am selben Platz sind wie du'}[S.netCat];
+  const cats = [['vereine','Vereine'],['sportler','Fußballer'],['gruppen','Gruppen'],['fans','Fans']];
+  const N = {vereine: 6 + clubs, sportler: 12 + n('p:'), gruppen: 1 + n('g:'), fans: 31 + Object.keys(PEOPLE).filter(k => k !== 'du' && (PEOPLE[k].f || S.follow[k])).length};
+  const intro = {vereine:'Vereine aus deiner Region', sportler:'Fußballer, die du live gesehen hast oder kennen könntest', gruppen:'Gruppen zu deinen Vereinen und Hobbys', fans:'Fans, die oft am selben Platz sind wie du'}[S.netCat];
   return `<div class="stack">${S.role === 'admin' ? wxAdmin() : ''}
     <section class="card pad"><h2 class="sec-t">Dein Netzwerk</h2>
-      <div class="counts"><div><b>${6 + clubs}</b><span>Vereine</span></div><div><b>${12 + n('p:')}</b><span>Sportler</span></div><div><b>${1 + n('g:')}</b><span>Gruppen</span></div><div><b>${31 + Object.keys(PEOPLE).filter(k => k !== 'du' && (PEOPLE[k].f || S.follow[k])).length}</b><span>Fans</span></div></div>
-      <a class="ev" href="#gruppen" style="border-top:1px solid var(--line);margin-top:12px">${crest('svf',40)}<div class="tx"><b>VfL Mönchberg Fans</b><span>Deine Gruppe · 214 Mitglieder · 3 neue Beiträge</span></div>${ic('chev',18)}</a>
+      <div class="counts" role="group" aria-label="Kategorie wählen">${cats.map(([k,l]) => `<button data-act="netcat" data-c="${k}" aria-pressed="${S.netCat === k}"><b>${N[k]}</b><span>${l}</span></button>`).join('')}</div>
       ${Object.keys(ARTISTS).filter(artFol).map(k => { const x = ARTISTS[k], nx = x.dates.find(d => d[0] >= C_TODAY);
         return `<a class="ev" href="#kuenstler" data-act="art-go" data-k="${k}"><span class="art-av sm" style="background:${x.c}">${ic('music',18)}</span><div class="tx"><b>${x.n}</b><span>Künstler · ${nx ? 'nächstes Konzert ' + cDate(nx[0])[2] + ' in ' + nx[1] : 'gerade keine Termine'}</span></div>${ic('chev',18)}</a>`; }).join('')}
     </section>
     <section class="card pad">
-      <div class="chips" role="group" aria-label="Kategorie wählen">${cats.map(([k,l]) => `<button class="chip" data-act="netcat" data-c="${k}" aria-pressed="${S.netCat === k}">${l}</button>`).join('')}</div>
+
       
       <div class="ngrid">${NET[S.netCat].map(ncard).join('')}</div>
     </section>
