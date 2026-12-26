@@ -1168,6 +1168,8 @@ button:active,.pill:active,.qn:active,.chip:active{transform:scale(.97)}
 .counts b{font:800 24px/1.1 var(--f-head);font-variant-numeric:tabular-nums}
 .counts span{display:block;font-size:13px;color:var(--mute)}
 .ar-sh{display:flex;justify-content:center;gap:6px;width:100%;margin-top:12px}
+.net-s{margin-bottom:12px}
+.net-s input{flex:1;min-width:0;border:0;background:none;font:inherit;color:var(--ink);outline:none}
 .ng-new{display:block;text-align:center;text-decoration:none;margin-bottom:12px}
 .counts button{all:unset;cursor:pointer;text-align:center;padding:8px 2px;border-radius:12px;border:1px solid var(--line)}
 .counts button[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -3808,10 +3810,15 @@ function ncard(x){
   return `<div class="ncard">${grp ? `<div class="nb scn-${grpImg(x)}"></div>` : `<div class="nb" style="background:color-mix(in srgb, ${band} 35%, var(--card))"></div>`}${pic}<b>${name}</b><span class="ns">${x.sub}</span><span class="nm">${x.mut}</span>
     <button class="fol" data-act="follow" data-id="${x.id}" aria-pressed="${on}">${on ? (grp ? ic('check',14) + 'Mitglied' : ic('check',14) + 'Folge ich') : (grp ? 'Beitreten' : ic('plus',14) + 'Folgen')}</button></div>`;
 }
+// Suche im Netzwerk: alle Vereine, Sportler, Gruppen und Fans, nicht nur die Vorschläge
+const netPool = () => [...NET.vereine, ...Object.keys(CLUBS).filter(k => !NET.vereine.some(x => x.k === k)).map(k => ({id:k, k, sub:(SP[clubSp(k) || 'fussball'] || {}).n || '', mut:''})),
+  ...NET.sportler, ...NET.gruppen, ...NET.fans, ...Object.keys(PEOPLE).filter(k => k !== 'du' && !NET.fans.some(x => x.p === k)).map(k => ({id:k, p:k, n:PEOPLE[k].n, sub:PEOPLE[k].h || '', mut:''}))];
+const netHits = q => netPool().filter(x => ((x.k ? CLUBS[x.k].n + ' ' + CLUBS[x.k].s : x.n) + ' ' + x.sub).toLowerCase().includes(q));
 function netzScreen(){
   const n = pre => Object.keys(S.follow).filter(k => S.follow[k] && k.startsWith(pre)).length;
   const clubs = Object.keys(CLUBS).filter(k => S.follow[k]).length;
   const cats = [['vereine','Vereine'],['sportler','Sportler'],['gruppen','Gruppen'],['fans','Fans']];
+  const q = (S.netQ || '').trim().toLowerCase(), hits = q ? netHits(q) : [];
   const N = {vereine: 6 + clubs, sportler: 12 + n('p:'), gruppen: 1 + n('g:'), fans: 31 + Object.keys(PEOPLE).filter(k => k !== 'du' && (PEOPLE[k].f || S.follow[k])).length};
   const intro = {vereine:'Vereine aus deiner Region', sportler:'Sportler, die du live gesehen hast oder kennen könntest', gruppen:'Gruppen zu deinen Vereinen und Hobbys', fans:'Fans, die oft am selben Platz sind wie du'}[S.netCat];
   return `<div class="stack">${S.role === 'admin' ? wxAdmin() : ''}
@@ -3823,7 +3830,8 @@ function netzScreen(){
     <section class="card pad">
 
       
-      ${S.netCat === 'gruppen' ? '<a class="btn ng-new" href="#gruppe-neu">+ Gruppe gründen</a>' : ''}<div class="ngrid">${NET[S.netCat].map(ncard).join('')}</div>
+      <label class="inbox-s net-s">${ic('search',18)}<input id="net-q" type="search" placeholder="Vereine, Sportler, Gruppen, Fans" value="${esc(S.netQ || '')}" autocomplete="off" aria-label="Netzwerk durchsuchen"></label>
+      ${q ? `<p class="sr-h">${hits.length ? hits.length + ' Treffer' : 'Keine Treffer'}</p>` : S.netCat === 'gruppen' ? '<a class="btn ng-new" href="#gruppe-neu">+ Gruppe gründen</a>' : ''}<div class="ngrid">${(q ? hits : NET[S.netCat]).map(ncard).join('')}</div>
     </section>
   </div>`;
 }
@@ -5810,11 +5818,11 @@ function tick(){
 function stopRec(){ clearInterval(R.iv); R.iv = null; R.st = 'save'; if (S.ld && S.ld.st !== 'done'){ if (S.ld.st === 'run') ldEnd(); else S.ld = null; } if (['aufzeichnen','spiel'].includes(current())) keepRender(); updLiveBar(); }
 // Neu zeichnen, ohne dass halb getippte Eingaben verloren gehen
 function keepRender(){
-  const a = document.activeElement, id = a && a.id, v = a && a.value;
+  const a = document.activeElement, id = a && a.id, v = a && a.value, ss = a && a.selectionStart;
   const vals = ['reg-vn','reg-nn','reg-h','reg-mail','reg-j','reg-plz','reg-ort','ev-name','poll-q','poll-o0','poll-o1','poll-o2','poll-o3','chat-in','tip-h','tip-g','post-text','post-aud','dm-in','g-name','g-desc','g-type','g-vis','t-m1-h','t-m1-g','t-m2-h','t-m2-g','t-m3-h','t-m3-g','t-m5-h','t-m5-g','t-m6-h','t-m6-g','t-m7-h','t-m7-g','t-m8-h','t-m8-g','t-m9-h','t-m9-g','q','cm-in','iv-in','ride-from','ride-at','push-txt','pp-q','pp-o0','pp-o1','pp-o2','pp-o3','pp-d','pf-satz','pf-sp','pf-band','lv-q'].map(i => [i, document.getElementById(i)?.value]);
   render();
   vals.forEach(([i,val]) => { const n = document.getElementById(i); if (n && val != null) n.value = val; });
-  if (id){ const n = document.getElementById(id); if (n){ n.focus(); if (v != null) n.value = v; } }
+  if (id){ const n = document.getElementById(id); if (n){ n.focus(); if (v != null) n.value = v; if (ss != null) try { n.setSelectionRange(ss, ss); } catch (e){} } }
 }
 
 document.addEventListener('click', e => {
@@ -6372,6 +6380,10 @@ document.addEventListener('click', e => {
     toast('Gespeichert · 2 neue Erfolge');
     if (aw) setTimeout(() => { S.sheet = {t:'stk', id:aw, neu:true}; render(); }, 450);
   }
+});
+document.addEventListener('input', e => {
+  if (e.target.id !== 'net-q') return;
+  S.netQ = e.target.value; keepRender();
 });
 document.addEventListener('input', e => {
   if (e.target.id !== 'inbox-q') return;
