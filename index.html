@@ -163,6 +163,7 @@ h2,h3{text-wrap:balance}
 .vo-b .ci-b{width:100%;padding:13px;font-size:18px !important;gap:4px}.vo-b .ci-b small{font-size:13px}
 .vo-ok{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-weight:700;color:var(--good)}.vo-ok small{font:inherit}
 .vo-chat{padding-top:8px}
+.pf-xb{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .card>.media>.ph,.card>.media>.map-w{max-height:200px;overflow:hidden}
 .us-1{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--soft);color:var(--ink)}
 .us-1>span{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -4836,24 +4837,21 @@ const SCREENS = {
     </div>`;
   }},
   du:{title:'Du', render(){
-    const pl = S.player;
+    const pl = S.player, ext = !!S.pfExt;
     const cv = pfCov(), dk = TICKETS.find(t => t.id === 'dk');
     const head = `<section class="card" style="padding-top:0"><div class="cover cv-${cv}"${cv === 'foto' ? ` style="background-image:url(${S.pf.foto})"` : ''}></div>
       <div class="pad">
-        <div class="ph-row">${av('du',88)}<div class="ph-b"><button class="btn ghost sm pf-ed" data-act="pf-open" data-t="steck" aria-label="Profil bearbeiten" title="Profil bearbeiten">${ic('pen',18)}</button></div></div>
+        <div class="ph-row">${av('du',88)}<div class="ph-b">${ext ? '' : `<button class="btn ghost sm pf-ed" data-act="pf-open" data-t="steck" aria-label="Profil bearbeiten" title="Profil bearbeiten">${ic('pen',18)}</button>`}</div></div>
         <h2 class="pname">${PEOPLE.du.n}</h2>${limBadges('du')}
-        <p class="phl">${pl ? `Fan und Spieler des ${CLUBS[pl.club].n} · ${pl.team}${pl.pos ? ', ' + pl.pos : ''}` : PEOPLE.du.h}</p>
+        <p class="phl">${(c => c.length ? c.join(' · ') : pl ? `Spieler · ${CLUBS[pl.club].n} · ${pl.team}` : PEOPLE.du.h)(S.lauf.filter(l => !l.bis).map(l => `${lfRole(l.r)} · ${esc(l.club)}`))}</p>
         <p class="pnet"><b>${lvTotal()}</b> Spiele live · <b>${P.grounds}</b> Stadien · <b>112</b> Follower</p>
-        <div class="ph-btns">${dk ? `<button class="btn sm dk-btn" data-act="ticket" data-id="dk" style="--c1:${CLUBS[dk.club].c1}">${ic('ticket',16)} Dauerkarte</button>` : ''}<button class="btn sm ghost" data-act="pf-open" data-t="look">Profil gestalten</button></div>
-        <div class="pst-r" role="tablist" aria-label="Profilbereich: Fan, Spieler oder Trainer">${profStatus()}</div>
+        <div class="ph-btns">${ext ? '' : dk ? `<button class="btn sm dk-btn" data-act="ticket" data-id="dk" style="--c1:${CLUBS[dk.club].c1}">${ic('ticket',16)} Dauerkarte</button>` : ''}${ext ? '' : '<button class="btn sm ghost" data-act="pf-open" data-t="look">Profil gestalten</button><button class="btn sm ghost" data-act="pf-ext">Als Besucher ansehen</button>'}</div>
       </div></section>`;
-    if (S.profTab === 'spieler') return `<div class="stack" style="${pfStyle()}">${head}${fbInbox()}${vereinZahlen()}${laufCard('spieler')}${pokaleRow('spieler')}${wxCard('spieler')}${S.player ? `<button class="lnk-r" data-act="spl-rm" style="margin:4px auto 0">Als Spieler austragen</button>` : ''}</div>`;
-    if (S.profTab === 'trainer') return `<div class="stack" style="${pfStyle()}">${head}${laufCard('trainer')}${pokaleRow('trainer')}${trainerTab()}${wxCard('trainer')}</div>`;
     const pfx = (x => x ? `<button data-act="pstk" data-id="${x.id}">${ini(x.n, CLUBS[x.club].c1, 24)} ${esc(x.n)}</button>` : '')(PLD[S.pf.sp]), pfb = (a => a ? `<button data-act="go-art" data-k="${S.pf.band}">${ini(a.n, a.c, 24)} ${esc(a.n)}</button>` : '')(ARTISTS[S.pf.band]);
-    const pen = (l, t = 'steck') => `<button class="ib" data-act="pf-open" data-t="${t}" aria-label="${l}" title="${l}">${ic('pen',18)}</button>`;
+    const pen = (l, t = 'steck') => ext ? '' : `<button class="ib" data-act="pf-open" data-t="${t}" aria-label="${l}" title="${l}">${ic('pen',18)}</button>`;
     const hdr = (t, btns) => `<div class="side-h li-h"><h2 class="sec-t">${t}</h2><div class="ib-row">${btns}</div></div>`;
     const row = (logo, b, sub, x = '') => `<div class="tl"><span class="lg">${logo}</span><div class="tx"><b>${b}</b>${sub ? `<span>${sub}</span>` : ''}</div>${x}</div>`;
-    const info = `<section class="card pad">${hdr('Info', pen('Info bearbeiten'))}${S.pf.satz ? `<p class="pf-bio">${esc(S.pf.satz)}</p>` : ''}</section>`;
+    const info = ext && !S.pf.satz ? '' : `<section class="card pad">${hdr('Info', pen('Info bearbeiten'))}${S.pf.satz ? `<p class="pf-bio">${esc(S.pf.satz)}</p>` : ''}</section>`;
     const it = S.pfInt || 'vereine', sp_ = PLD[S.pf.sp];
     const interessen = `<section class="card pad">${hdr('Interessen', pen('Interessen bearbeiten'))}
       <div class="seg" role="tablist" aria-label="Interessen" style="margin-top:8px">${[['vereine', 'Lieblingsvereine'], ['spieler', 'Lieblingsspieler']].map(([k, l]) => `<button role="tab" aria-selected="${it === k}" data-act="pf-int" data-v="${k}">${l}</button>`).join('')}</div>
@@ -4862,15 +4860,10 @@ const SCREENS = {
         : sp_ ? row(ini(sp_.n, CLUBS[sp_.club].c1, 44), `<button class="lnk" data-act="pstk" data-id="${sp_.id}">${esc(sp_.n)}</button>`, esc(CLUBS[sp_.club].s)) : '<p class="sub">Noch kein Lieblingsspieler.</p>'}</section>`;
     const more = (k, l) => `<button class="pf-more" data-act="pf-all" data-k="${k}" aria-expanded="${!!S.pfAll[k]}">${S.pfAll[k] ? 'Weniger anzeigen' : l}</button>`;
     const LF = S.lauf.slice().sort((a, b) => (b.bis || 9999) - (a.bis || 9999) || b.von - a.von);
-    const laufTeaser = `<section class="card pad">${hdr('Sportliche Laufbahn', `<button class="ib" data-act="lf-open" data-r="spieler" aria-label="Station hinzufügen" title="Station hinzufügen">${ic('plus',20)}</button>`)}
-      ${LF.length ? LF.slice(0, 2).map(l => row(ic('shield', 22), esc(l.club), `${lfRole(l.r)}${l.team ? ' · ' + esc(l.team) : ''}<br>${l.von}–${l.bis || 'heute'}${lfInfo(l) ? '<br>' + lfInfo(l) : ''}`, lfPen(l))).join('')
-        : '<div class="gbtns"><button class="btn sm" data-act="lf-open" data-r="spieler">Als Spieler</button><button class="btn sm ghost" data-act="lf-open" data-r="trainer">Als Trainer</button></div>'}
-      ${LF.length > 2 ? `<button class="pf-more" data-act="proftab" data-t="${LF[0].r}">Alle ${LF.length} Stationen anzeigen</button>` : ''}</section>`;
+
     const erfolge = `<section class="card pad">${hdr('Erfolge', pen('Erfolge bearbeiten'))}
-      <h3 class="erf-h">${ic('ball', 18)} Fußball</h3>
-      ${(S.pf.erf || []).map(t => row(ic('trophy', 22), esc(t), '')).join('') || '<p class="sub">Noch keine Erfolge.</p>'}
-      <h3 class="erf-h">${ic('trophy', 18)} Arena</h3>
-      ${(V => S.pf.vit.map(id => V.find(x => x.id === id)).filter(Boolean))(vitItems()).map(x => row(ic('trophy', 22), esc(x.t), esc(x.d))).join('') || '<p class="sub">Noch keine Erfolge.</p>'}
+      ${(h => h ? `<h3 class="erf-h">${ic('ball', 18)} Fußball</h3>${h}` : ext ? '' : `<h3 class="erf-h">${ic('ball', 18)} Fußball</h3><p class="sub">Noch keine Erfolge.</p>`)((S.pf.erf || []).map(t => row(ic('trophy', 22), esc(t), '')).join(''))}
+      ${(h => h ? `<h3 class="erf-h">${ic('trophy', 18)} Arena</h3>${h}` : ext ? '' : `<h3 class="erf-h">${ic('trophy', 18)} Arena</h3><p class="sub">Noch keine Erfolge.</p>`)((V => S.pf.vit.map(id => V.find(x => x.id === id)).filter(Boolean))(vitItems()).map(x => row(ic('trophy', 22), esc(x.t), esc(x.d))).join(''))}
       ${S.pfAll.tro ? `<p class="eyebrow" style="margin-top:18px">Trophäenschrank</p>${troShelf(FAN_TIT.du)}` : ''}
       ${more('tro', 'Alle Trophäen anzeigen')}</section>`;
     const saisonC = `<section class="card pad"><h2 class="sec-t">Stadionbesuche</h2>
@@ -4879,7 +4872,7 @@ const SCREENS = {
     // Fan-Profil in drei Reitern statt einer 3.400 px langen Seite
     const PT = [['ich','Profil'], ['spiele','Live gesehen'], ['abz','Rang']], pt = PT.some(t => t[0] === S.pfSec) ? S.pfSec : 'ich';
     const ptBar = `<section class="card pad pt-bar"><div class="seg" role="tablist" aria-label="Profil" style="margin-top:0;grid-template-columns:repeat(3,1fr)">${PT.map(([k, l]) => `<button role="tab" aria-selected="${pt === k}" data-act="pf-sec" data-k="${k}">${l}</button>`).join('')}</div></section>`;
-    return `<div class="stack li" style="${pfStyle()}">${head}${ptBar}${pt === 'ich' ? erfolge + laufTeaser + ueber : ''}${pt === 'spiele' ? liveCard() + saisonC : ''}${pt === 'abz' ? rankCard() + serieCard() + abzCard() + rbTeaser() : ''}
+    return `<div class="stack li" style="${pfStyle()}">${ext ? '<section class="card pad pf-xb"><b>Besucheransicht</b><button class="btn sm" data-act="pf-ext">Fertig</button></section>' : ''}${head}${ptBar}${pt === 'ich' ? laufCard('spieler', ext) + laufCard('trainer', ext) + (ext && !erfolge.includes('class="tl"') ? '' : erfolge) + ueber : ''}${pt === 'spiele' ? liveCard() + saisonC : ''}${pt === 'abz' ? rankCard() + serieCard() + abzCard() + rbTeaser() : ''}
     </div>`;
   }}
 };
@@ -5481,7 +5474,7 @@ function pokalSheet(s_){
     
     <div class="gbtns"><button class="btn sm ghost" data-act="erf-rm" data-i="${s_.i}">Pokal entfernen</button></div></div>`;
 }
-function laufCard(r){
+function laufCard(r, ext){
   const L = S.lauf.filter(l => l.r === r).sort((a, b) => b.von - a.von), E = S.erf.filter(e => lfSt(e.st).r === r).sort((a, b) => b.y - a.y), yr = new Date().getFullYear();
   const ed = S.lfEd && lfSt(S.lfEd) || {}, v = x => x == null ? '' : esc(String(x));
   const stForm = S.lfForm === r ? `<div class="form" style="margin-top:14px">
@@ -5501,13 +5494,12 @@ function laufCard(r){
       <label for="er-st">Verein<select id="er-st">${L.map(l => `<option value="${l.id}">${esc(l.club)} · ${l.von}–${l.bis || 'heute'}</option>`).join('')}</select></label>
       <label for="er-y">Saison<select id="er-y">${lfSeas(L[0]).map(y => `<option value="${y}">${saison(y)}</option>`).join('')}</select></label>
       <div class="gbtns" style="margin-top:0"><button class="btn sm" data-act="erf-save">Pokal speichern</button><button class="btn sm ghost" data-act="lf-x">Abbrechen</button></div></div>` : '';
-  return `<section class="card pad"><p class="eyebrow">Laufbahn als ${lfRole(r)} · eigene Angaben</p>
-    ${L.length ? L.map(l => `<div class="tl">${ic('shield',18)}<div class="tx"><b>${l.von}–${l.bis || 'heute'} · ${esc(l.club)}</b><span>${l.team ? esc(l.team) : lfRole(r)}${S.erf.some(e => e.st === l.id) ? ' · ' + S.erf.filter(e => e.st === l.id).length + ' Pokal' + (S.erf.filter(e => e.st === l.id).length > 1 ? 'e' : '') : ''}${lfInfo(l) ? '<br>' + lfInfo(l) : ''}</span></div>${lfPen(l)}</div>`).join('')
-      : ``}
-    ${stForm || `<div class="gbtns"><button class="btn sm ghost" data-act="lf-open" data-r="${r}">${ic('plus',16)} Station hinzufügen</button></div>`}
-    <p class="eyebrow" style="margin-top:16px">Persönliche Erfolge</p>
-    <p class="sub">${E.length ? `${E.length} ${E.length === 1 ? 'Pokal steht' : 'Pokale stehen'} oben unter „Deine Pokale als ${lfRole(r)}“.` : `Meister, Aufstieg, Torschützenkönig: Jeder Erfolg steht als Pokal oben in diesem Reiter.`}</p>
-    ${erForm || (L.length ? `<div class="gbtns"><button class="btn sm ghost" data-act="erf-open" data-r="${r}">${ic('trophy',16)} Erfolg hinzufügen</button></div>` : '')}</section>`;
+  if (ext && !L.length) return '';
+  const logo = l => (k => k ? crest(k, 32) : ic('shield', 22))(Object.keys(CLUBS).find(c => CLUBS[c].n === l.club || CLUBS[c].s === l.club));
+  const pk = l => S.erf.filter(e => e.st === l.id).map(e => `${e.t} ${saison(e.y)}`).join(', ');
+  return `<section class="card pad"><div class="side-h li-h"><h2 class="sec-t">Stationen als ${lfRole(r)}</h2><div class="ib-row">${ext ? '' : `<button class="ib" data-act="lf-open" data-r="${r}" aria-label="Station hinzufügen" title="Station hinzufügen">${ic('plus',20)}</button>`}</div></div>
+    ${L.map(l => `<div class="tl"><span class="lg">${logo(l)}</span><div class="tx"><b>${esc(l.club)}</b><span>${l.team ? esc(l.team) : lfRole(r)}<br>${l.von}–${l.bis || 'heute'}${lfInfo(l) ? ' · ' + lfInfo(l) : ''}${pk(l) ? `<br>${ic('trophy',13)} ${pk(l)}` : ''}</span></div>${ext ? '' : lfPen(l)}</div>`).join('')}
+    ${ext ? '' : stForm || (L.length ? erForm || `<button class="pf-more" data-act="erf-open" data-r="${r}">Erfolg hinzufügen</button>` : '')}</section>`;
 }
 // Wechselstatus: offen für eine neue Herausforderung; sehen nur Admins anderer Vereine
 const LIGEN = ['Regionalliga', 'Bayernliga', 'Landesliga', 'Bezirksliga', 'Kreisliga', 'Kreisklasse', 'A-Klasse', 'B-Klasse'];
@@ -6164,6 +6156,7 @@ document.addEventListener('click', e => {
     else { S.leg.push(i); if (n + 1 >= legMax(pos)) S.legPick = null; }
     keepRender(); }
   else if (a === 'wap'){ const k = b.dataset.k; toast(clubSeen(k) ? `Wappen ${CLUBS[k].n} klebt im Album` : `Das Wappen von ${CLUBS[k].s} klebt, sobald du bei einem Spiel eingecheckt bist`); }
+  else if (a === 'pf-ext'){ S.pfExt = !S.pfExt; S.lfForm = S.erfForm = null; render(); scrollTo(0, 0); }
   else if (a === 'pf-ab'){ S.pfAb = !S.pfAb; render(); }
   else if (a === 'go-kasse'){ setTimeout(() => document.getElementById('kasse')?.scrollIntoView({block:'start'}), 80); }
   else if (a === 'pf-all'){ S.pfAll[b.dataset.k] = !S.pfAll[b.dataset.k]; render(); }
