@@ -3803,12 +3803,12 @@ const NET = {
   fans:['jonas','mia','flo','sven'].map(k => ({id:k, p:k, n:PEOPLE[k].n, sub:PEOPLE[k].h, mut:{jonas:'War bei 6 deiner Spiele dabei', mia:'Folgt 3 Vereinen wie du', flo:'Fan des nächsten Gegners', sven:'Fan des nächsten Gegners'}[k]}))
 };
 function ncard(x){
-  const on = !!S.follow[x.id], grp = x.id.startsWith('g:');
+  const home = x.id === 'svf', on = home || !!S.follow[x.id], grp = x.id.startsWith('g:');
   const name = x.k ? CLUBS[x.k].n : x.n;
   const pic = x.k ? crest(x.k,56) : x.p ? av(x.p,56) : grp ? gthumb(x) : ini(x.n, x.c, 56);
   const band = x.k ? CLUBS[x.k].c1 : x.p ? PEOPLE[x.p].c : x.c;
   return `<div class="ncard">${grp ? `<div class="nb scn-${grpImg(x)}"></div>` : `<div class="nb" style="background:color-mix(in srgb, ${band} 35%, var(--card))"></div>`}${pic}<b>${name}</b><span class="ns">${x.sub}</span><span class="nm">${x.mut}</span>
-    <button class="fol" data-act="follow" data-id="${x.id}" aria-pressed="${on}">${on ? (grp ? ic('check',14) + 'Mitglied' : ic('check',14) + 'Folge ich') : (grp ? 'Beitreten' : ic('plus',14) + 'Folgen')}</button></div>`;
+    <button class="fol" data-act="follow" data-id="${x.id}" aria-pressed="${on}"${home ? ' disabled' : ''}>${on ? (grp ? ic('check',14) + 'Mitglied' : ic('check',14) + 'Folge ich') : (grp ? 'Beitreten' : ic('plus',14) + 'Folgen')}</button></div>`;
 }
 // Suche im Netzwerk: alle Vereine, Sportler, Gruppen und Fans, nicht nur die Vorschläge
 const netPool = () => [...NET.vereine, ...Object.keys(CLUBS).filter(k => !NET.vereine.some(x => x.k === k)).map(k => ({id:k, k, sub:(SP[clubSp(k) || 'fussball'] || {}).n || '', mut:''})),
