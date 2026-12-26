@@ -3054,7 +3054,7 @@ function heftHTML(m){
     <div class="hp"><p class="pg">Seite 2 · Grußwort</p><h4>Liebe Fans,</h4><p>heute zählt jede Stimme am Platz. Danke für 120 Zuschauer beim letzten Heimspiel, so viele hatten wir seit Jahren nicht.</p><p>Nach dem Spiel lädt die Jugend zum Glühwein ans Sportheim ein. Der Erlös geht ins neue Flutlicht.</p><p style="font-weight:700">Rainer Huber, 1. Vorsitzender</p></div>
     <div class="hp"><p class="pg">Seite 3 · Aufstellungen</p><h4>So spielen sie heute</h4><div class="lineup"><div><b>${H.s}</b><ol style="list-style:none;padding:0">${side(m.h).map(x => `<li>${x}</li>`).join('')}</ol></div><div><b>${G.s}</b><ol style="list-style:none;padding:0">${side(m.g).map(x => `<li>${x}</li>`).join('')}</ol></div></div><p class="sub" style="margin-top:10px">Vorläufig, Stand Freitag</p></div>
     <div class="hp"><p class="pg">Seite 4 · Tabelle</p><h4>Kreisklasse</h4><table class="lb"><thead><tr><th>#</th><th>Verein</th><th>Pkt.</th></tr></thead><tbody>${tab.map(([k,n],i) => `<tr class="${k === m.h ? 'me' : ''}"><td>${i + 1}</td><td>${crest(k,22)} ${CLUBS[k].s}</td><td>${n}</td></tr>`).join('')}</tbody></table></div>
-    <div class="hp"><p class="pg">Seite 5 · Danke an</p><h4>Unsere Partner</h4><div class="spn"><div>Bäckerei Brunner</div><div>Brauerei Wasenbräu</div><div>Autohaus Lang</div><div>Getränke Pohl</div><div>Sparkasse Franken</div><div>Malerbetrieb Dorn</div></div></div>
+    <div class="hp"><p class="pg">Seite 5 · Danke an</p><h4>Unsere Partner</h4><div class="spn"><div>Bäckerei Brunner</div><div>Autohaus Lang</div><div>Getränke Pohl</div><div>Sparkasse Franken</div><div>Malerbetrieb Dorn</div></div></div>
     <div class="hp"><p class="pg">Seite 6 · Termine</p><h4>Nächste Heimspiele</h4>${(([md, o]) => `<p><b>${lgDate('fussball', md)}, 14:00</b><br>gegen ${CLUBS[o].s}</p>`)(lgNextHome('fussball', 'svf'))}<p><b>Sa, 12. Dez., 18:00</b><br>Weihnachtsfeier am Sportheim</p><p><b>Sa, 19. Dez., 10:00</b><br>Hallenturnier der D-Jugend</p></div>
   </div>`;
 }
@@ -3146,7 +3146,6 @@ function ticketAdmin(){
 }
 const SPON = {
   brunner:{n:'Bäckerei Brunner', ab:'B', c:'#B4441B', msg:'Stadionbrezel für 1 €: Check-in am Grill zeigen.'},
-  hang:{n:'Brauerei Wasenbräu', ab:'H', c:'#9A6A12', msg:'Wasenbräu Hell zum Spiel, auch alkoholfrei.'},
   lang:{n:'Autohaus Lang', ab:'L', c:'#1D1E21', msg:'Probefahrt am Samstag, danach Freikarte fürs nächste Heimspiel.'},
   pohl:{n:'Getränke Pohl', ab:'P', c:'#0F766E', msg:'Kiste fürs Sportheim? Am Spieltag frei Haus.'}};
 const SPON_AT = [['spiel','Spielseite','home'],['wand','Leinwand','screen'],['chat','Platz-Chat zur Halbzeit','comment']];
@@ -3697,7 +3696,7 @@ function vereinScreen(){
       <table class="lb"><thead><tr><th>#</th><th>Verein</th><th>Check-ins</th></tr></thead><tbody>
       ${table.map(([k,n],i) => `<tr class="${k==='svf'?'me':''}"><td>${i+1}</td><td>${crest(k,24)} ${CLUBS[k].s}</td><td>${n}</td></tr>`).join('')}
       </tbody></table>
-      <div class="note">${rank === 1 ? 'Ihr führt die Fan-Tabelle an.' : `Noch ${lead - ci + 1} Check-ins pro Spiel bis Platz 1.`} Der Fan-Meister bekommt zum Saisonende einen Trikotsatz für die erste Mannschaft, gestiftet von Brauerei Wasenbräu.</div></section>
+      <div class="note">${rank === 1 ? 'Ihr führt die Fan-Tabelle an.' : `Noch ${lead - ci + 1} Check-ins pro Spiel bis Platz 1.`} Der Fan-Meister bekommt zum Saisonende einen Trikotsatz für die erste Mannschaft.</div></section>
     ${big() ? `<section class="card pad"><p class="eyebrow">Mitglieder gewinnen</p><h2 class="sec-t">38 Stammfans sind noch kein Mitglied</h2>
       
       <button class="btn ghost" style="margin-top:12px" data-act="mitglied">Einladung senden</button></section>` : ''}
@@ -5660,7 +5659,7 @@ function playerTab(){
       <button class="btn" style="margin-top:12px" data-act="share">Meinen Link teilen</button></section>
     <section class="card pad"><p class="eyebrow">Deine Mannschaft · ${on} von ${mates.length} mit Profil</p>
       <div class="bar"><i style="width:${Math.round(on / mates.length * 100)}%"></i></div>
-      <p class="sub" style="margin-top:8px">${on === mates.length ? 'Alle sind dabei.' : `Noch ${mates.length - on} ohne Profil. Wenn alle dabei sind, gibt es für die Mannschaft einen Satz Aufwärmshirts von Wasenbräu.`}</p>
+      <p class="sub" style="margin-top:8px">${on === mates.length ? 'Alle sind dabei.' : `Noch ${mates.length - on} ohne Profil. Wenn alle dabei sind, gibt es für die Mannschaft einen Satz Aufwärmshirts.`}</p>
       <button class="btn ghost" style="margin-top:12px" data-act="team-inv">Link für die Mannschaftsgruppe</button></section>`;
 }
 function playerStats(pl){
