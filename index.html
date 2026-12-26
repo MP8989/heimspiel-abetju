@@ -1294,6 +1294,7 @@ a.ev{text-decoration:none;color:inherit}
 .poll-lk{margin:6px 0 0;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
 .vo-ok.off{color:var(--mute)}
 .kick-go{display:flex;margin:4px auto 0}
+.tm-r{font-size:12px;font-weight:600;color:var(--mute)}.vo-b .score{margin-top:4px}.lv-ev{margin:16px 0 0}
 .lu{border-top:1px solid var(--line)}.lu:first-of-type{border-top:0}
 .lu summary{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;list-style:none}.lu summary::-webkit-details-marker{display:none}
 .lu summary b{flex:1;font-size:15px}.lu summary span{font-size:12px;color:var(--mute)}
@@ -3454,11 +3455,11 @@ const chanceNow = () => R.st !== 'idle' && S.chance && Date.now() - S.chance.at 
 const chanceBan = ch => `<div class="cs-ch" role="status">${ic('flame',20)}<b>Riesenchance</b>${crest(ch.side === 'h' ? ch.hk : ch.gk, 20)}<span>${CLUBS[ch.side === 'h' ? ch.hk : ch.gk].s}${ch.n ? ' · ' + esc(ch.n) : ''} · ${ch.cl}</span></div>`;
 const levs = () => [...S.reports.filter(r => r.ok), ...(R.st !== 'idle' && R.kick ? [{k:'kick', min:0, cl:sp().clock(0), u:'Anpfiff'}] : []),
   ...(R.st === 'save' ? [{k:'end', min:999, cl:sp().clock(90), u:'Abpfiff'}] : [])].sort((a, b) => b.min - a.min || (b.at || 0) - (a.at || 0));
-const levRow = r => `<li${r.k === 'chance' ? ' class="ch"' : ''}><b class="m">${r.cl}</b><span class="i">${r.k === 'kick' || r.k === 'end' ? ic('flag',16) : evIc(r.k)}</span>${r.hk ? crest(r.side === 'h' ? r.hk : r.gk, 18) : ''}<span class="t">${r.u}${r.sc ? ' · ' + r.sc : ''}${r.n ? ' · ' + esc(r.n) : ''}</span></li>`;
-const chatScore = () => { const m = matchState(), x = sp(), ch = chanceNow(), L = levs();
-  return `<div class="cs-sc">${crest(x.h,28)}<b>${m.h}<i>:</i>${m.g}</b>${crest(x.g,28)}<span>${m.live ? '<span class="pulse"></span>' : ''}${m.st}</span></div>${ch ? chanceBan(ch) : ''}
-    ${L.length ? `<ul class="cs-ev">${L.map(levRow).join('')}</ul>${L.some(r => r.by) ? '<span class="bsp">Beispieldaten</span>' : ''}` : ''}`; };
-const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${fansSvf() + 41} am Platz · ${63 + (checkedIn() ? 0 : 1)} unterwegs`, 'poll')}${chatScore()}
+const levRow = r => `<li${r.k === 'chance' ? ' class="ch"' : ''}><b class="m">${r.cl}</b><span class="i">${r.k === 'kick' || r.k === 'end' ? ic('flag',16) : evIc(r.k)}</span>${r.hk ? crest(r.side === 'h' ? r.hk : r.gk, 18) : ''}<span class="t">${r.u}${r.n ? ' · ' + esc(r.n) : ''}</span></li>`;
+const evList = () => { const ch = chanceNow(), L = levs();
+  return `${ch ? chanceBan(ch) : ''}
+    ${L.length ? `<p class="eyebrow lv-ev">Ereignisse</p><ul class="cs-ev">${L.map(levRow).join('')}</ul>${L.some(r => r.by) ? '<span class="bsp">Beispieldaten</span>' : ''}` : ''}`; };
+const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${fansSvf() + 41} am Platz · ${63 + (checkedIn() ? 0 : 1)} unterwegs`, 'poll')}
       ${(C => `${C.length > 6 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 6} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 6 ? tipMsg() : ''}${(S.chatAll ? C : C.slice(-6)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
       <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? `Als Verein an die ${CLUBS[sp().h].ab}-Fans schreiben` : checkedIn() ? 'Nachricht · am Platz' : 'Nachricht · unterwegs'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
       </section>`;
@@ -5690,14 +5691,13 @@ const zuRow = () => { const L = [...(checkedIn() ? ['du'] : []), ...LD_FANS], nm
   return `<p class="vo-zu"><span class="avs">${L.slice(0, 3).map(k => av(k, 24)).join('')}</span><span>${nm.join(', ')} und ${fansSvf() + 41 - nm.length} weitere schauen zu</span></p>`; };
 function voCard(){
   const t = sp().time.split(' · ')[1], ci = checkedIn(), m = matchState(), open = ciOpen(t);
-  const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`, cd = `<small class="kick-cd" aria-live="off">${cdTxt()}</small>`;
-  const box = `<div class="vo-b"><p class="vo-i"><b>${sp().n} · ${sp().lg} · ${t}</b><span>${ic('pin',15)} ${sp().venue} · 0,4 km</span></p>
-      <div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div><div class="vo-fd"><p>Fan-Duell</p>${duelBar(fansSvf(), 41, sp().h, sp().g)}</div>${open || ci ? zuRow() : ''}
+  const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span><small class="tm-r">${lgRank('fussball', k)}. Platz</small></div>`, cd = `<small class="kick-cd" aria-live="off">${cdTxt()}</small>`;
+  const box = `<div class="vo-b"><div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div><div class="vo-fd"><p>Fan-Duell</p>${duelBar(fansSvf(), 41, sp().h, sp().g)}</div>${open || ci ? zuRow() : ''}
       ${ci ? `<p class="vo-ok">${ic('check',18)} Du bist dabei · ${m.live || m.st === 'Abpfiff' ? (m.live ? '<span class="pulse"></span>' : '') + m.st : cd}</p>`
         : fern() ? `<p class="vo-ok off">${ic('pin',18)} Unterwegs · ${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
         : `<p class="vo-ok off">${ic('clock',18)} ${hm2m(NOW_HM) - hm2m(t) > 150 ? 'Vorbei' : cd}</p>`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
   return `<div class="vo-m"><section class="card pad">${box}
-    <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="bier">${kasseViz('glas', kpc('bier'), 20)} Bierspende</button>${admCog('geo')}</div></section></div>`;
+    <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="bier">${kasseViz('glas', kpc('bier'), 20)} Bierspende</button>${admCog('geo')}</div>${evList()}</section></div>`;
 }
 // Live: heutiger Spieltag der Liga deiner Mannschaft, beim Zuschauen die Liga dieses Spiels (Demo: beides Kreisklasse)
 // ponytail: Spielplan des Tages fest; fremde Spiele laufen nach Uhrzeit mit Endständen aus lgRes0, bis echte Liveticker angebunden sind
