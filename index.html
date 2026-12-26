@@ -163,6 +163,8 @@ h2,h3{text-wrap:balance}
 .vo-b .ci-b{width:100%;padding:13px;font-size:18px !important;gap:4px}.vo-b .ci-b small{font-size:13px}
 .vo-ok{margin:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;font-weight:700;color:var(--good)}.vo-ok small{font:inherit}
 .vo-chat{padding-top:8px}
+.wx-z{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:8px 12px;border:0;border-radius:10px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.wx-z span{flex:1;min-width:0}.wx-z small{flex:none;display:flex;align-items:center;gap:3px;font-size:12px;color:var(--mute)}
 .pf-xb{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .card>.media>.ph,.card>.media>.map-w{max-height:200px;overflow:hidden}
 .us-1{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 8px 8px 12px;border-radius:12px;background:var(--soft);color:var(--ink)}
@@ -2980,6 +2982,7 @@ function sheetHTML(){
   if (s.t === 'spl') return splSheet();
   if (s.t === 'tv') return tvSheet();
   if (s.t === 'pf') return pfSheet();
+  if (s.t === 'wx') return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Wechselstatus"><div class="grab"></div>${wxCard(s.r)}</div>`;
   if (s.t === 'lv') return lvSheet(s.k);
   if (s.t === 'tag') return tagSheet();
   if (s.t === 'arena-share') return arenaShareSheet();
@@ -4843,7 +4846,7 @@ const SCREENS = {
       <div class="pad">
         <div class="ph-row">${av('du',88)}<div class="ph-b">${ext ? '' : `<button class="btn ghost sm pf-ed" data-act="pf-open" data-t="steck" aria-label="Profil bearbeiten" title="Profil bearbeiten">${ic('pen',18)}</button>`}</div></div>
         <h2 class="pname">${PEOPLE.du.n}</h2>${limBadges('du')}
-        <p class="phl">${(c => c.length ? c.join(' · ') : pl ? `Spieler · ${CLUBS[pl.club].n} · ${pl.team}` : PEOPLE.du.h)(S.lauf.filter(l => !l.bis).map(l => `${lfRole(l.r)} · ${esc(l.club)}`))}</p>
+        <p class="phl">${(c => c.length ? c.join(' · ') : pl ? `Spieler · ${CLUBS[pl.club].n} · ${pl.team}` : PEOPLE.du.h)(S.lauf.filter(l => !l.bis).map(l => `${lfRole(l.r)} · ${esc(l.club)}`))}</p>${ext ? '' : wxZeile()}
         <p class="pnet"><b>${lvTotal()}</b> Spiele live · <b>${P.grounds}</b> Stadien · <b>112</b> Follower</p>
         <div class="ph-btns">${ext ? '' : dk ? `<button class="btn sm dk-btn" data-act="ticket" data-id="dk" style="--c1:${CLUBS[dk.club].c1}">${ic('ticket',16)} Dauerkarte</button>` : ''}${ext ? '' : '<button class="btn sm ghost" data-act="pf-open" data-t="look">Profil gestalten</button><button class="btn sm ghost" data-act="pf-ext">Als Besucher ansehen</button>'}</div>
       </div></section>`;
@@ -5507,6 +5510,9 @@ const WX_ST = [['zu', 'Kein Wechsel geplant'], ['offen', 'Offen für Gespräche'
 const WX_F = {spieler:['Position', ['Tor', 'Abwehr', 'Mittelfeld', 'Sturm']], trainer:['Mannschaft', ['Herren', 'Frauen', 'Jugend', 'Torwarttraining']]};
 const wxSt = st => WX_ST.find(x => x[0] === st)[1];
 const wxLine = (r, w) => `${w.f} · ab ${w.liga} · bis ${w.km} km · ab ${w.ab}`;
+const wxRollen = () => ['spieler', 'trainer'].filter(r => { const fb = k => (clubSp(k) || 'fussball') === 'fussball', o = r === 'trainer' ? S.trainer : S.player;
+  return (o && fb(o.club)) || S.lauf.some(l => l.r === r && fb(Object.keys(CLUBS).find(c => CLUBS[c].n === l.club || CLUBS[c].s === l.club))); });
+const wxZeile = () => wxRollen().map(r => `<button class="wx-z" data-act="wx-open" data-r="${r}">${ic('flag',15)}<span><b>${lfRole(r)}</b> · ${wxSt(S.wx[r].st)}</span><small>${ic('shield',12)} Nur Admins</small></button>`).join('');
 function wxCard(r){
   const w = S.wx[r], club = (r === 'trainer' ? S.trainer : S.player)?.club || 'svf', sel = (f, l, L) => `<label for="wx-${r}-${f}">${l}<select id="wx-${r}-${f}" data-wx="${r}" data-f="${f}">${L.map(o => `<option${w[f] === o ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`;
   return `<section class="card pad"><p class="eyebrow">Wechselstatus als ${lfRole(r)}</p><h2 class="sec-t">${wxSt(w.st)}</h2>
@@ -6157,6 +6163,7 @@ document.addEventListener('click', e => {
     keepRender(); }
   else if (a === 'wap'){ const k = b.dataset.k; toast(clubSeen(k) ? `Wappen ${CLUBS[k].n} klebt im Album` : `Das Wappen von ${CLUBS[k].s} klebt, sobald du bei einem Spiel eingecheckt bist`); }
   else if (a === 'pf-ext'){ S.pfExt = !S.pfExt; S.lfForm = S.erfForm = null; render(); scrollTo(0, 0); }
+  else if (a === 'wx-open'){ S.sheet = {t:'wx', r:b.dataset.r}; render(); }
   else if (a === 'pf-ab'){ S.pfAb = !S.pfAb; render(); }
   else if (a === 'go-kasse'){ setTimeout(() => document.getElementById('kasse')?.scrollIntoView({block:'start'}), 80); }
   else if (a === 'pf-all'){ S.pfAll[b.dataset.k] = !S.pfAll[b.dataset.k]; render(); }
