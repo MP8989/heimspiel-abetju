@@ -2248,9 +2248,9 @@ try { const x = JSON.parse(localStorage.getItem('stpmb-duel')); if (x){ S.dBil =
 const REPLIES = [['flo','asv',false,'Mal sehen, ob ihr nach dem Spiel auch noch so laut seid.'],['lena','svf',true,'Genau so! Komm rüber zu Block B.'],['sven','asv',false,'Bus ist angekommen. Jetzt wird das Duell spannend.']];
 const PLAYERS = [['Elter','Sturm, Nr. 9',31],['Haumer','Mittelfeld, Nr. 10',18],['Bohn','Abwehr, Nr. 4',12],['Zöller','Tor, Nr. 1',9]];
 const R = {st:'idle', via:null, min:0, h:0, g:0, ev:[], ph:0, iv:null};
-S.polls = [['Wer gewinnt das Spiel?', () => [CLUBS[sp().h].s, 'Unentschieden', CLUBS[sp().g].s], [46, 11, 19]], ['Wer war der beste Spieler?', () => sdsList().map(p => p[0]), [24, 15, 9, 7]]]
+S.polls = [['Wer gewinnt das Spiel?', () => [CLUBS[sp().h].s, 'Unentschieden', CLUBS[sp().g].s], [46, 11, 19]]]
   .map(([q, o, v]) => ({q, o:o(), v, mine:null, open:true, wand:true, ticks:0}));
-S.chat.push(['?', 0, '14:51'], ['?', 1, '14:52']); R.pollIv = setInterval(pollTick, 1200);
+S.chat.push(['?', 0, '14:51']); R.pollIv = setInterval(pollTick, 1200);
 const P = {live:148, games:23, km:1836.4, grounds:31, goals:71, weeks:[24.0,0,68.2,12.4,36.8,92.5,0,15.3,48.0,12.4,80.1,24.4]};
 const hangVisits = () => 7 + (S.mine ? 1 : 0);
 const checkedIn = () => (R.st !== 'idle' && R.via !== 'fern') || !!S.mine;
@@ -6086,7 +6086,7 @@ document.addEventListener('click', e => {
   else if (a === 'pu-tip'){ const v = id => Math.max(0, Math.min(199, parseInt($(id).value, 10) || 0)), h = v('#pu-h'), g = v('#pu-g');
     if (sp().mid === 'm1') S.tip = [h, g]; else S.tips[sp().mid] = [h, g]; render(); toast(`Tipp ${h}:${g} gespeichert`); }
   else if (a === 'pq'){ const k = b.dataset.k; S.pq[k] = true; S.pqNo[k] = false; if (k === 'sds') S.sdsOn = true; render(); toast(`An ${fansSvf()} Zuschauer gesendet`); }
-  else if (a === 'vote'){ S.vote = +b.dataset.i; render(); toast(`Stimme für ${sdsList()[S.vote][0]} abgegeben`); }
+  else if (a === 'vote'){ S.vote = +b.dataset.i; S.luOpen.sds = true; render(); toast(`Stimme für ${sdsList()[S.vote][0]} abgegeben`); }
   else if (a === 'ev'){
     const id = b.dataset.id, k = b.dataset.k; S.evt[id] = S.evt[id] === k ? null : k; keepRender();
     if (S.evt[id] === 'go') toast('Du bist dabei');
@@ -6198,7 +6198,7 @@ document.addEventListener('click', e => {
     S.chat.push(['?', S.polls.length - 1, new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'})]);
     clearInterval(R.pollIv); R.pollIv = setInterval(pollTick, 1200); render(); toast('Umfrage läuft im Platz-Chat'); }
   else if (a === 'poll-end'){ S.polls.slice(-1)[0].open = false; render(); toast('Umfrage beendet. Alle sehen jetzt das Ergebnis.'); }
-  else if (a === 'poll-v'){ const P = S.polls[+b.dataset.p]; if (!P.open || P.mine != null || !checkedIn()) return; P.mine = +b.dataset.i; P.v[P.mine]++; keepRender(); toast('Danke für deine Stimme'); }
+  else if (a === 'poll-v'){ const P = S.polls[+b.dataset.p]; if (!P.open || P.mine != null || !checkedIn()) return; P.mine = +b.dataset.i; P.v[P.mine]++; S.luOpen['p' + b.dataset.p] = true; keepRender(); toast('Danke für deine Stimme'); }
   else if (a === 'arena-k'){ S.arenaK = b.dataset.k; render(); }
   else if (a === 'arena-cat'){ const c = b.dataset.c; S.arenaCat = c; S.elf.pick = null; if (c !== 'musik') setSport(c); render(); }
   else if (a === 'tbl-l'){ S.tblL = b.dataset.t; render(); }
@@ -6365,7 +6365,7 @@ document.addEventListener('click', e => {
   else if (a === 'p-ev-go'){ S.postEv = true; location.hash = 'posten'; }
   else if (a === 'p-ev'){ S.postAud = $('#post-aud').value; S.postEv = !S.postEv; keepRender(); if (S.postEv) $('#ev-t').focus(); }
   else if (a === 'p-poll'){ S.postPoll = !S.postPoll; keepRender(); if (S.postPoll) $('#pp-q').focus(); }
-  else if (a === 'pp-v'){ const P = S.posts.find(x => x.id === b.dataset.id).poll; if (P.mine != null) return; P.mine = +b.dataset.i; P.v[P.mine]++; keepRender(); toast('Danke für deine Stimme'); }
+  else if (a === 'pp-v'){ const P = S.posts.find(x => x.id === b.dataset.id).poll; if (P.mine != null) return; P.mine = +b.dataset.i; P.v[P.mine]++; S.luOpen['p' + b.dataset.p] = true; keepRender(); toast('Danke für deine Stimme'); }
   else if (a === 'p-send'){
     const rd = S.postRide, ra = rd && AWAY.find(y => y.id === rd.a), rt = ra ? `${rd.art === 'biete' ? 'Biete Fahrt' : 'Suche Mitfahrt'} zu ${CLUBS[ra.h].s} – ${CLUBS[ra.g].s}, ${ra.d}, ${ra.t} · ${rd.n} ${rd.n === 1 ? 'Platz' : 'Plätze'}${rd.art === 'biete' ? ' frei' : ''}` : '';
     const tk = S.postTkt, x = tk && tktOf(tk), t = [$('#post-text').value.trim(), rt].filter(Boolean).join('\n') || (S.postArena ? S.postArena.txt : '') || (x ? `${tk.art === 'biete' ? 'Gebe' : 'Suche'} ${tk.n} ${tk.n === 1 ? 'Ticket' : 'Tickets'} für ${x.a.n} am ${cDay(x.d)} in ${x.d[1]}.` : '');
