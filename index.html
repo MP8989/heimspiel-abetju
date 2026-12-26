@@ -1294,6 +1294,11 @@ a.ev{text-decoration:none;color:inherit}
 .poll-lk{margin:6px 0 0;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
 .vo-ok.off{color:var(--mute)}
 .kick-go{display:flex;margin:4px auto 0}
+.lu{border-top:1px solid var(--line)}.lu:first-of-type{border-top:0}
+.lu summary{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;list-style:none}.lu summary::-webkit-details-marker{display:none}
+.lu summary b{flex:1;font-size:15px}.lu summary span{font-size:12px;color:var(--mute)}
+.lu summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 3px}.lu[open] summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+.lu-b{padding-bottom:12px}
 .vo-fd{margin:10px 4px 0}.vo-fd>p{margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .lv-r{width:100%;border:0;text-align:left;font:inherit;cursor:pointer}.lv-r.me{box-shadow:inset 0 0 0 2px var(--accent)}
 .nx-k .nx-s.off{background:var(--bg);color:var(--ink)}.lv-sc{color:var(--ink)}.lv-h{margin:12px 4px 0}
@@ -2219,7 +2224,7 @@ const TOPSP = {
   cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
 const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
-const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
+const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015, liga:'Kreisklasse', sp:112, g:31}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019, liga:'A-Klasse', sp:64, g:12}],
   erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, polls:[], pollTpl:'sieg', pollForm:false, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
   foe:{art:'tor', amt:2, cap:100, on:false}, foeCfg:{},
@@ -3383,7 +3388,7 @@ function fdmCard(p){
   </article>`;
 }
 const isGast = c => c === sp().g || c === 'asv';
-const chatOk = m => ['$', '#', '?'].includes(m[0]) || !isGast(m[1]);
+const chatOk = m => m[0] !== '?' && (['$', '#'].includes(m[0]) || !isGast(m[1]));  // Umfragen stehen unter dem Chat
 const msg = m => m[0] === '$' ? donMsg(m) : m[0] === '#' ? clubMsg(m) : m[0] === '?' ? pollMsg(m) : msgT(m);
 const msgT = ([k, club, here, t, time]) => k === 'du'
   ? `<div class="msg me"><div class="bub"><p>${esc(t)}</p><small>${time}${here ? ' · am Platz' : ' · unterwegs'} · ${titel('du')[1]}</small></div></div>`
@@ -3464,10 +3469,14 @@ function liveMore(){
     : S.vote == null ? `<div class="vote">${sdsList().map((p,i) => `<button class="pill" data-act="vote" data-i="${i}"><b>${p[0]}</b><span>${p[1]}</span></button>`).join('')}</div>`
     : `<div class="vote-r">${sdsList().map((p,i) => { const n = p[2] + (S.vote === i ? 1 : 0), pc = Math.round(n / total * 100);
         return `<div class="vr${S.vote === i ? ' me' : ''}"><div class="vr-l"><span>${p[0]}${S.vote === i ? ' · deine Stimme' : ''}</span><b>${pc} %</b></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; }).join('')}</div>`;
-  return `<div class="stack vo-x">${(S.sdsOn && S.vote == null) || S.role === 'admin' ? `<section class="card pad">${admHead('Spieler des Spiels', 'sds')}<h2 class="sec-t">Wer war heute der Beste?</h2>
-      ${S.sdsOn ? `${S.vote == null ? vote : '<p class="note">Du hast schon abgestimmt.</p>'}` : '<p class="note">Noch nicht gestartet.</p>'}</section>` : ''}
+  // Unter dem Chat nur Live-Umfragen, jede eingeklappt; offen bleibt, was der Fan aufgeklappt hat
+  const lu = (k, q, st, body) => `<details class="lu" data-k="${k}"${S.luOpen[k] ? ' open' : ''}><summary><b>${q}</b><span>${st}</span></summary><div class="lu-b">${body}</div></details>`;
+  const L = [...(S.sdsOn ? [lu('sds', 'Wer war heute der Beste?', S.vote == null ? 'läuft' : 'abgestimmt', vote)] : []),
+    ...S.polls.map((P, i) => [P, i]).filter(([P]) => P.open).map(([P, i]) => lu('p' + i, esc(P.q), P.mine != null ? 'abgestimmt' : 'läuft',
+      P.mine == null && ci ? `<div class="poll-o">${P.o.map((o, j) => `<button class="pill" data-act="poll-v" data-p="${i}" data-i="${j}">${esc(o)}</button>`).join('')}</div>` : pollRes(P) + (P.mine == null ? '<p class="note">Abstimmen am Platz</p>' : '')))];
+  return `<div class="stack vo-x">${L.length || S.role === 'admin' ? `<section class="card pad">${admHead('Live-Umfragen', 'sds')}${L.join('') || '<p class="note">Gerade keine Umfrage</p>'}</section>` : ''}
     ${S.role === 'admin' ? `<section class="card pad"><div class="side-h"><h2 class="sec-t">Live-Fragen an Zuschauer</h2>${admCog('geo')}</div><div class="pick-a">${[['sds','Spieler des Spiels'],['tipp','Spieltipp']].map(([k, l]) => `<button class="btn ghost sm" data-act="pq" data-k="${k}"${S.pq[k] ? ' disabled' : ''}>${S.pq[k] ? ic('check',14) + ' ' + l : l + ' senden'}</button>`).join('')}</div></section>` : ''}
-    ${S.role === 'admin' ? `<section class="card pad">${admHead('Leinwand am Platz', 'wand')}</section>` : ''}</div>`;
+</div>`;
 }
 
 
@@ -6404,6 +6413,7 @@ document.addEventListener('click', e => {
     if (aw) setTimeout(() => { S.sheet = {t:'stk', id:aw, neu:true}; render(); }, 450);
   }
 });
+document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.lu')) S.luOpen[e.target.dataset.k] = e.target.open; }, true);
 document.addEventListener('input', e => {
   if (e.target.id === 'live-q'){ S.liveQ = e.target.value; return keepRender(); }
   if (e.target.id !== 'net-q') return;
