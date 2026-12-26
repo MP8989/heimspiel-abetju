@@ -76,6 +76,10 @@ h2,h3{text-wrap:balance}
 .score .res{font:800 32px/1 var(--f-head);font-variant-numeric:tabular-nums;white-space:nowrap;padding-inline:4px}
 .score .res i{font-style:normal;color:var(--mute);margin-inline:3px}
 .score-l{font-size:13px;color:var(--mute);margin-top:6px}
+.sk-i{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.sk-d{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:4px 0}
+.sk-d .lnk{font-weight:700;color:var(--ink)}
+.sk-tor{text-align:center;font-size:12px;opacity:.85;margin-top:4px}
 .stats{display:flex;gap:24px;margin-top:12px;flex-wrap:wrap}
 .stats span{display:block;font-size:13px;color:var(--mute)}
 .stats b{font:700 20px/1.15 var(--f-head);font-variant-numeric:tabular-nums}
@@ -2704,15 +2708,19 @@ function stkSheet(s_){
 }
 // Live gesehene Spiele (Demo): Ergebnis, Tore [Minute, Seite, Spieler], Aufstellung = Stammelf aus AUFST
 const GM = [
-  {id:'g14', h:'svf', g:'tsk', s:[3,1], d:'Sa, 28. Nov.', lg:'Kreisklasse · 18. Spieltag', v:'Sportplatz am Wasen', zu:120, goals:[[18,'h','wenzel'],[34,'g','kraemer'],[47,'g','kraemer'],[90,'h','brandl']]},
+  {id:'g14', h:'svf', g:'tsk', s:[2,2], d:'Sa, 28. Nov.', lg:'Kreisklasse · 18. Spieltag', v:'Sportplatz am Wasen', zu:120, goals:[[18,'h','wenzel'],[34,'g','kraemer'],[47,'g','kraemer'],[90,'h','brandl']]},
   {id:'g12', h:'asv', g:'svf', s:[1,1], d:'So, 15. Nov.', lg:'Kreisklasse · 12. Spieltag', v:'Sportplatz Röllfeld', zu:290, goals:[[23,'h','arslan'],[77,'g','pohl']]},
   {id:'g10', h:'tsk', g:'svf', s:[0,2], d:'So, 1. Nov.', lg:'Kreisklasse · 10. Spieltag', v:'Sportplatz Kirchzell', zu:180, goals:[[40,'g','brandl'],[88,'g','wenzel']]}];
 const clubXI = c => AUFST[TM.find(m => m.h === c || m.g === c).id][c];
 const gmRow = g => `<button class="gm-r" data-act="gm" data-id="${g.id}">${crest(g.h,22)}<b>${g.s[0]}:${g.s[1]}</b>${crest(g.g,22)}<span>${CLUBS[g.h].ab} – ${CLUBS[g.g].ab} · ${g.d}</span></button>`;
+const toreHTML = g => { let a = 0, b = 0;
+  return g.goals.map(([min, side, id]) => { side === 'h' ? a++ : b++; const x = PLD[id];
+    return `<div class="gm-t"><b>${min}'</b>${crest(x.club,20)}<button class="lnk" data-act="pstk" data-id="${id}">${x.n}</button><span>${a}:${b}</span></div>`; }).join(''); };
+// Spieltagskarte im Feed: Datum, Platz, Zuschauer, Torschützen, Spieler des Spiels
+const skInfo = g => `<div class="sk-i"><p class="sk-d">${ic('calendar',15)} ${g.d} · ${g.v} · ${g.zu} Zuschauer</p>${toreHTML(g)}
+  <p class="sk-d">${ic('star',15)} Spieler des Spiels: <button class="lnk" data-act="pstk" data-id="wenzel">${PLD.wenzel.n}</button> · 31 % der Stimmen</p></div>`;
 function gmSheet(s_){
-  const g = GM.find(x => x.id === s_.id); let a = 0, b = 0;
-  const tore = g.goals.map(([min, side, id]) => { side === 'h' ? a++ : b++; const x = PLD[id];
-    return `<div class="gm-t"><b>${min}'</b>${crest(x.club,20)}<button class="lnk" data-act="pstk" data-id="${id}">${x.n}</button><span>${a}:${b}</span></div>`; }).join('');
+  const g = GM.find(x => x.id === s_.id), tore = toreHTML(g);
   const xi = c => { const pl = clubXI(c).map(i => PLD[i]);
     return `<div class="gm-p" style="--c1:${CLUBS[c].c1}"><p class="gm-pn">${crest(c,18)} ${CLUBS[c].s}</p>${['ST','MF','ABW','TW'].map(p => `<div class="gm-l">${pl.filter(x => x.pos === p).map(x => `<button class="gm-s${plGot(x) ? ' got' : ''}" data-act="pstk" data-id="${x.id}" aria-label="${x.n}, Nr. ${x.nr}${plGot(x) ? ', im Album' : ', fehlt im Album'}"><i>${x.nr}</i>${esc(x.n.split(' ').slice(-1)[0])}</button>`).join('')}</div>`).join('')}</div>`; };
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Spielbericht"><div class="grab"></div><h3>Spielbericht</h3>
@@ -3342,8 +3350,9 @@ function skCard(n){
   return `<div class="sk ${cls}" style="--c1:${CLUBS[A.h].c1}" role="img" aria-label="Spieltagskarte ${lab}: ${CLUBS[A.h].s} gegen ${CLUBS[A.g].s} ${A.s[0]} zu ${A.s[1]}, ${A.zu} Zuschauer">
     <div class="sk-top"><span>Spieltagskarte · ${A.lg}</span><b>${lab}</b></div>
     <div class="sk-sc">${crest(A.h,44)}<b>${A.s[0]}:${A.s[1]}</b>${crest(A.g,44)}</div>
+    <div class="sk-tor">Elter 18., Haumer 90. · Götzinger 34., 47.</div>
     <div class="sk-g">${[['Zuschauer', A.zu.toLocaleString('de-DE')], ['Fans eingecheckt', A.ci[0] + ':' + A.ci[1]], ['Dein Check-in', 'Nr. ' + A.nr], ['Tore gesehen', A.tore]].map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>
-    <div class="sk-f">${PEOPLE.du.n} · ${A.besuch}. Besuch am Wasen · Fan-Duell gewonnen</div></div>`;
+    <div class="sk-f">${GM[0].d} · ${PEOPLE.du.n} · ${A.besuch}. Besuch am Wasen</div></div>`;
 }
 const skKey = () => [SKD.h, SKD.g, SKD.lg].join('|');
 const skSave = () => { try { localStorage.setItem('stpmb-sk', JSON.stringify({m:skKey(), sk:S.sk})); } catch (e){} };
@@ -3352,7 +3361,7 @@ function autoPost(){
   const A = S.sk; if (!A || A.st !== 'shared') return '';
   const nx = AUTO_T.slice().reverse().find(t => t[0] > A.n);
   return `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>Gerade eben · Sportplatz am Wasen</span></div></div>
-    <div class="pad">${A.txt ? `<p class="post-txt">${esc(A.txt)}</p>` : ''}${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg + ' · ' + SKD.zu + ' Zuschauer'])}
+    <div class="pad">${A.txt ? `<p class="post-txt">${esc(A.txt)}</p>` : ''}${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg])}${skInfo(GM[0])}
       <p class="sub auto-lv">${nx ? `Noch ${nx[0] - A.n} Applaus bis ${nx[2]}` : 'Gold! Die Karte glänzt jetzt in deinem Album.'} <a href="#album" data-act="sk-alb" style="color:var(--you);font-weight:600">Karte ansehen</a></p></div>
     <div class="kudos pad">${A.likers.length ? `<span class="avs">${A.likers.slice(-3).map(k => av(k,24)).join('')}</span>` : ''}<span>${A.n} Applaus</span></div></article>`;
 }
