@@ -1293,6 +1293,9 @@ a.ev{text-decoration:none;color:inherit}
 .cs-ev li.ch .t{font-weight:700;color:#C2410C}
 .poll-lk{margin:6px 0 0;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
 .vo-ok.off{color:var(--mute)}
+.lv-r{width:100%;border:0;text-align:left;font:inherit;cursor:pointer}.lv-r.me{box-shadow:inset 0 0 0 2px var(--accent)}
+.nx-k .nx-s.off{background:var(--bg);color:var(--ink)}.lv-sc{color:var(--ink)}.lv-h{margin:12px 4px 0}
+.lv-back{display:inline-flex;align-items:center;gap:4px;margin:8px 4px 0;color:var(--you);font-weight:600;font-size:14px}.lv-back svg{transform:rotate(180deg)}
 .vo-zu{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:13px;color:var(--mute)}.vo-zu .avs{display:flex;flex:none}.vo-zu .av{margin-left:-7px;box-shadow:0 0 0 2px var(--card)}.vo-zu .av:first-child{margin-left:0}
 .vo-f{width:100%;justify-content:center;margin-top:8px}
 .vo-a{margin-top:12px}.vo-a>div{flex:1}
@@ -2214,7 +2217,7 @@ const TOPSP = {
   cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
 const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
-const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, push:null, pushNein:false, pq:{}, pqNo:{}, chatF:'alle', role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
+const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, chatF:'heim', role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015, liga:'Kreisklasse', sp:112, g:31}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019, liga:'A-Klasse', sp:64, g:12}],
   erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, polls:[], pollTpl:'sieg', pollForm:false, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
   foe:{art:'tor', amt:2, cap:100, on:false}, foeCfg:{},
@@ -2988,6 +2991,7 @@ const CMTS = [['lena','Was für ein Nachmittag! Block B war heute überragend.',
 function sheetHTML(){
   const s = S.sheet; if (!s) return '';
   if (s.t === 'ev') return evSheet(s);
+  if (s.t === 'bier') return bierSheet();
   if (['k-bingo','k-fc','k-vb','k-elf'].includes(s.t)) return kGameSheet(s);
   if (s.t === 'fclub') return fclubSheet(s);
   if (s.t === 'goal'){
@@ -3379,7 +3383,7 @@ function fdmCard(p){
   </article>`;
 }
 const isGast = c => c === sp().g || c === 'asv';
-const chatOk = m => S.chatF === 'alle' || (['$', '#', '?'].includes(m[0]) ? S.chatF === 'heim' : isGast(m[1]) === (S.chatF === 'gast'));
+const chatOk = m => (['$', '#', '?'].includes(m[0]) ? S.chatF === 'heim' : isGast(m[1]) === (S.chatF === 'gast'));
 const msg = m => m[0] === '$' ? donMsg(m) : m[0] === '#' ? clubMsg(m) : m[0] === '?' ? pollMsg(m) : msgT(m);
 const msgT = ([k, club, here, t, time]) => k === 'du'
   ? `<div class="msg me"><div class="bub"><p>${esc(t)}</p><small>${time}${here ? ' · am Platz' : ' · unterwegs'} · ${titel('du')[1]}</small></div></div>`
@@ -3407,6 +3411,12 @@ function kasseViz(v, pc, s = 96){
     <circle cx="54" cy="25" r="1.8" fill="#1D1E21"/><rect x="32" y="11.5" width="12" height="3" rx="1.5" fill="#1D1E21"/><path d="M11 30c-5 0-6 5-2 6" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/></svg>`;
 }
 const kpc = k => Math.min(1, S.kHave[k] / KASSE_P[k].goal);
+// Bierspende mit Siegprämie: zugesagte 10 € gehen nach dem Abpfiff in die Mannschaftskasse, wenn die eigene Mannschaft gewinnt
+const bierSheet = () => `<div class="sheet" role="dialog" aria-modal="true" aria-label="Bierspende"><div class="grab"></div><h3>Bier für die Mannschaft</h3>
+  <div class="k-row">${kasseViz('glas', kpc('bier'), 72)}<div class="k-tx"><b>${eur(S.kHave.bier)}</b><span>von ${eur(KASSE_P.bier.goal)} · ${S.kBy.bier} Fans</span></div></div>
+  <div class="amts k-amts">${[2,5,10,20].map(n => `<button data-act="bier-give" data-n="${n}">${n} €</button>`).join('')}</div>
+  <div class="tg-row"><div><b>Siegprämie 10 €</b><span>Bei Sieg ${CLUBS[sp().h].s} in die Mannschaftskasse</span></div><button class="tg" role="switch" aria-checked="${!!S.siegP}" data-act="sieg-p" aria-label="Siegprämie 10 Euro"><i></i></button></div>
+  <p class="sub">Im Test wird nichts abgebucht.</p></div>`;
 function kasseCard(){
   if (!S.kasse) return S.role === 'admin' ? `<section class="card pad">${admHead('Spendenaktion', 'kasse')}<p class="note">Gerade keine Sammelaktion.</p></section>` : '';
   const k = S.kasse, P = KASSE_P[k], pc = kpc(k);
@@ -3423,8 +3433,8 @@ function kasseAdmin(){
       <button class="k-opt" data-act="k-set" data-k="" aria-pressed="${!S.kasse}"><span class="k-off">–</span><span><b>Keine Aktion</b><small>Beim Spiel wird nicht gesammelt</small></span></button></div>
     </section>`;
 }
-function kGive(who, n){
-  const k = S.kasse; if (!k) return;
+function kGive(who, n, k = S.kasse){
+  if (!k) return;
   const was = kpc(k), hm = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
   S.kHave[k] += n; S.kBy[k]++;
   S.chat.push(['$', who, n, k, kpc(k), hm]);
@@ -3453,9 +3463,9 @@ const chatScore = () => { const m = matchState(), x = sp(), ch = chanceNow(), L 
   return `<div class="cs-sc">${crest(x.h,28)}<b>${m.h}<i>:</i>${m.g}</b>${crest(x.g,28)}<span>${m.live ? '<span class="pulse"></span>' : ''}${m.st}</span></div>${ch ? chanceBan(ch) : ''}
     ${L.length ? `<ul class="cs-ev">${L.map(levRow).join('')}</ul>${L.some(r => r.by) ? '<span class="bsp">Beispieldaten</span>' : ''}` : ''}`; };
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${fansSvf() + 41} am Platz · ${63 + (checkedIn() ? 0 : 1)} unterwegs`, 'poll')}${chatScore()}
-      <div class="seg s3" role="tablist" aria-label="Chat filtern" style="margin-top:8px">${[['alle','Alle'],['heim', CLUBS[sp().h].ab + '-Fans'],['gast', CLUBS[sp().g].ab + '-Fans']].map(([k, l]) => `<button role="tab" aria-selected="${S.chatF === k}" data-act="chat-f" data-k="${k}">${l}</button>`).join('')}</div>
-      ${(C => `${C.length > 6 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 6} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 6 ? tipMsg() : ''}${(S.chatAll ? C : C.slice(-6)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
-      <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? 'Als Verein an alle am Platz schreiben' : checkedIn() ? 'Nachricht · am Platz' : 'Nachricht · unterwegs'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
+      <div class="seg" role="tablist" aria-label="Chat filtern" style="margin-top:8px">${[['heim', CLUBS[sp().h].ab + '-Fans'],['gast', CLUBS[sp().g].ab + '-Fans']].map(([k, l]) => `<button role="tab" aria-selected="${S.chatF === k}" data-act="chat-f" data-k="${k}">${l}</button>`).join('')}</div>
+      ${(C => `${C.length > 6 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 6} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatF === 'heim' && (S.chatAll || C.length <= 6) ? tipMsg() : ''}${(S.chatAll ? C : C.slice(-6)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
+      ${S.chatF === 'gast' ? '' : `<form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? `Als Verein an die ${CLUBS[sp().h].ab}-Fans schreiben` : checkedIn() ? 'Nachricht · am Platz' : 'Nachricht · unterwegs'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>`}
       </section>`;
 // Live-Seite unten: Spieler des Spiels, Spendenaktion, Leinwand (Admin), Fan-Duell
 function liveMore(){
@@ -3710,7 +3720,7 @@ const TODO = [['Vor dem Spiel', [['heft','Stadionheft hochladen', () => !!S.heft
 const todoOk = ([k,, f]) => !!(S.todo || {})[k] || (f ? f() : false);
 // Start: das nächste Spiel als eine Zeile, führt zur Live-Seite
 const spielKarte = () => { const m = matchState(), x = sp(), st = checkedIn() ? 'Dabei' : fern() ? 'Live' : 'Zum Spiel';
-  return `<a class="card pad nx-k" href="#aufzeichnen"><span class="nx-c">${crest(x.h,30)}${crest(x.g,30)}</span><span class="tx"><b>${CLUBS[x.h].s} – ${CLUBS[x.g].s}</b><small>${m.live ? `<span class="pulse"></span>${m.st} · ${m.h}:${m.g}` : x.time + ' · ' + x.venue}</small></span><b class="nx-s">${st}</b></a>`; };
+  return `<a class="card pad nx-k" href="#aufzeichnen" data-act="live-g" data-i="0"><span class="nx-c">${crest(x.h,30)}${crest(x.g,30)}</span><span class="tx"><b>${CLUBS[x.h].s} – ${CLUBS[x.g].s}</b><small>${m.live ? `<span class="pulse"></span>${m.st} · ${m.h}:${m.g}` : x.time + ' · ' + x.venue}</small></span><b class="nx-s">${st}</b></a>`; };
 function heuteCard(){
   const all = TODO.flatMap(g => g[1]), n = all.filter(todoOk).length;
   return `<section class="card pad"><p class="eyebrow">Heute zu tun · ${n} von ${all.length} erledigt</p><h2 class="sec-t">${CLUBS[sp().h].s} – ${CLUBS[sp().g].s}</h2>
@@ -5689,12 +5699,37 @@ function voCard(){
       <div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div>${open || ci ? zuRow() : ''}
       ${ci ? `<p class="vo-ok">${ic('check',18)} Du bist dabei · ${m.live || m.st === 'Abpfiff' ? (m.live ? '<span class="pulse"></span>' : '') + m.st : cd}</p>`
         : fern() ? `<p class="vo-ok off">${ic('pin',18)} Unterwegs · ${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
-        : `<p class="vo-ok off">${ic('clock',18)} ${hm2m(NOW_HM) - hm2m(t) > 150 ? 'Vorbei' : cd}</p>${open ? `<button class="pill vo-f" data-act="ci-fern">${ic('comment',16)} Live verfolgen</button>` : ''}`}</div>`;
+        : `<p class="vo-ok off">${ic('clock',18)} ${hm2m(NOW_HM) - hm2m(t) > 150 ? 'Vorbei' : cd}</p>`}</div>`;
   return `<div class="vo-m"><section class="card pad">${box}
-    <div class="gbtns">${ortBtn(sp().venue, 'Platz-Steckbrief')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button>${admCog('geo')}</div></section></div>`;
+    <div class="gbtns">${ortBtn(sp().venue, 'Platz-Steckbrief')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="bier">${kasseViz('glas', kpc('bier'), 20)} Bierspende</button>${admCog('geo')}</div></section></div>`;
 }
+// Live: heutiger Spieltag der Liga deiner Mannschaft, beim Zuschauen die Liga dieses Spiels (Demo: beides Kreisklasse)
+// ponytail: Spielplan des Tages fest; fremde Spiele laufen nach Uhrzeit mit Endständen aus lgRes0, bis echte Liveticker angebunden sind
+const LIVE_MD = [['svf','asv'], ['tsk','mb2','14:00'], ['mb5','fu1','14:30'], ['fu3','mb1','15:00'], ['fu4','fu5','15:00'], ['mb6','fu2','14:00'], ['mb4','fu6','14:30'], ['djk','mb3','15:30']];
+const ortOf = k => 'Sportplatz ' + CLUBS[k].n.split(' ').pop().split('/')[0].replace(/\u200b/g, '');
+const liveG = i => { if (!i) return sp(); const [h, g, t] = LIVE_MD[i], min = Math.min(90, hm2m(NOW_HM) + Math.floor((Date.now() - T0) / 60000) - hm2m(t)), r = lgRes0('fussball', 19, h, g);
+  return {h, g, t, venue:ortOf(h), lg:'Kreisklasse', n:'Fußball', min, s:min > 0 ? r.map(x => Math.floor(x * min / 90)) : null}; };
+const liveRow = i => { const x = liveG(i), own = !i, m = own ? matchState() : null, t = own ? x.time.split(' · ')[1] : x.t;
+  const st = own ? (checkedIn() ? 'Dabei' : fern() ? 'Live' : t) : x.s ? (x.min >= 90 ? 'Ende' : x.min + "'") : t, on = own ? R.st !== 'idle' : !!x.s;
+  const sc = own ? (R.st !== 'idle' ? `${m.h}:${m.g}` : '') : x.s ? x.s.join(':') : '';
+  return `<button class="card pad nx-k lv-r${own ? ' me' : ''}" data-act="live-g" data-i="${i}"><span class="nx-c">${crest(x.h,30)}${crest(x.g,30)}</span><span class="tx"><b>${CLUBS[x.h].s} – ${CLUBS[x.g].s}</b><small>${sc ? `<b class="lv-sc">${sc}</b> · ` : ''}${x.venue}</small></span><b class="nx-s${on ? '' : ' off'}">${st}</b></button>`; };
+function liveList(){
+  const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q);
+  const L = LIVE_MD.map((_, i) => i).filter(i => !q || has(LIVE_MD[i][0]) || has(LIVE_MD[i][1]));
+  const ohne = q ? Object.keys(CLUBS).filter(k => has(k) && !LIVE_MD.some(x => x[0] === k || x[1] === k)) : [];
+  return `<section class="card pad"><label class="inbox-s">${ic('search',18)}<input id="live-q" type="search" placeholder="Mannschaft suchen" value="${esc(S.liveQ || '')}" autocomplete="off" aria-label="Mannschaft suchen"></label></section>
+    <p class="eyebrow lv-h">${checkedIn() ? 'Du schaust zu · ' : ''}${sp().lg} · 19. Spieltag · Heute</p>
+    <div class="stack">${L.map(liveRow).join('')}${ohne.map(k => `<div class="card pad nx-k"><span class="nx-c">${crest(k,30)}</span><span class="tx"><b>${CLUBS[k].n}</b><small>Heute kein Spiel</small></span></div>`).join('')}${L.length || ohne.length ? '' : '<p class="note">Keine Treffer</p>'}</div>`;
+}
+const liveBack = () => `<button class="lnk lv-back" data-act="live-g" data-i="">${ic('chev',16)} Spieltag</button>`;
+const otherCard = x => { const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`;
+  return `<div class="vo-m"><section class="card pad"><div class="vo-b"><p class="vo-i"><b>${x.n} · ${x.lg} · ${x.t}</b><span>${ic('pin',15)} ${x.venue}</span></p>
+    <div class="score">${tm(x.h)}<div class="res">${x.s ? `${x.s[0]}<i>:</i>${x.s[1]}` : '<small>gegen</small>'}</div>${tm(x.g)}</div>
+    <p class="vo-ok off">${x.s ? (x.min >= 90 ? 'Abpfiff' : `<span class="pulse"></span>${x.min}'`) : `${ic('clock',18)} Anpfiff ${x.t} Uhr`}</p></div></section></div>`; };
 function recScreen(){
-  const top = voCard(), chat = `<div class="vo-chat">${chatCard()}</div>`, more = R.st === 'save' && !fern() ? '' : liveMore();
+  if (S.liveG == null) return liveList();
+  if (S.liveG > 0) return liveBack() + otherCard(liveG(S.liveG));
+  const top = liveBack() + voCard(), chat = `<div class="vo-chat">${chatCard()}</div>`, more = R.st === 'save' && !fern() ? '' : liveMore();
   if (R.st === 'idle') return top + chat + more;
   if (fern()) return top + chat + (R.st === 'save' ? '<div class="rec-panel pad"><button class="btn ghost" data-act="discard">Schließen</button></div>' : '') + more;
   if (R.st === 'live') return top + `<div class="rec-panel pad">
@@ -5780,7 +5815,7 @@ function applyClubC(){
 function liveBarHTML(){
   if (R.st !== 'live' || ['aufzeichnen','spiel'].includes(current())) return '';
   const x = sp(), L = S.ld && S.ld.st !== 'wait' ? S.ld : null, q = L && ldWaiting(), [a, b] = L ? ldScore() : [0, 0], ch = chanceNow();
-  return `<a class="lbar${q || ch ? ' ask' : ''}" href="#aufzeichnen"><span class="lb-dot" aria-hidden="true"></span><span class="lb-s">${crest(x.h,20)}<b>${R.h}:${R.g}</b>${crest(x.g,20)}</span>
+  return `<a class="lbar${q || ch ? ' ask' : ''}" href="#aufzeichnen" data-act="live-g" data-i="0"><span class="lb-dot" aria-hidden="true"></span><span class="lb-s">${crest(x.h,20)}<b>${R.h}:${R.g}</b>${crest(x.g,20)}</span>
     <span class="lb-m">${x.clock(R.min)}</span>${ch ? `<span class="lb-d">${ic('flame',14)} Riesenchance ${CLUBS[ch.side === 'h' ? x.h : x.g].ab}</span>` : L ? `<span class="lb-d">${q ? 'Live-Duell: Frage offen' : `Live-Duell ${a}:${b}`}</span>` : `<span class="lb-d">${CLUBS[x.h].ab} gegen ${CLUBS[x.g].ab}</span>`}${ic('chev',16)}</a>`;
 }
 function updLiveBar(){ const h = liveBarHTML(), el = $('#lbar'); if (el.innerHTML !== h) el.innerHTML = h; document.body.classList.toggle('has-lb', !!h); }
@@ -5814,7 +5849,7 @@ function tick(){
   if (R.min >= 90){ R.min = 90; R.ev.push([90,'Abpfiff']); stopRec(); return; }
   if (['aufzeichnen','spiel'].includes(current())) keepRender(); else updLiveBar();
 }
-function stopRec(){ clearInterval(R.iv); R.iv = null; R.st = 'save'; if (S.ld && S.ld.st !== 'done'){ if (S.ld.st === 'run') ldEnd(); else S.ld = null; } if (['aufzeichnen','spiel'].includes(current())) keepRender(); updLiveBar(); }
+function stopRec(){ clearInterval(R.iv); R.iv = null; R.st = 'save'; if (S.siegP && R.h > R.g){ S.siegP = false; kGive('du', 10, 'kasse'); setTimeout(() => toast('Sieg! Deine 10 € gehen in die Mannschaftskasse'), 400); } if (S.ld && S.ld.st !== 'done'){ if (S.ld.st === 'run') ldEnd(); else S.ld = null; } if (['aufzeichnen','spiel'].includes(current())) keepRender(); updLiveBar(); }
 // Neu zeichnen, ohne dass halb getippte Eingaben verloren gehen
 function keepRender(){
   const a = document.activeElement, id = a && a.id, v = a && a.value, ss = a && a.selectionStart;
@@ -6014,7 +6049,6 @@ document.addEventListener('click', e => {
   else if (a === 'filter'){ S.filter = b.dataset.f; render(); }
   else if (a === 'join'){ S.joined[b.dataset.id] = !S.joined[b.dataset.id]; render(); if (S.joined[b.dataset.id]) toast('Du bist dabei'); }
   else if (a === 'tips') toast('Kommt bald');
-  else if (a === 'ci-fern'){ S.sheet = null; ciStart('fern'); }
   else if (a === 'geo-sim'){ S.geo.sim = b.dataset.k || null; S.pushNein = false; keepRender(); askCi(); }
   else if (a === 'kick'){ R.kick = true; R.ev.push(['0', 'Anpfiff, gemeldet von dir']); R.iv = setInterval(tick, 333); render(); toast('Anpfiff gemeldet. Die Spielminute läuft.'); }
   else if (a === 'evrep'){ S.sheet = {t:'ev', id:b.dataset.k + R.min, k:b.dataset.k, side:'h', min:R.min}; render(); }
@@ -6046,6 +6080,10 @@ document.addEventListener('click', e => {
     const h = Math.max(0, Math.min(199, parseInt($('#tip-h').value, 10) || 0)), g = Math.max(0, Math.min(199, parseInt($('#tip-g').value, 10) || 0));
     if (sp().mid === 'm1') S.tip = [h, g]; else S.tips[sp().mid] = [h, g]; keepRender(); toast(`Tipp ${h}:${g} gespeichert`);
   }
+  else if (a === 'bier'){ S.sheet = {t:'bier'}; render(); }
+  else if (a === 'bier-give'){ const n = +b.dataset.n; kGive('du', n, 'bier'); S.sheet = null; render(); toast(`Danke für ${n} €! Prost an die Mannschaft.`); }
+  else if (a === 'sieg-p'){ S.siegP = !S.siegP; render(); toast(S.siegP ? `Zugesagt: 10 € bei Sieg ${CLUBS[sp().h].s}` : 'Siegprämie zurückgenommen'); }
+  else if (a === 'live-g'){ S.liveG = b.dataset.i === '' ? null : +b.dataset.i; if (current() !== 'aufzeichnen') location.hash = 'aufzeichnen'; else { render(); scrollTo(0, 0); } }
   else if (a === 'pu-ja'){ S.push = null; ciStart('platz', true); }
   else if (a === 'pu-nein'){ S.push = null; S.pushNein = true; render(); }
   else if (a === 'pu-no'){ S.pqNo[b.dataset.k] = true; render(); }
@@ -6381,6 +6419,7 @@ document.addEventListener('click', e => {
   }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'live-q'){ S.liveQ = e.target.value; return keepRender(); }
   if (e.target.id !== 'net-q') return;
   S.netQ = e.target.value; keepRender();
 });
@@ -6452,7 +6491,7 @@ document.addEventListener('submit', e => {
   setTimeout(() => { S.chat.push([...r, hm]); if (current() === 'spiel') keepRender(); }, 1400);
 });
 CSUG().filter(x => S.auto[x.k] && !CHAT_ONLY.includes(x.k)).forEach(x => csToChat(x, '14:30')); const tm = m => m[0] === '$' ? m[5] : m[0] === '#' ? m[3] : m[0] === '?' ? m[2] : m[4]; S.chat.sort((a, b) => tm(a).localeCompare(tm(b)));
-window.addEventListener('hashchange', () => { S.sheet = null; const m = $('#main'); m.classList.add('enter'); render(); window.scrollTo(0,0); setTimeout(() => m.classList.remove('enter'), 320); });
+window.addEventListener('hashchange', () => { S.sheet = null; if (current() !== 'aufzeichnen') S.liveG = null; const m = $('#main'); m.classList.add('enter'); render(); window.scrollTo(0,0); setTimeout(() => m.classList.remove('enter'), 320); });
 render();
 setTimeout(siegGruss, 700);
 </script>
