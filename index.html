@@ -3625,7 +3625,7 @@ function clubScreen(){
   const day = m => m.l.split(' · ')[1], fol = A ? A.fans : ABT.reduce((n, x) => n + x.fans, 0);
   const helf = !A || A.s === 'fussball';
   const frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f);
-  const CT = [['spiele','Spiele'], ...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : 'spiele';
+  const CT = [...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : CT[0][0];
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
       <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg} · Abteilung seit ${A.since}` : 'Sportverein · gegründet 1920'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
