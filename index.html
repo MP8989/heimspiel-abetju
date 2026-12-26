@@ -2235,7 +2235,7 @@ const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, po
     ['tobi','svf',true,'Fan-Duell steht 96 zu 41. Das holt ihr heute nicht mehr auf!','14:48'],
     ['flo','asv',false,'Abwarten. Am Ende zählt das Ergebnis, nicht die Zahl der Bratwürste.','14:49'],
     ['$','lena',5,'bier',.57,'14:50']
-  ], csug:{}, csTxt:{}, csEdit:null, csChat:{}, wandI:0, csDest:{tipps:{feed:1, social:1, wand:1, chat:1}, tor:{feed:1, social:1, wand:1, chat:1}, foto:{feed:1, social:1, wand:1}, sds:{feed:1, social:1, wand:1, chat:1}, duell:{wand:1, chat:1}, kasse:{wand:1, chat:1}}, kasse:'bier', kHave:{bier:34, kasse:120, jugend:40}, kBy:{bier:7, kasse:18, jugend:6}, kGives:0};
+  ], csug:{}, csTxt:{}, csEdit:null, csChat:{}, wandI:0, csDest:{tipps:{feed:1, social:1, wand:1, chat:1}, tor:{feed:1, social:1, wand:1, chat:1}, foto:{feed:1, social:1, wand:1}, sds:{feed:1, social:1, wand:1, chat:1}, duell:{wand:1, chat:1}, kasse:{wand:1, chat:1}}, kasse:'kasse', kHave:{bier:34, kasse:120, jugend:40}, kBy:{bier:7, kasse:18, jugend:6}, kGives:0};
 try { const x = JSON.parse(localStorage.getItem('stpmb-duel')); if (x){ S.dBil = x.bil; S.nxW = x.nxW; S.duelN = Math.max(S.duelN, x.n); x.done.forEach(d => { const i = S.duels.findIndex(y => y.id === d.id); if (i >= 0) S.duels[i] = d; else S.duels.push(d); }); } } catch (e){}
 const REPLIES = [['flo','asv',false,'Mal sehen, ob ihr nach dem Spiel auch noch so laut seid.'],['lena','svf',true,'Genau so! Komm rüber zu Block B.'],['sven','asv',false,'Bus ist angekommen. Jetzt wird das Duell spannend.']];
 const PLAYERS = [['Elter','Sturm, Nr. 9',31],['Haumer','Mittelfeld, Nr. 10',18],['Bohn','Abwehr, Nr. 4',12],['Zöller','Tor, Nr. 1',9]];
@@ -3429,7 +3429,7 @@ function kasseCard(){
 function kasseAdmin(){
   return `<section class="card pad"><p class="eyebrow">Spendenaktion beim Spiel</p><h2 class="sec-t">Wofür sammelt ihr beim Heimspiel?</h2>
     
-    <div class="k-pre">${Object.entries(KASSE_P).map(([k, x]) => `<button class="k-opt" data-act="k-set" data-k="${k}" aria-pressed="${S.kasse === k}">${kasseViz(x.v, kpc(k), 40)}<span><b>${x.t}</b><small>Ziel ${eur(x.goal)} · ${eur(S.kHave[k])} gesammelt</small></span></button>`).join('')}
+    <div class="k-pre">${Object.entries(KASSE_P).filter(([k]) => k !== 'bier').map(([k, x]) => `<button class="k-opt" data-act="k-set" data-k="${k}" aria-pressed="${S.kasse === k}">${kasseViz(x.v, kpc(k), 40)}<span><b>${x.t}</b><small>Ziel ${eur(x.goal)} · ${eur(S.kHave[k])} gesammelt</small></span></button>`).join('')}
       <button class="k-opt" data-act="k-set" data-k="" aria-pressed="${!S.kasse}"><span class="k-off">–</span><span><b>Keine Aktion</b><small>Beim Spiel wird nicht gesammelt</small></span></button></div>
     </section>`;
 }
