@@ -2672,13 +2672,7 @@ const ALB = [
     ['Sportplatz am Wasen','svf','sonntag',14,0.4], ['Sportplatz Kirchzell','tsk','regen',2,24.5], ['Sportplatz Röllfeld','asv','flutlicht',3,10.2], ['Sportplatz Soden','djk','auswaerts',1,19.0],
     ['Sportplatz Eschau',null,'sonntag',1,5.1], ['Sportplatz Mechenhard',null,'regen',1,8.9], ['Sportplatz Eichelsbach',null,'auswaerts',2,6.3], ['Sportplatz Wörth',null,'sonntag',1,12.4],
     ['Sportplatz Miltenberg',null,'fanblock',1,14.2], ['Sportplatz Großwallstadt',null,'flutlicht',1,17.6], ['Sportplatz Kleinwallstadt',null,'auswaerts',1,15.8], ['Sportplatz Weibersbrunn',null,'sonntag',1,16.1],
-    ['Sportplatz Altenbuch',null,'regen',1,20.3], ['Sportplatz Eisenbach',null,'sonntag',1,19.7], ['Sportplatz Obernau',null,'flutlicht',0,22.4], ['Sportplatz Wintersbach',null,'sonntag',0,21.8]]},
-  {id:'glitzer', g:true, n:'Glitzer', d:'Seltene Sticker für besondere Momente. Es gibt sie nur, wenn du genau dann eingecheckt bist.', prize:'ein goldener Rahmen für dein Profilbild', st:[
-    ['Flutlicht','flutlicht',1,'Ein Spiel unter Flutlicht'], ['Regenschlacht','regen',1,'Bei Dauerregen eingecheckt'], ['Schneespiel','regen',1,'Ein Spiel bei Schnee'], ['Derby','fanblock',1,'Ein Derby gegen den Nachbarort'],
-    ['Fanbus','bus',1,'Mit dem Fanbus auswärts'], ['Pokalabend','flutlicht',0,'Ein Pokalspiel live sehen'], ['Aufstieg','feier',0,'Beim Aufstieg dabei sein']]},
-  {id:'hang', n:'Wasenbräu-Tour', sp:'Wasenbräu', d:'Fünf Plätze, an denen Wasenbräu ausgeschenkt wird.', prize:'ein Kasten Wasenbräu nach Wahl, auch alkoholfrei', st:[
-    ['Sportplatz am Wasen','svf','fanblock',1,0.4], ['Sportplatz Kirchzell','tsk','sonntag',1,24.5], ['Sportplatz Röllfeld','asv','flutlicht',1,10.2], ['Sportplatz Eschau',null,'sonntag',1,5.1],
-    ['Sportplatz Obernau',null,'flutlicht',0,22.4]]}];
+    ['Sportplatz Altenbuch',null,'regen',1,20.3], ['Sportplatz Eisenbach',null,'sonntag',1,19.7], ['Sportplatz Obernau',null,'flutlicht',0,22.4], ['Sportplatz Wintersbach',null,'sonntag',0,21.8]]}];
 const STK = {};
 { let no = 0; ALB.forEach(pg => { pg.st = pg.st.map((a, i) => {
   const x = pg.g ? {n:a[0], sc:a[1], v:a[2], c:a[3], g:true} : {n:a[0], k:a[1], sc:a[2], v:a[3], km:a[4]};
@@ -2704,7 +2698,7 @@ function stkSheet(s_){
     ${(gs => gs.length ? `<p class="eyebrow" style="margin-top:14px">Hier live gesehen · ${gs.length} ${gs.length === 1 ? 'Spiel' : 'Spiele'}</p>${gs.map(gmRow).join('')}` : '')(x.g ? [] : GM.filter(g => g.v === x.n))}
     ${x.n === 'Sportplatz am Wasen' && S.sk && S.sk.st === 'shared' ? `<p class="eyebrow" style="margin-top:14px">Deine Spieltagskarte · ${autoTier(S.sk.n)[2]}</p>${skCard(S.sk.n)}` : ''}
     ${x.g ? '' : `<div class="gbtns" style="justify-content:center">${ortBtn(x.n, 'Steckbrief: Anfahrt, Parken, Kiosk')}</div>`}
-    ${s_.neu && S.lastPl ? `<p class="note">Dazu ${S.lastPl.n} Spieler-Sticker${S.lastPl.neu ? `, ${S.lastPl.neu} davon neu` : ''}. <button class="lnk" style="color:var(--you);font-weight:700" data-act="alb-spieler">Ansehen</button></p>` : ''}</div>`;
+    </div>`;
 }
 // Live gesehene Spiele (Demo): Ergebnis, Tore [Minute, Seite, Spieler], Aufstellung = Stammelf aus AUFST
 const GM = [
@@ -2911,18 +2905,17 @@ function fotoAlb(konz){
 const albumScreen = () => `<div class="stack"><section class="card pad"><div class="seg" role="tablist" aria-label="Album" style="margin-top:0">${[['sticker','Sticker'],['fotos','Fotos']].map(([k, l]) => `<button role="tab" aria-selected="${S.albTab === k}" data-act="alb-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
   ${S.albTab === 'fotos' ? fotoAlb() : stickerAlbum()}</div>`;
 function stickerAlbum(){
-  const all = Object.values(STK), got = all.filter(vis).length, pg = ALB.find(x => x.id === S.albPage), pgot = pg ? pg.st.filter(vis).length : 0;
-  const nT = t => all.filter(x => tierOf(x) === t && vis(x)).length, glz = ALB.find(x => x.g).st;
+  const all = Object.values(STK), got = all.filter(vis).length, pg = ALB[0], pgot = pg.st.filter(vis).length;
+  const nT = t => all.filter(x => tierOf(x) === t && vis(x)).length;
   return `<div class="stack">
     <section class="card pad"><p class="eyebrow">Stadion-Album Spessart · Saison 2026/27</p><h2 class="sec-t">${got} von ${all.length} Stickern</h2>
       <div class="bar"><i style="width:${Math.round(got / all.length * 100)}%"></i></div>
-      <div class="elf-tot"><div><span>Silber</span><b>${nT('silber')}</b><span>ab 5 Besuchen</span></div><div><span>Gold</span><b>${nT('gold')}</b><span>ab 20 Besuchen</span></div><div><span>Glitzer</span><b>${glz.filter(vis).length}</b><span>von ${glz.length}</span></div></div>
+      <div class="elf-tot"><div><span>Silber</span><b>${nT('silber')}</b><span>ab 5 Besuchen</span></div><div><span>Gold</span><b>${nT('gold')}</b><span>ab 20 Besuchen</span></div></div>
       </section>
-    <div class="sportbar" role="group" aria-label="Albumseite wählen">${ALB.map(x => `<button class="chip" data-act="alb-pg" data-id="${x.id}" aria-pressed="${S.albPage === x.id}">${x.g ? ic('star',14) : ''}${x.n} ${x.st.filter(vis).length}/${x.st.length}</button>`).join('')}<button class="chip" data-act="alb-pg" data-id="spieler" aria-pressed="${S.albPage === 'spieler'}">${ic('shield',14)}Vereine ${PL_CLUBS.filter(clubSeen).length}/${PL_CLUBS.length}</button></div>
-    ${pg ? `<section class="card pad"><h2 class="sec-t">${pg.n}</h2><p class="sub">${pg.d}</p>
+    ${`<section class="card pad"><h2 class="sec-t">${pg.n}</h2><p class="sub">${pg.d}</p>
       ${pg.sp ? `<div class="ad" style="margin-top:12px"><span class="logo">H</span><div><small>PRÄSENTIERT VON ${pg.sp.toUpperCase()}</small><p>Wer alle fünf Plätze schafft, holt sich die Belohnung am Ausschank.</p></div></div>` : ''}
       <div class="alb-grid">${pg.st.map(x => stkHTML(x)).join('')}</div>
-      <p class="note">${pgot === pg.st.length ? `Seite voll! Deine Belohnung: ${pg.prize}.` : `${pgot} von ${pg.st.length} eingeklebt. Für die volle Seite gibt es ${pg.prize}.`}</p></section>` : plSection()}
+      <p class="note">${pgot === pg.st.length ? `Seite voll! Deine Belohnung: ${pg.prize}.` : `${pgot} von ${pg.st.length} eingeklebt. Für die volle Seite gibt es ${pg.prize}.`}</p></section>`}
   </div>`;
 }
 /* ---------- Saison-Rückblick ---------- */
@@ -4299,9 +4292,9 @@ const FC = {sport:[['Anpfiff', 'ball'], ['Deine Kurve', 'users'], ['Bratwurst in
   konz:[['Ticket oder Bändchen', 'ticket'], ['Die Vorband', 'music'], ['Lichtermeer', 'star'], ['Die Bühne von deinem Platz', 'pin'], ['Mit deinen Leuten', 'users']]};
 function fcCard(kind, id, aktiv, wann){
   const done = S.fc[id] || [], L = FC[kind], all = done.length === L.length;
-  return `<section class="card pad"><p class="eyebrow">Foto-Challenge · ${done.length} von ${L.length}</p><h2 class="sec-t">${all ? 'Geschafft! Glitzer-Sticker „Fotograf“' : `Fünf Motive, ${kind === 'konz' ? 'ein Abend' : 'ein Spiel'}`}</h2>
+  return `<section class="card pad"><p class="eyebrow">Foto-Challenge · ${done.length} von ${L.length}</p><h2 class="sec-t">${all ? 'Geschafft! Alle fünf Motive' : `Fünf Motive, ${kind === 'konz' ? 'ein Abend' : 'ein Spiel'}`}</h2>
     <div class="fc-g">${L.map(([t, i], j) => { const on = done.includes(j); return `<button class="fc-t${on ? ' on' : ''}" data-act="fc" data-id="${id}" data-j="${j}" data-k="${kind}" aria-pressed="${on}"${aktiv ? '' : ' aria-disabled="true"'}>${ic(on ? 'check' : 'camera',18)}<span>${t}</span></button>`; }).join('')}</div>
-    <p class="note">${aktiv ? 'Motiv antippen, Foto machen.' : wann} Wer alle fünf schafft, bekommt den Glitzer-Sticker „Fotograf“.</p></section>`;
+    <p class="note">${aktiv ? 'Motiv antippen, Foto machen.' : wann}</p></section>`;
 }
 // ---------- Konzertabend: Zeitplan, Vorglühen, Heimweg ----------
 const VORBAND = ['Nachtschicht Kollektiv', 'Die Spätzünder', 'Frankenwind', 'Lena und die Laternen'];
@@ -4363,7 +4356,7 @@ const bingoL = id => BINGO.map(t => ({t, r:hsh(id + t)})).sort((p, q) => p.r - q
 const bingoWon = id => B_LINES.some(l => l.every(i => (S.bingo[id] || []).includes(i)));
 function bingoCard(ak, d, aktiv, wann){
   const id = 'b-' + ak + d[0], L = bingoL(id), on = S.bingo[id] || [], won = bingoWon(id);
-  return `<section class="card pad"><p class="eyebrow">Konzert-Bingo · ${on.length} von 9</p><h2 class="sec-t">${won ? 'Bingo! Glitzer-Sticker „Bingo“ und 10 Punkte' : 'Drei in einer Reihe, dann Bingo'}</h2>
+  return `<section class="card pad"><p class="eyebrow">Konzert-Bingo · ${on.length} von 9</p><h2 class="sec-t">${won ? 'Bingo! 10 Punkte' : 'Drei in einer Reihe, dann Bingo'}</h2>
     <div class="bingo">${L.map((t, j) => { const x = on.includes(j); return `<button class="${x ? 'on' : ''}" data-act="bingo" data-id="${id}" data-j="${j}" aria-pressed="${x}"${aktiv ? '' : ' aria-disabled="true"'}>${x ? ic('check',16) : ''}<span>${t}</span></button>`; }).join('')}</div>
     </section>`;
 }
@@ -5568,8 +5561,8 @@ function arenaErf(){
   const e = big() && me('elf'); if (e && e.rank <= 3) L.push({id:'elf-rank', i:'users', cat:topSpiel(), c:'#2F855A', big:`${e.rank}.`, bigS:`von ${fr('elf')} unter Freunden`, t:`Platz ${e.rank} im ${topSpiel()}`, d:`${s_.elf[1]} Punkte am 18. Spieltag`, txt:`Meine ${topName()} läuft: Platz ${e.rank} unter Freunden, ${s_.elf[1]} Punkte am Spieltag.`});
   S.duels.filter(d => d.st === 'done' && d.res[0] > d.res[1]).forEach(d => L.push({id:'duel-' + d.id, i:'duel', cat:'Duell', c:'#B3202A', big:`${d.res[0]}:${d.res[1]}`, bigS:`gegen ${first(d.who)}`, t:`Duell gegen ${first(d.who)} gewonnen`, d:`${d.res[0]}:${d.res[1]}${d.kind === 'nx' ? ' · Abzeichen „Hellseher“' : ''}`, txt:`${d.res[0]}:${d.res[1]} im Duell gegen ${first(d.who)} gewonnen. Revanche?`}));
   if (S.ld && S.ld.st === 'done'){ const [a, b] = ldScore(); if (a > b) L.push({id:'ld', i:'duel', cat:'Live-Duell', c:'#C2410C', big:`${a}:${b}`, bigS:`gegen ${first(S.ld.who)}`, t:`Live-Duell gegen ${first(S.ld.who)} gewonnen`, d:`${a}:${b} am Platz`, txt:`Live-Duell am Platz gegen ${first(S.ld.who)}: ${a}:${b} gewonnen.`}); }
-  Object.entries(S.fc).filter(([, v]) => v.length === 5).forEach(([id]) => L.push({id:'fc-' + id, i:'camera', cat:'Foto-Challenge', c:'#2B6CB0', big:'5/5', bigS:'Motive im Kasten', t:'Foto-Challenge geschafft', d:'alle fünf Motive · Glitzer-Sticker „Fotograf“', txt:'Alle fünf Motive der Foto-Challenge geschafft. Der Glitzer-Sticker „Fotograf“ klebt im Album.'}));
-  Object.keys(S.bingo).filter(bingoWon).forEach(id => L.push({id:'bingo-' + id, i:'list', cat:'Konzert-Bingo', c:'#6D3FC0', big:'Bingo!', bigS:'drei in einer Reihe', t:'Konzert-Bingo geschafft', d:'drei in einer Reihe · Glitzer-Sticker „Bingo“', txt:'Bingo beim Konzert! Drei in einer Reihe.'}));
+  Object.entries(S.fc).filter(([, v]) => v.length === 5).forEach(([id]) => L.push({id:'fc-' + id, i:'camera', cat:'Foto-Challenge', c:'#2B6CB0', big:'5/5', bigS:'Motive im Kasten', t:'Foto-Challenge geschafft', d:'alle fünf Motive', txt:'Alle fünf Motive der Foto-Challenge geschafft.'}));
+  Object.keys(S.bingo).filter(bingoWon).forEach(id => L.push({id:'bingo-' + id, i:'list', cat:'Konzert-Bingo', c:'#6D3FC0', big:'Bingo!', bigS:'drei in einer Reihe', t:'Konzert-Bingo geschafft', d:'drei in einer Reihe', txt:'Bingo beim Konzert! Drei in einer Reihe.'}));
   if (kElfN() === 11) L.push({id:'kelf', i:'users', cat:'Konzert-Top-Elf', c:'#7E3AA8', big:'11/11', bigS:`${kElfPts()} Punkte`, t:'Konzert-Top-Elf komplett', d:`11 Musiker · ${kElfPts()} Punkte`, txt:`Meine Konzert-Top-Elf steht: 11 Musiker, ${kElfPts()} Punkte.`});
   const x = tourX('svf'); if (x.run >= 5) L.push({id:'tour-run', i:'bus', cat:'Fan-Tour', c:'#0F766E', big:`${x.run}`, bigS:'Heimspiele in Folge', t:`${x.run} Heimspiele in Folge`, d:`Fan-Tour · mit dir ${x.pc} % Siege`, txt:`${x.run} Heimspiele in Folge dabei. Mit mir gewinnt der VfL ${x.pc} % der Spiele.`});
   const all = Object.values(STK), got = all.filter(vis).length; if (got / all.length >= .5) L.push({id:'album', i:'book', cat:'Album', c:'#B7791F', big:`${got}/${all.length}`, bigS:'Sticker eingeklebt', t:`${got} von ${all.length} Stickern`, d:'Album · mehr als die Hälfte eingeklebt', txt:`${got} von ${all.length} Stickern im Album. Wer tauscht mit mir?`});
@@ -6226,7 +6219,7 @@ document.addEventListener('click', e => {
     const id = b.dataset.id, j = +b.dataset.j, L = S.fc[id] = S.fc[id] || [];
     if (L.includes(j)) return;
     L.push(j); if (b.dataset.k === 'sport') R.ph++;
-    render(); toast(L.length === FC[b.dataset.k].length ? 'Alle fünf Motive! Der Glitzer-Sticker „Fotograf“ klebt im Album.' : 'Foto gespeichert · liegt im Album'); if (L.length === FC[b.dataset.k].length) askShare('fc-' + id);
+    render(); toast(L.length === FC[b.dataset.k].length ? 'Alle fünf Motive geschafft!' : 'Foto gespeichert · liegt im Album'); if (L.length === FC[b.dataset.k].length) askShare('fc-' + id);
   }
   else if (a === 'bud'){ const id = b.dataset.id, k = b.dataset.k; S.bud[id + k] = 'req'; render();
     setTimeout(() => { S.bud[id + k] = 'ok'; if (['arena','konzert'].includes(current())) keepRender(); toast(`${first(k)} freut sich: Ihr trefft euch um 19:00 am Einlass`); }, 2200); }
@@ -6300,7 +6293,7 @@ document.addEventListener('click', e => {
     if (b.getAttribute('aria-disabled') === 'true'){ toast('Das Bingo startet mit deinem Check-in am Konzertabend.'); return; }
     const id = b.dataset.id, j = +b.dataset.j, was = bingoWon(id), L = S.bingo[id] = S.bingo[id] || [];
     L.includes(j) ? L.splice(L.indexOf(j), 1) : L.push(j); render();
-    if (!was && bingoWon(id)){ toast('Bingo! Glitzer-Sticker „Bingo“ und 10 Punkte'); askShare('bingo-' + id); } }
+    if (!was && bingoWon(id)){ toast('Bingo! 10 Punkte'); askShare('bingo-' + id); } }
   else if (a === 'k-alb'){ S.kaTab = 'sticker'; location.hash = 'konzalbum'; }
   else if (a === 'ka-tab'){ S.kaTab = b.dataset.k; render(); }
   else if (a === 'vv-alarm'){ const k = b.dataset.k; S.vvA[k] = !S.vvA[k]; render(); if (S.vvA[k]) toast('Wir melden uns, sobald es Karten oder neue Termine gibt.'); }
