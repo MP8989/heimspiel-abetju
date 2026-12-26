@@ -1294,6 +1294,7 @@ a.ev{text-decoration:none;color:inherit}
 .poll-lk{margin:6px 0 0;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
 .vo-ok.off{color:var(--mute)}
 .kick-go{display:flex;margin:4px auto 0}
+.vo-fd{margin:10px 4px 0}.vo-fd>p{margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .lv-r{width:100%;border:0;text-align:left;font:inherit;cursor:pointer}.lv-r.me{box-shadow:inset 0 0 0 2px var(--accent)}
 .nx-k .nx-s.off{background:var(--bg);color:var(--ink)}.lv-sc{color:var(--ink)}.lv-h{margin:12px 4px 0}
 .lv-back{display:inline-flex;align-items:center;gap:4px;margin:8px 4px 0;color:var(--you);font-weight:600;font-size:14px}.lv-back svg{transform:rotate(180deg)}
@@ -3416,15 +3417,6 @@ const bierSheet = () => `<div class="sheet" role="dialog" aria-modal="true" aria
   <div class="amts k-amts">${[2,5,10,20].map(n => `<button data-act="bier-give" data-n="${n}">${n} €</button>`).join('')}</div>
   <div class="tg-row"><div><b>Siegprämie 10 €</b><span>Bei Sieg ${CLUBS[sp().h].s} in die Mannschaftskasse</span></div><button class="tg" role="switch" aria-checked="${!!S.siegP}" data-act="sieg-p" aria-label="Siegprämie 10 Euro"><i></i></button></div>
   <p class="sub">Im Test wird nichts abgebucht.</p></div>`;
-function kasseCard(){
-  if (!S.kasse) return S.role === 'admin' ? `<section class="card pad">${admHead('Spendenaktion', 'kasse')}<p class="note">Gerade keine Sammelaktion.</p></section>` : '';
-  const k = S.kasse, P = KASSE_P[k], pc = kpc(k);
-  return `<section class="card pad" id="kasse">${admHead(`Spendenaktion · ${CLUBS[sp().h].s}`, 'kasse')}<h2 class="sec-t">${P.t}</h2>
-    <div class="k-row">${kasseViz(P.v, pc)}<div class="k-tx"><b>${eur(S.kHave[k])}</b><span>von ${eur(P.goal)} · ${S.kBy[k]} Fans haben gespendet</span><p class="sub">${P.d}</p></div></div>
-    ${pc >= 1 ? `<p class="note">${P.v === 'glas' ? 'Das Glas ist voll!' : 'Ziel erreicht!'} Die Mannschaft sagt Danke.</p>` : ''}
-    <div class="amts k-amts">${[2,5,10,20].map(n => `<button data-act="k-give" data-n="${n}">${n} €</button>`).join('')}</div>
-    <p class="sub">Im Test wird nichts abgebucht.</p></section>`;
-}
 function kasseAdmin(){
   return `<section class="card pad"><p class="eyebrow">Spendenaktion beim Spiel</p><h2 class="sec-t">Wofür sammelt ihr beim Heimspiel?</h2>
     
@@ -3475,10 +3467,7 @@ function liveMore(){
   return `<div class="stack vo-x">${(S.sdsOn && S.vote == null) || S.role === 'admin' ? `<section class="card pad">${admHead('Spieler des Spiels', 'sds')}<h2 class="sec-t">Wer war heute der Beste?</h2>
       ${S.sdsOn ? `${S.vote == null ? vote : '<p class="note">Du hast schon abgestimmt.</p>'}` : '<p class="note">Noch nicht gestartet.</p>'}</section>` : ''}
     ${S.role === 'admin' ? `<section class="card pad"><div class="side-h"><h2 class="sec-t">Live-Fragen an Zuschauer</h2>${admCog('geo')}</div><div class="pick-a">${[['sds','Spieler des Spiels'],['tipp','Spieltipp']].map(([k, l]) => `<button class="btn ghost sm" data-act="pq" data-k="${k}"${S.pq[k] ? ' disabled' : ''}>${S.pq[k] ? ic('check',14) + ' ' + l : l + ' senden'}</button>`).join('')}</div></section>` : ''}
-    ${kasseCard()}
-    ${S.role === 'admin' ? `<section class="card pad">${admHead('Leinwand am Platz', 'wand')}</section>` : ''}
-    <section class="card pad"><p class="eyebrow">Fan-Duell · Fans am Platz</p>${duelBar(fansSvf(), 41, sp().h, sp().g)}
-      <p class="sub" style="margin-top:8px">Saison: ${CLUBS[sp().h].s} 1.284, ${CLUBS[sp().g].s} 1.102 Fans.</p></section></div>`;
+    ${S.role === 'admin' ? `<section class="card pad">${admHead('Leinwand am Platz', 'wand')}</section>` : ''}</div>`;
 }
 
 
@@ -5694,7 +5683,7 @@ function voCard(){
   const t = sp().time.split(' · ')[1], ci = checkedIn(), m = matchState(), open = ciOpen(t);
   const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`, cd = `<small class="kick-cd" aria-live="off">${cdTxt()}</small>`;
   const box = `<div class="vo-b"><p class="vo-i"><b>${sp().n} · ${sp().lg} · ${t}</b><span>${ic('pin',15)} ${sp().venue} · 0,4 km</span></p>
-      <div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div>${open || ci ? zuRow() : ''}
+      <div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div><div class="vo-fd"><p>Fan-Duell</p>${duelBar(fansSvf(), 41, sp().h, sp().g)}</div>${open || ci ? zuRow() : ''}
       ${ci ? `<p class="vo-ok">${ic('check',18)} Du bist dabei · ${m.live || m.st === 'Abpfiff' ? (m.live ? '<span class="pulse"></span>' : '') + m.st : cd}</p>`
         : fern() ? `<p class="vo-ok off">${ic('pin',18)} Unterwegs · ${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
         : `<p class="vo-ok off">${ic('clock',18)} ${hm2m(NOW_HM) - hm2m(t) > 150 ? 'Vorbei' : cd}</p>`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
