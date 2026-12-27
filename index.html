@@ -2532,7 +2532,7 @@ function elfTab(){
     <details class="card pad rules-d"><summary>So gibt es Punkte</summary><ul class="rules">
       ${['tennis','tischtennis'].includes(S.sport) ? '<li>Einsatz: 1 Punkt</li><li>Einzel gewonnen: 4 Punkte</li><li>Doppel gewonnen: 2 Punkte</li><li>Sieg ohne Satzverlust: 2 Punkte extra</li>' : '<li>Einsatz: 1 Punkt</li><li>Tor: 4 Punkte, für Abwehr und Tor 6</li><li>Zu null (Tor und Abwehr): 3 Punkte</li><li>Trainer: Sieg 5 Punkte, Unentschieden 2</li>'}
       <li>Spieler des Spiels: 5 Punkte</li><li>Kapitän: alle Punkte doppelt</li><li>Live-Bonus: 2 Punkte je Spieler, wenn du bei seinem Spiel zugeschaut hast</li><li>Fan-Liga: Wertung je Halbserie</li></ul></details>
-    <details class="card pad rules-d"><summary>Regeln</summary><ul class="rules"><li>Kader: höchstens 22 Spieler je Saison</li><li>Freischaltung nur durch bestätigten Stadionbesuch</li><li>Spieler aus allen Ligen und Vereinen kombinierbar</li><li>Jede Woche 11 Spieler aus dem Kader aufstellen</li><li>Punkte aus den echten Leistungen am Spieltag</li><li>Entfernte Spieler kommen nicht zurück</li><li>Vor jeder Saison wird der Kader geleert</li></ul></details>`;
+    <details class="card pad rules-d"><summary>Regeln</summary><ul class="rules"><li>Kader: höchstens 18 Spieler je Saison</li><li>Freischaltung nur durch bestätigten Stadionbesuch</li><li>Spieler aus allen Ligen und Vereinen kombinierbar</li><li>Jede Woche 11 Spieler aus dem Kader aufstellen</li><li>Punkte aus den echten Leistungen am Spieltag</li><li>Entfernte Spieler kommen nicht zurück</li><li>Vor jeder Saison wird der Kader geleert</li></ul></details>`;
 }
 // Fan-Pokal: vereinsinternes K.-o.-Turnier je Saison; Runden, Freilose und Spieltage passen sich an Teilnehmer (2 bis 50.000+) und Ligaspieltage an
 // Freilose alle in Runde 1, damit ab Runde 2 eine Zweierpotenz bleibt; Finale am letzten Spieltag
@@ -2558,9 +2558,9 @@ function pokalScreen(){
     ${S.role === 'admin' ? `<section class="card pad"><p class="eyebrow">Planung</p><div class="form" style="margin-top:6px"><label for="pk-n">Teilnehmer<input id="pk-n" type="number" min="2" max="50000" value="${q.N}"></label><label for="pk-m">Ligaspieltage<input id="pk-m" type="number" min="26" max="34" value="${q.M}"></label></div>
       <h2 class="sec-t" style="margin-top:12px">${q.R} Runden · ${de(q.frei)} Freilose</h2>${q.rd.map(x => `<div class="pk"><div class="tx"><b>${pkRn(x.r, q.R)}</b><span>Spieltag ${x.md} · ${de(x.d)} ${x.d === 1 ? 'Duell' : 'Duelle'}</span></div></div>`).join('')}</section>` : ''}</div>`;
 }
-// Kader je Saison: höchstens 22, nur freigeschaltete Spieler (live am Platz gesehen), Entfernen ist endgültig, neue Saison leert den Kader
+// Kader je Saison: höchstens 18, freigeschaltete Spieler (live am Platz gesehen) kommen automatisch hinein, solange Platz ist, Entfernen ist endgültig, neue Saison leert den Kader
 // ponytail: Demo startet mit den 16 besten freigeschalteten Spielern; echter Saisonstart beginnt leer
-const KADER_MAX = 22;
+const KADER_MAX = 18;
 function kader(){
   if (S.kaderSe !== CUR_SE){
     const elf = Object.values(S.elf.slots), seen = PL.filter(x => (x.sp || 'fussball') === 'fussball' && x.seen).sort((a, b) => b.pts - a.pts).map(x => x.id);
@@ -2568,11 +2568,10 @@ function kader(){
   return S.kader; }
 const nextSe = se => { const y = +se.slice(0, 4) + 1; return y + '/' + String(y + 1).slice(2); };
 function kaderCard(){
-  const K = kader(), F = PL.filter(x => (x.sp || 'fussball') === 'fussball'), frei = F.filter(x => x.seen && !K.includes(x.id) && !S.kaderOut.includes(x.id)), zu = F.filter(x => !x.seen).length;
+  const K = kader(), F = PL.filter(x => (x.sp || 'fussball') === 'fussball'), zu = F.filter(x => !x.seen).length;
   const row = (x, btn) => `<div class="pk">${jer(x)}<div class="tx"><b>${x.n}</b><span>${CLUBS[x.club].s} · ${POS[x.pos]}</span></div><span class="pts">${x.pts}</span>${btn}</div>`;
   return `<section class="card pad"><p class="eyebrow">Saison ${CUR_SE} · Reset vor ${nextSe(CUR_SE)}</p><h2 class="sec-t">Dein Kader · ${K.length}/${KADER_MAX}</h2>
     ${K.map(id => PLD[id]).sort((a, b) => TE_F.findIndex(f => f[0] === a.pos) - TE_F.findIndex(f => f[0] === b.pos) || b.pts - a.pts).map(x => row(x, `<button class="fol${S.kdRm === x.id ? ' kd-x' : ''}" data-act="kd-rm" data-id="${x.id}">${S.kdRm === x.id ? 'Endgültig?' : 'Entfernen'}</button>`)).join('')}
-    ${frei.length ? `<p class="eyebrow" style="margin-top:14px">Freigeschaltet · ${frei.length}</p>${frei.map(x => row(x, `<button class="fol" data-act="kd-add" data-id="${x.id}"${K.length >= KADER_MAX ? ' disabled' : ''}>Aufnehmen</button>`)).join('')}` : ''}
     ${S.kaderOut.length ? `<p class="eyebrow" style="margin-top:14px">Entfernt</p>${S.kaderOut.map(id => row(PLD[id], '<button class="fol" disabled>Gesperrt</button>')).join('')}` : ''}
     ${zu ? `<p class="note">${zu} Spieler noch nicht live gesehen</p>` : ''}</section>`;
 }
@@ -2975,7 +2974,7 @@ function plSection(){
 }
 function albumAward(){
   const m = TM.find(x => x.id === sp().mid), pl = [m.h, m.g].flatMap(c => AUFST[m.id][c]).map(id => PLD[id]);
-  S.lastPl = {n:pl.length, neu:pl.filter(x => !x.seen).length, club:(pl.find(x => !x.seen) || {club:sp().h}).club}; if (R.via === 'platz') pl.forEach(x => x.seen++);  // freigeschaltet nur durch bestätigten Stadionbesuch
+  S.lastPl = {n:pl.length, neu:pl.filter(x => !x.seen).length, club:(pl.find(x => !x.seen) || {club:sp().h}).club}; if (R.via === 'platz') pl.forEach(x => { x.seen++; const K = kader(); if ((x.sp || 'fussball') === 'fussball' && K.length < KADER_MAX && !K.includes(x.id) && !S.kaderOut.includes(x.id)) K.push(x.id); });  // freigeschaltet nur durch bestätigten Stadionbesuch
   const hits = Object.values(STK).filter(x => !x.g && x.n === sp().venue);
   hits.forEach(x => S.alb[x.id] = (S.alb[x.id] || 0) + 1);
   return hits[0] && hits[0].id;
@@ -5810,8 +5809,8 @@ function recScreen(){
 }
 
 /* ---------- Ablauf ---------- */
-const TABS_A = [['feed','Start','home'],['spiel','Live','rec'],['verein','Zahlen','trophy'],['netzwerk','Netzwerk','users'],['club','Teams','shield']];
-const TABS = [['feed','Start','home'],['aufzeichnen','Live','rec'],['arena','Arena','trophy'],['netzwerk','Netzwerk','users'],['club','Teams','shield']];
+const TABS_A = [['feed','Start','home'],['spiel','Live','pin',1],['verein','Zahlen','trophy'],['netzwerk','Netzwerk','users'],['club','Teams','shield']];
+const TABS = [['feed','Start','home'],['aufzeichnen','Live','pin'],['arena','Arena','trophy',1],['netzwerk','Netzwerk','users'],['club','Teams','shield']];
 const BIGONLY = ['live','netzwerk','gruppen','gruppe','gruppe-neu','nachrichten','top-events','top-gruppen','events','beitraege'];
 const big = () => S.mode === 'gross';
 const current = () => { const h = location.hash.slice(1); return SCREENS[h] && (big() || !BIGONLY.includes(h)) ? h : 'feed'; };
@@ -5847,7 +5846,7 @@ function render(){
   const rb = $('#rb'), rbh = S.story == null ? '' : rbHTML(); if (rbh !== lastRb){ rb.innerHTML = rbh; lastRb = rbh; } rb.hidden = S.story == null;
   if (k === 'mitteilungen' && !S.seenNotif) setTimeout(() => { S.seenNotif = true; if (current() === 'mitteilungen') keepRender(); }, 2500);
   const T = (S.role === 'admin' ? TABS_A : TABS).filter(t => big() || t[0] !== 'netzwerk');
-  $('#nav').innerHTML = T.map(([id,l,i]) => `<a href="#${id}"${(T.some(t => t[0] === k) ? id === k : id===({album:'arena', konzalbum:'arena', duelle:'arena', konzert:'arena', platz:'aufzeichnen', fahrten:big() ? 'netzwerk' : 'feed', gruppen:'netzwerk', verein:'club', spiel:'feed', posten:'feed', 'top-events':'feed', 'top-gruppen':'feed', events:'feed', beitraege:'feed', live:'feed', liga:'arena', shop:'club', tabelle:'club', kuenstler:'club', gruppe:'netzwerk', 'gruppe-neu':'netzwerk'}[k] || k))?' aria-current="page"':''}>${i==='rec' ? `<span class="recdot">${ic('pin',18)}</span>` : ic(i)}${l}</a>`).join('');
+  $('#nav').innerHTML = T.map(([id,l,i,hi]) => `<a href="#${id}"${(T.some(t => t[0] === k) ? id === k : id===({album:'arena', konzalbum:'arena', duelle:'arena', konzert:'arena', platz:'aufzeichnen', fahrten:big() ? 'netzwerk' : 'feed', gruppen:'netzwerk', verein:'club', spiel:'feed', posten:'feed', 'top-events':'feed', 'top-gruppen':'feed', events:'feed', beitraege:'feed', live:'feed', liga:'arena', shop:'club', tabelle:'club', kuenstler:'club', gruppe:'netzwerk', 'gruppe-neu':'netzwerk'}[k] || k))?' aria-current="page"':''}>${hi ? `<span class="recdot">${ic(i,18)}</span>` : ic(i)}${l}</a>`).join('');
 }
 /* ---------- Vereinsfarben ---------- */
 const CLUBC = ['svf','asv','tsk','djk'];
