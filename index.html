@@ -3927,14 +3927,14 @@ function geoCheck(cb){
 const geoAm = g => !!g && g.acc <= GEO_ACC && g.m <= GEO_R + Math.min(g.acc, 100);
 // Push wie bei Verkehrsmeldungen: im Spielfenster am Platz fragt die App einmal, ob du zuschaust
 function askCi(){
-  if (!S.konto || !S.konto.standort || !ciOpen(sp().time.split(' · ')[1]) || R.st !== 'idle' || S.mine || S.push || S.pushNein) return;
-  geoCheck(g => { if (geoAm(g) && R.st === 'idle' && !S.pushNein){ S.push = 'ci'; render(); } });
+  if (!S.konto || !S.konto.standort || !ciOpen(sp().time.split(' · ')[1]) || checkedIn() || S.mine || S.push || S.pushNein) return;
+  geoCheck(g => { if (geoAm(g) && !checkedIn() && !S.pushNein){ S.push = 'ci'; render(); } });
 }
 setInterval(askCi, 30000); setTimeout(askCi, 1500);
 // Wer zuschaut, bekommt die Live-Fragen des Vereins als Push
 function pushKind(){
   if (S.role === 'admin' || !S.konto) return '';
-  if (S.push === 'ci' && R.st === 'idle') return 'ci';
+  if (S.push === 'ci' && !checkedIn()) return 'ci';
   if (!(checkedIn() || fern())) return '';
   if ((S.pq.tipp || !R.kick) && !getTipM(sp().mid) && !S.pqNo.tipp) return 'tipp';
   if ((S.pq.sds || R.min >= 80 || R.st === 'save') && S.sdsOn && S.vote == null && !S.pqNo.sds) return 'sds';
@@ -5776,7 +5776,7 @@ function playerStats(pl){
 }
 
 // Spielfenster: 30 Minuten vor Anpfiff bis etwa zum Spielende. Demo-Uhrzeit passt zum Platz-Chat.
-const NOW_HM = '14:50';
+const NOW_HM = '15:35';
 const hm2m = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 const m2hm = n => String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0');
 const ciOpen = t => { const d = hm2m(NOW_HM) - hm2m(t); return d >= -30 && d <= 150; };
@@ -5794,7 +5794,7 @@ function voCard(){
   const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span><small class="tm-r">${lgRank('fussball', k)}. Platz</small></div>`;
   const box = `<div class="vo-b"><div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div><div class="vo-fd">${duelBar(fansSvf(), 41, sp().h, sp().g, 'Zuschauer')}</div>${open || ci ? zuRow() : ''}
       ${ci ? `<p class="vo-ok">${ic('check',18)} Du bist dabei${m.live || m.st === 'Abpfiff' ? ' · ' + (m.live ? '<span class="pulse"></span>' : '') + m.st : ''}</p>`
-        : fern() ? `<p class="vo-ok off">${ic('pin',18)} Unterwegs · ${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
+        : fern() ? `<p class="vo-ok off">${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
         : `${hm2m(NOW_HM) - hm2m(t) > 150 ? '<p class="vo-ok off">Vorbei</p>' : ''}`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
   return `<div class="vo-m"><section class="card pad">${box}
     <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="ci-go" aria-pressed="${ci}"${ci ? ' disabled' : ''}>${ic(ci ? 'check' : 'pin',16)} ${ci ? 'Eingecheckt' : 'Check-in'}</button>${admCog('geo')}</div>${evList()}</section></div>`;
@@ -5806,7 +5806,7 @@ const ortOf = k => 'Sportplatz ' + CLUBS[k].n.split(' ').pop().split('/')[0].rep
 const liveG = i => { if (!i) return sp(); const [h, g, t] = LIVE_MD[i], min = Math.min(90, hm2m(NOW_HM) + Math.floor((Date.now() - T0) / 60000) - hm2m(t)), r = lgRes0('fussball', 19, h, g);
   return {h, g, t, venue:ortOf(h), lg:'Kreisklasse', n:'Fußball', min, s:min > 0 ? r.map(x => Math.floor(x * min / 90)) : null}; };
 const liveRow = i => { const x = liveG(i), own = !i, m = own ? matchState() : null, t = own ? x.time.split(' · ')[1] : x.t;
-  const st = own ? (checkedIn() ? 'Dabei' : fern() ? 'Live' : t) : x.s ? (x.min >= 90 ? 'Ende' : x.min + "'") : t, on = own ? R.st !== 'idle' : !!x.s;
+  const st = own ? (checkedIn() ? 'Dabei' : fern() ? sp().clock(R.min) : t) : x.s ? (x.min >= 90 ? 'Ende' : x.min + "'") : t, on = own ? R.st !== 'idle' : !!x.s;
   const sc = own ? (R.st !== 'idle' ? `${m.h}:${m.g}` : '') : x.s ? x.s.join(':') : '';
   const tm = k => `<span class="lv-t">${crest(k,44)}<b>${CLUBS[k].s}</b></span>`;
   return `<button class="card lv-r${own ? ' me' : ''}" data-act="live-g" data-i="${i}">${tm(x.h)}<span class="lv-m">${sc ? `<b class="lv-sc">${sc}</b>` : ''}<b class="nx-s${on ? '' : ' off'}">${st}</b></span>${tm(x.g)}<small class="lv-o">${x.venue}</small></button>`; };
@@ -5929,7 +5929,7 @@ let tt;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
 // Meldungen anderer Fans im Demo-Spiel (Beispieldaten), laufen ab dem Anpfiff
 const SIM_EV = [[9,'chance','h'],[16,'gelb','g'],[24,'tor','h'],[33,'chance','g'],[41,'tor','g'],[52,'gelb','h'],[63,'chance','h'],[71,'tor','h'],[84,'rot','g'],[88,'chance','g']];
-function simEv(){
+function simEv(quiet){
   if (S.sport !== 'fussball') return;
   SIM_EV.filter(e => e[0] === R.min).forEach(([min, k, side]) => {
     const club = side === 'h' ? sp().h : sp().g, Q = PL.filter(x => x.club === club && x.pos !== 'TW'), n = Q.length ? Q[(min * 7) % Q.length].n : '';
@@ -5937,7 +5937,7 @@ function simEv(){
     if (k === 'tor'){ side === 'h' ? R.h++ : R.g++; r.sc = R.h + ':' + R.g; }
     S.reports.unshift(r);
     if (k === 'chance') S.chance = r;
-    if (k === 'tor'){ clubGoal(side, n); celebrate(side); }
+    if (k === 'tor' && !quiet){ clubGoal(side, n); celebrate(side); }
   });
 }
 function tick(){
@@ -6608,6 +6608,13 @@ document.addEventListener('submit', e => {
 });
 CSUG().filter(x => S.auto[x.k] && !CHAT_ONLY.includes(x.k)).forEach(x => csToChat(x, '14:30')); const tm = m => m[0] === '$' ? m[5] : m[0] === '#' ? m[3] : m[0] === '?' ? m[2] : m[4]; S.chat.sort((a, b) => tm(a).localeCompare(tm(b)));
 window.addEventListener('hashchange', () => { S.sheet = null; if (current() !== 'aufzeichnen') S.liveG = null; const m = $('#main'); m.classList.add('enter'); render(); window.scrollTo(0,0); setTimeout(() => m.classList.remove('enter'), 320); });
+// VfL-Spiel läuft beim Öffnen schon (Anpfiff laut Spielplan, Demo-Uhr NOW_HM), danach eine Spielminute je echter Minute
+function liveAuto(){ const m = Math.min(89, hm2m(NOW_HM) - hm2m(sp().time.split(' · ')[1]));
+  if (R.st !== 'idle' || S.mine || S.sport !== 'fussball' || m <= 0) return;
+  Object.assign(R, {st:'live', via:'fern', min:0, h:0, g:0, ev:[['0', 'Anpfiff']], ph:0, kick:true}); S.reports = []; S.chance = null;
+  while (R.min < m){ R.min++; simEv(true); }
+  R.iv = setInterval(tick, 60000); }
+liveAuto();
 render();
 setTimeout(siegGruss, 700);
 </script>
