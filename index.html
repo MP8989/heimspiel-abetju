@@ -3976,7 +3976,10 @@ const stTxt = d => d.stake === STAKE_OWN ? (d.own || 'Eigener Einsatz') : STAKES
 const stRes = (d, w, win) => d.stake === STAKE_OWN ? (win ? `${w} schuldet dir: ${d.own}. Das macht ihr unter euch aus.` : `Du schuldest ${w}: ${d.own}. Das macht ihr unter euch aus.`) : STAKES[d.stake][win ? 1 : 2](w);
 // ponytail: Wortliste gegen Geld-Einsätze; fängt Umschreibungen nicht, reicht für den Prototyp
 const GELD_RX = /\d\s*(€|eur|euro|cent|ct\b|\$|chf)|€|\$|\b(euro|eur|cent|geld|kohle|knete|kröten|moneten|cash|bezahl\w*|überweis\w*|paypal|wette\w*)\b/i;
-const DKIND = {tipp:'Tipp-Duell', elf:'Top-Elf-Duell', nx:'Nächstes Ereignis'};
+const DKIND = {tipp:'Tipp-Duell', elf:'Top-Elf-Duell', nx:'Nächstes Ereignis', auf:'Aufstiegs-Wette', saison:'Top-Elf-Saison'};
+// ponytail: Aufstieg = Platz 1 am letzten Spieltag (Kreisklasse); Relegation/zweiter Aufsteiger, sobald die Staffelregeln hinterlegt sind
+const vflAuf = () => lgRank('fussball', 'svf') === 1;
+const aufTxt = v => `${CLUBS.svf.s} steigt ${v ? '' : 'nicht '}auf`;
 // Nächstes Ereignis: beide tippen, was als Nächstes passiert. Sport: Torschütze, Karte, Elfmeter ...; Konzert: das nächste Lied
 const nxSp = k => ['tennis','tischtennis'].includes(k) ? 'fussball' : k;
 const nxM = d => TM.find(m => m.id === SP[d.sp].mid);
@@ -4000,7 +4003,7 @@ const duelMs = d => TM.filter(m => (m.sp || 'fussball') === d.sp);
 // ponytail: Gegnertipps fest aus dem Namen abgeleitet; echte Tipps kommen später vom Server
 const oppTip = (d, m) => { const df = SP[m.sp || 'fussball'].def;
   const r = (d.who.charCodeAt(0) + d.who.length + +m.id.slice(1)) % 3; return r === 0 ? [df[0], df[1]] : r === 1 ? [df[0] + 1, df[1] + 1] : [df[1], df[1] + (m.sp === 'basketball' ? 3 : 0)]; };
-const duelScore = d => d.kind === 'nx' ? [nxPts(d, d.pick), nxPts(d, nxOpp(d))] : d.kind === 'elf' ? [elfPoints().st, PSTAT[d.who].elf[1]] : duelMs(d).reduce(([a, b], m) => { const r = RES15[m.id]; return [a + tipPts(getTipM(m.id), r[0], r[1]) * (S.joker === m.id ? 2 : 1), b + tipPts(oppTip(d, m), r[0], r[1])]; }, [0, 0]);
+const duelScore = d => d.kind === 'auf' ? (d.auf === +vflAuf() ? [1, 0] : [0, 1]) : d.kind === 'saison' ? [stat('du').elf[0], PSTAT[d.who].elf[0]] : d.kind === 'nx' ? [nxPts(d, d.pick), nxPts(d, nxOpp(d))] : d.kind === 'elf' ? [elfPoints().st, PSTAT[d.who].elf[1]] : duelMs(d).reduce(([a, b], m) => { const r = RES15[m.id]; return [a + tipPts(getTipM(m.id), r[0], r[1]) * (S.joker === m.id ? 2 : 1), b + tipPts(oppTip(d, m), r[0], r[1])]; }, [0, 0]);
 // Einladungen an dich zählen nicht mit, sonst blockieren fremde Anfragen das eigene Herausfordern
 // Sieg/Niederlage bleiben auf dem Gerät gespeichert (Bilanz und abgeschlossene Duelle)
 const duelSave = () => { try { localStorage.setItem('stpmb-duel', JSON.stringify({bil:S.dBil, nxW:S.nxW, n:S.duelN, done:S.duels.filter(d => d.st === 'done')})); } catch (e){} };
@@ -4012,15 +4015,19 @@ function duelDone(d){
 const duelOpen = () => S.duels.filter(d => d.st === 'out' || d.st === 'run').length;
 const bil = k => { const b = S.dBil[k] || [0,0,0]; return `${b[0]} ${b[0] === 1 ? 'Sieg' : 'Siege'}, ${b[1]} Remis, ${b[2]} ${b[2] === 1 ? 'Niederlage' : 'Niederlagen'}`; };
 const duelTitle = d => `${d.konz ? 'Nächstes Lied' : DKIND[d.kind]} gegen ${first(d.who)}`;
-const duelSub = d => d.kind === 'elf' ? 'Punkte eurer Top-Elf am Spieltag 19' : d.kind === 'nx' ? (d.konz ? (k => `${ARTISTS[d.konz].n} · ${cDay(k)} ${VEN(k)} · ${nxWas(d)}`)(nxKD(d)) : (m => `${CLUBS[m.h].s} – ${CLUBS[m.g].s} · ${m.l.split(' · ')[1]} · ${nxWas(d)}`)(nxM(d))) : `${SP[d.sp].n} · alle Spiele von Spieltag 19`;
+const duelSub = d => d.kind === 'auf' ? `Dein Tipp: ${aufTxt(d.auf)}` : d.kind === 'saison' ? `Top-Elf-Punkte bis Saisonende ${CUR_SE}` : d.kind === 'elf' ? 'Punkte eurer Top-Elf am Spieltag 19' : d.kind === 'nx' ? (d.konz ? (k => `${ARTISTS[d.konz].n} · ${cDay(k)} ${VEN(k)} · ${nxWas(d)}`)(nxKD(d)) : (m => `${CLUBS[m.h].s} – ${CLUBS[m.g].s} · ${m.l.split(' · ')[1]} · ${nxWas(d)}`)(nxM(d))) : `${SP[d.sp].n} · alle Spiele von Spieltag 19`;
 const tipTxt = t => t ? `${t[0]}:${t[1]}` : '–';
 function duelCard(d){
   const ms = duelMs(d), head = `<div class="act-h">${av(d.who,40)}<div class="who"><b>${duelTitle(d)}</b><span>${duelSub(d)}</span></div>${d.kind === 'nx' ? `<span class="duel-tag">${d.konz ? ic('music',13) + ' Lied' : ic('goal',13) + ' Ereignis'}</span>` : ''}</div>
     <p class="sub" style="margin-top:8px">Einsatz: ${esc(stTxt(d))}</p>`;
   let body = '';
-  if (d.st === 'in') body = `<p class="note">${first(d.who)} fordert dich heraus. ${d.kind === 'elf' ? 'Ihr stellt eure Top-Elf auf, wer mehr Punkte holt, gewinnt.' : d.kind === 'nx' ? `${first(d.who)} tippt: <b>${esc(nxSay(d, nxOpp(d)))}</b>` : 'Ihr tippt dieselben Spiele, wer mehr Punkte holt, gewinnt.'}</p>
+  if (d.st === 'in') body = `<p class="note">${first(d.who)} fordert dich heraus. ${d.kind === 'auf' ? `${first(d.who)} tippt: <b>${aufTxt(!d.auf)}</b>` : d.kind === 'saison' ? 'Wer bis Saisonende mehr Top-Elf-Punkte holt, gewinnt.' : d.kind === 'elf' ? 'Ihr stellt eure Top-Elf auf, wer mehr Punkte holt, gewinnt.' : d.kind === 'nx' ? `${first(d.who)} tippt: <b>${esc(nxSay(d, nxOpp(d)))}</b>` : 'Ihr tippt dieselben Spiele, wer mehr Punkte holt, gewinnt.'}</p>
     <div class="pick-a"><button class="btn" data-act="duel-yes" data-id="${d.id}">Annehmen</button><button class="btn ghost" data-act="duel-no" data-id="${d.id}">Ablehnen</button></div>`;
   else if (d.st === 'out') body = `<p class="note">Wartet auf ${first(d.who)}.</p><div class="pick-a"><button class="btn ghost" data-act="duel-no" data-id="${d.id}">Zurückziehen</button></div>`;
+  else if (d.st === 'run' && d.kind === 'auf') body = `<p class="sub" style="margin-top:8px">${first(d.who)} tippt: <b>${aufTxt(!d.auf)}</b><br>${CLUBS.svf.s} aktuell ${lgRank('fussball', 'svf')}. Platz · Entscheidung nach dem letzten Spieltag</p>
+    <div class="pick-a"><button class="btn ghost" data-act="duel-eval" data-id="${d.id}">Auswerten</button></div>`;
+  else if (d.st === 'run' && d.kind === 'saison'){ const [x, y] = duelScore(d); body = `<div class="duel-res"><b>${x} : ${y}</b><span>Stand nach Spieltag 18</span></div>
+    <div class="pick-a"><button class="btn" data-act="arena" data-t="elf">Top-Elf ansehen</button><button class="btn ghost" data-act="duel-eval" data-id="${d.id}">Auswerten</button></div>`; }
   else if (d.st === 'run' && d.kind === 'elf') body = `<p class="sub" style="margin-top:8px">Eure Top-Elf sammelt am Spieltag 19 Punkte. Die Aufstellung von ${first(d.who)} siehst du ab dem Anpfiff.</p>
     <div class="pick-a"><button class="btn" data-act="arena" data-t="elf">Top-Elf ansehen</button><button class="btn ghost" data-act="duel-eval" data-id="${d.id}" title="Demo: wertet den Spieltag aus">Auswerten</button></div>`;
   else if (d.st === 'run' && d.kind === 'nx'){ const op = nxOpp(d), L = nxOpts(d).filter(o => o[0] !== op);
@@ -4034,7 +4041,7 @@ function duelCard(d){
     <p class="sub" style="margin-top:8px">${miss ? `Dir ${miss === 1 ? 'fehlt noch ein Tipp' : `fehlen noch ${miss} Tipps`}. ` : ''}Die Tipps von ${first(d.who)} siehst du ab Anpfiff.</p>
     <div class="pick-a">${miss ? `<button class="btn" data-act="duel-tips" data-sp="${d.sp}">Tipps abgeben</button>` : ''}<button class="btn ghost" data-act="duel-eval" data-id="${d.id}" title="Demo: wertet den Spieltag mit Beispielergebnissen aus">Auswerten</button></div>`; }
   else { const [a, b] = d.res, w = a > b ? 'win' : a < b ? 'loss' : 'draw';
-    body = `${d.kind === 'nx' ? `<p class="sub" style="margin-top:8px">Du: ${esc(nxSay(d, d.pick))}<br>${first(d.who)}: ${esc(nxSay(d, nxOpp(d)))}</p><p class="sub">${d.out === 'du' ? 'Dein Tipp ist eingetreten.' : d.out === 'opp' ? `Der Tipp von ${first(d.who)} ist eingetreten.` : 'Keiner lag richtig.'}</p>` : d.kind === 'elf' ? `<p class="sub" style="margin-top:8px">Top-Elf-Punkte am Spieltag 19: du ${a}, ${first(d.who)} ${b}.</p>` : `<table class="dt"><thead><tr><th>Spiel</th><th>Ergebnis</th><th>Du</th><th>${first(d.who)}</th></tr></thead><tbody>${ms.map(m => { const r = RES15[m.id], t1 = getTipM(m.id), t2 = oppTip(d, m);
+    body = `${d.kind === 'nx' ? `<p class="sub" style="margin-top:8px">Du: ${esc(nxSay(d, d.pick))}<br>${first(d.who)}: ${esc(nxSay(d, nxOpp(d)))}</p><p class="sub">${d.out === 'du' ? 'Dein Tipp ist eingetreten.' : d.out === 'opp' ? `Der Tipp von ${first(d.who)} ist eingetreten.` : 'Keiner lag richtig.'}</p>` : d.kind === 'elf' ? `<p class="sub" style="margin-top:8px">Top-Elf-Punkte am Spieltag 19: du ${a}, ${first(d.who)} ${b}.</p>` : d.kind === 'auf' ? `<p class="sub" style="margin-top:8px">${aufTxt(vflAuf())}. Dein Tipp: ${aufTxt(d.auf)}.</p>` : d.kind === 'saison' ? `<p class="sub" style="margin-top:8px">Top-Elf-Punkte der Saison: du ${a}, ${first(d.who)} ${b}.</p>` : `<table class="dt"><thead><tr><th>Spiel</th><th>Ergebnis</th><th>Du</th><th>${first(d.who)}</th></tr></thead><tbody>${ms.map(m => { const r = RES15[m.id], t1 = getTipM(m.id), t2 = oppTip(d, m);
       return `<tr><td>${CLUBS[m.h].ab} – ${CLUBS[m.g].ab}</td><td><b>${r[0]}:${r[1]}</b></td><td>${tipTxt(t1)} <small>${tipPts(t1, r[0], r[1]) * (S.joker === m.id ? 2 : 1)}</small></td><td>${tipTxt(t2)} <small>${tipPts(t2, r[0], r[1])}</small></td></tr>`; }).join('')}</tbody></table>`}
     <div class="duel-res ${w}"><b>${a} : ${b}</b><span>${w === 'win' ? (d.kind === 'nx' ? 'Gewonnen! Abzeichen „Hellseher“' : 'Gewonnen!') : w === 'loss' ? 'Verloren' : 'Unentschieden'}</span></div>
     ${d.stake && w !== 'draw' ? `<p class="note">${esc(stRes(d, first(d.who), w === 'win'))}</p>` : ''}
@@ -4079,6 +4086,8 @@ function duelDesc(s_, k){
   const kd = s_.konz && nextDate(ARTISTS[s_.konz]);
   return s_.konz ? `Welches Lied spielt ${ARTISTS[s_.konz].n} als Nächstes? Konzert am ${cDay(kd)}, ${esc(VEN(kd))}. Ihr tippt verschiedene Lieder, wer richtig liegt, gewinnt das Abzeichen „Hellseher“.`
     : k === 'elf' ? 'Eure Top-Elf am Spieltag 19. Wer mehr Punkte holt, gewinnt.'
+    : k === 'auf' ? `Steigt ${CLUBS.svf.s} auf? Ihr tippt gegensätzlich, entschieden nach dem letzten Spieltag.`
+    : k === 'saison' ? 'Wer bis Saisonende mehr Top-Elf-Punkte holt, gewinnt.'
     : k === 'nx' ? (q => (m => `Was passiert als Nächstes in ${CLUBS[m.h].s} – ${CLUBS[m.g].s}? ${['Tor', ...(EVN[q] || []).map(x => x[1])].join(', ').replace(/, ([^,]*)$/, ' oder $1')}: Ihr tippt verschiedene Dinge, wer richtig liegt, gewinnt das Abzeichen „Hellseher“.`)(nxM({sp:q})))(nxSp(S.sport))
     : `Alle ${sp().n}-Spiele von Spieltag 19. Wer mehr Tipp-Punkte holt, gewinnt. Die Sportart wählst du unter Live.`;
 }
@@ -4088,7 +4097,7 @@ const duelBusy = (s_, x, k) => S.duels.some(d => d.who === x && d.kind === k && 
 const duelOk = (s_, x, k) => !!x && !duelBusy(s_, x, k) && (!!s_.konz || k === 'nx' || DUEL_FR.includes(x));
 function duelSheet(s_){
   const st = s_.step || 1, who = s_.who, pool = s_.konz ? KONZ_FR : [...DUEL_FR, ...DUEL_RIV], K = duelKinds(s_);
-  const SL = s_.kind === 'nx' ? ['Person', 'Spiel', 'Ereignis', 'Einsatz'] : ['Person', 'Spiel', 'Einsatz'], lab = SL[st - 1] || 'Einsatz';
+  const SL = s_.kind === 'nx' ? ['Person', 'Spiel', 'Ereignis', 'Einsatz'] : s_.kind === 'auf' ? ['Person', 'Spiel', 'Tipp', 'Einsatz'] : ['Person', 'Spiel', 'Einsatz'], lab = SL[st - 1] || 'Einsatz';
   const steps = `<ol class="dstep" aria-label="Schritte">${SL.map((l, i) => { const n = i + 1;
     return `<li class="${n === st ? 'on' : n < st ? 'ok' : ''}"${n === st ? ' aria-current="step"' : ''}>${n < st ? `<button data-act="duel-step" data-s="${n}">${ic('check',13)} ${l}</button>` : `<span>${n}</span>${l}`}</li>`; }).join('')}</ol>`;
   let body;
@@ -4097,7 +4106,10 @@ function duelSheet(s_){
   else if (st === 2) body = `<div class="d-sum">${av(who,36)}<div><b>Gegen ${PEOPLE[who].n}</b><span>Bilanz: ${bil(who)}</span></div></div>
     <p class="eyebrow" style="margin-top:14px">Welches Spiel?</p>
     ${K.map(([k, l]) => { const ok = duelOk(s_, who, k); return `<button class="dk-o" data-act="duel-kind" data-k="${k}" aria-pressed="${s_.kind === k}"${ok ? '' : ' disabled'}><b>${s_.kind === k ? ic('check',15) + ' ' : ''}${l}</b><span>${ok ? duelDesc(s_, k) : duelBusy(s_, who, k) ? `Läuft mit ${first(who)} schon.` : 'Nur mit Freunden: Dafür braucht ihr beide ein Tippspiel oder eine Top-Elf.'}</span></button>`; }).join('')}
-    <button class="btn" style="margin-top:14px;width:100%" data-act="duel-step" data-s="3"${duelOk(s_, who, s_.kind) ? '' : ' disabled'}>${s_.kind === 'nx' ? 'Weiter zum Ereignis' : 'Weiter zum Einsatz'}</button>`;
+    <button class="btn" style="margin-top:14px;width:100%" data-act="duel-step" data-s="3"${duelOk(s_, who, s_.kind) ? '' : ' disabled'}>${s_.kind === 'nx' ? 'Weiter zum Ereignis' : s_.kind === 'auf' ? 'Weiter zum Tipp' : 'Weiter zum Einsatz'}</button>`;
+  else if (lab === 'Tipp') body = `<div class="d-sum">${av(who,36)}<div><b>Gegen ${PEOPLE[who].n}</b><span>${CLUBS.svf.s} · ${lgRank('fussball', 'svf')}. Platz</span></div></div>
+    <p class="eyebrow" style="margin-top:14px">Dein Tipp</p>${[1, 0].map(v => `<button class="dk-o" data-act="duel-auf" data-v="${v}" aria-pressed="${s_.auf === v}"><b>${s_.auf === v ? ic('check',15) + ' ' : ''}${aufTxt(v)}</b><span>${first(who)} tippt das Gegenteil</span></button>`).join('')}
+    <button class="btn" style="margin-top:14px;width:100%" data-act="duel-step" data-s="4"${s_.auf == null ? ' disabled' : ''}>Weiter zum Einsatz</button>`;
   else if (lab === 'Ereignis'){ const dx = {sp:nxSp(S.sport), who, txt:s_.txt, pick:s_.pick}, m = nxM(dx);
     body = `<div class="d-sum">${av(who,36)}<div><b>Gegen ${PEOPLE[who].n}</b><span>${CLUBS[m.h].s} – ${CLUBS[m.g].s} · ${m.l.split(' · ')[1]}</span></div></div>
     <div class="form nx-f"><label for="dn-s">Was passiert als Nächstes?<select id="dn-s" data-dnx="1"><option value="">Vorschlag wählen …</option>${nxOpts(dx).map(o => `<option value="${o[0]}"${s_.pick === o[0] ? ' selected' : ''}>${esc(nxSay(dx, o[0]))}</option>`).join('')}<option value="t"${s_.pick === 't' ? ' selected' : ''}>Eigener Satz (unten eintragen)</option></select></label>
@@ -4107,7 +4119,7 @@ function duelSheet(s_){
   else body = `<p class="eyebrow">Worum spielt ihr?</p>
     <div class="chips wrap">${[...STAKES.map(t => t[0]), 'Eigener Einsatz'].map((t, i) => `<button class="chip" data-act="duel-stake" data-i="${i}" aria-pressed="${s_.stake === i}">${i === STAKE_OWN ? ic('plus',14) + ' ' : ''}${t}</button>`).join('')}</div>
     ${s_.stake === STAKE_OWN ? `<div class="form" style="margin-top:10px"><label for="duel-own">Euer Einsatz<input id="duel-own" maxlength="40" autocomplete="off" enterkeyhint="send" value="${esc(s_.own || '')}" placeholder="z. B. Kuchen fürs Team, Auto waschen"></label></div>` : ''}
-    <div class="d-sum" style="margin-top:14px">${av(who,36)}<div><b>${first(who)} · ${K.find(x => x[0] === s_.kind)[1]}</b><span>${s_.kind === 'nx' ? `Dein Tipp: ${esc(nxSay({sp:nxSp(S.sport), txt:s_.txt}, s_.pick))}<br>` : ''}Einsatz: <span id="duel-own-v">${esc(s_.stake === STAKE_OWN ? (s_.own || 'noch offen') : STAKES[s_.stake][0])}</span></span></div></div>
+    <div class="d-sum" style="margin-top:14px">${av(who,36)}<div><b>${first(who)} · ${K.find(x => x[0] === s_.kind)[1]}</b><span>${s_.kind === 'nx' ? `Dein Tipp: ${esc(nxSay({sp:nxSp(S.sport), txt:s_.txt}, s_.pick))}<br>` : s_.kind === 'auf' ? `Dein Tipp: ${aufTxt(s_.auf)}<br>` : ''}Einsatz: <span id="duel-own-v">${esc(s_.stake === STAKE_OWN ? (s_.own || 'noch offen') : STAKES[s_.stake][0])}</span></span></div></div>
     <button class="btn" style="margin-top:14px;width:100%" data-act="duel-send">${first(who)} herausfordern</button>
     `;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Zum Duell herausfordern"><div class="grab"></div><h3>Zum Duell herausfordern</h3>${steps}${body}</div>`;
@@ -5994,7 +6006,9 @@ document.addEventListener('click', e => {
   if (a === 'ld-ans'){ const st = S.ld && S.ld.q.find(x => x.s === 'open' && x.me == null); if (!st) return; st.me = +b.dataset.i; ldCheck(); keepRender(); return; }
   if (a === 'duel-new'){ if (duelOpen() >= 3){ toast('Du hast schon 3 eigene Duelle offen. Erst eins abschließen.'); return; } const kz = b.dataset.konz || null; S.sheet = {t:'duel', step:1, kind:kz ? 'nx' : 'tipp', konz:kz, who:null, stake:0}; render(); return; }
   if (a === 'duel-kind'){ S.sheet.kind = b.dataset.k; render(); return; }
+  if (a === 'duel-auf'){ S.sheet.auf = +b.dataset.v; render(); return; }
   if (a === 'duel-step'){ const s_ = S.sheet, n = +b.dataset.s;
+    if (s_.kind === 'auf' && n === 4 && s_.auf == null){ toast('Tipp zuerst: steigt der VfL auf?'); return; }
     if (s_.kind === 'nx' && n === 4 && !(s_.pick && (s_.pick !== 't' || (s_.txt || '').trim()))){ toast('Wähl einen Vorschlag oder schreib deinen Tipp hin'); return; }
     s_.step = n; render(); return; }
   if (a === 'duel-who'){ const s_ = S.sheet, x = b.dataset.k; s_.who = x;
@@ -6007,11 +6021,12 @@ document.addEventListener('click', e => {
       if (GELD_RX.test(src.own)){ toast('Ohne Geld: Nimm etwas wie einen Kuchen fürs Team oder eine Runde Kicker.'); $('#duel-own')?.focus(); return; } }
     if (duelOpen() >= 3){ toast('Du hast schon 3 eigene Duelle offen. Erst eins abschließen.'); return; }
     const d = {id:'d' + (++S.duelN), who:src.who, kind:src.kind, sp:a === 'duel-send' ? (src.kind === 'nx' ? nxSp(S.sport) : S.sport) : src.sp, konz:src.konz || null, cd:src.konz ? (nextDate(ARTISTS[src.konz]) || [src.cd])[0] : null, st:'out', stake:src.stake, own:src.own || ''};
+    if (d.kind === 'auf') d.auf = src.auf;
     if (d.kind === 'nx' && a === 'duel-send'){ d.pick = src.pick; d.txt = src.pick === 't' ? src.txt : ''; d.opp = nxOpp(d); }
     S.duels.unshift(d); S.sheet = null; render(); toast(`${first(d.who)} ist herausgefordert`);
     setTimeout(() => { if (d.st !== 'out') return; d.st = 'run'; if (d.kind === 'nx' && !d.opp) d.opp = nxOpp(d); if (['arena','liga','duelle'].includes(current())) render(); toast(`${first(d.who)} nimmt dein Duell an`); }, 2500);
     return; }
-  if (a === 'duel-yes'){ const d = S.duels.find(x => x.id === b.dataset.id); d.st = 'run'; if (d.kind === 'nx' && !d.opp) d.opp = nxOpp(d); render(); toast(d.kind === 'elf' ? 'Angenommen. Stell jetzt deine Top-Elf auf.' : d.kind === 'nx' ? `Angenommen. Tipp jetzt ${d.konz ? 'das nächste Lied' : 'das nächste Ereignis'}.` : 'Angenommen. Tipp jetzt den Spieltag.'); return; }
+  if (a === 'duel-yes'){ const d = S.duels.find(x => x.id === b.dataset.id); d.st = 'run'; if (d.kind === 'nx' && !d.opp) d.opp = nxOpp(d); render(); toast(d.kind === 'auf' ? 'Angenommen. Entschieden wird nach dem letzten Spieltag.' : d.kind === 'saison' ? 'Angenommen. Es zählen alle Top-Elf-Punkte bis Saisonende.' : d.kind === 'elf' ? 'Angenommen. Stell jetzt deine Top-Elf auf.' : d.kind === 'nx' ? `Angenommen. Tipp jetzt ${d.konz ? 'das nächste Lied' : 'das nächste Ereignis'}.` : 'Angenommen. Tipp jetzt den Spieltag.'); return; }
   if (a === 'duel-no'){ const d = S.duels.find(x => x.id === b.dataset.id); S.duels = S.duels.filter(x => x !== d); render(); toast(d.st === 'in' ? 'Abgelehnt' : 'Herausforderung zurückgezogen'); return; }
   if (a === 'nx-pick'){ const d = S.duels.find(x => x.id === b.dataset.id); if (b.dataset.p !== nxOpp(d)) d.pick = b.dataset.p; render(); return; }
   if (a === 'duel-tips'){ if (b.dataset.sp !== S.sport) setSport(b.dataset.sp); S.ligaTab = 'tipps'; location.hash = 'liga'; return; }
