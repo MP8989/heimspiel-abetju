@@ -2237,7 +2237,7 @@ const TOPSP = {
   cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
 const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
-const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', kdSwap:null, kader:null, kaderOut:[], kaderSe:null, kdRm:null, pkNext:false, pkN:null, pkM:null, leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
+const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', kdSwap:null, kader:null, kaderOut:[], kaderSe:null, kdRm:null, pkNext:false, pkN:null, pkM:null, leg:[0,1,2,3,4,7], legPick:null, legK:null, legOut:[], legKSe:null, lkRm:null, lkSwap:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015, liga:'Kreisklasse', sp:112, g:31}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019, liga:'A-Klasse', sp:64, g:12}],
   erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, polls:[], pollTpl:'sieg', pollForm:false, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
   foe:{art:'tor', amt:2, cap:100, on:false}, foeCfg:{},
@@ -2982,7 +2982,8 @@ function plSection(){
 }
 function albumAward(){
   const m = TM.find(x => x.id === sp().mid), pl = [m.h, m.g].flatMap(c => AUFST[m.id][c]).map(id => PLD[id]);
-  S.lastPl = {n:pl.length, neu:pl.filter(x => !x.seen).length, club:(pl.find(x => !x.seen) || {club:sp().h}).club}; if (R.via === 'platz') pl.forEach(x => { x.seen++; const K = kader(); if ((x.sp || 'fussball') === 'fussball' && K.length < KADER_MAX && !K.includes(x.id) && !S.kaderOut.includes(x.id)) K.push(x.id); });  // freigeschaltet nur durch bestätigten Stadionbesuch
+  S.lastPl = {n:pl.length, neu:pl.filter(x => !x.seen).length, club:(pl.find(x => !x.seen) || {club:sp().h}).club}; if (R.via === 'platz' && sp().h === 'svf'){ const li = legNext(), LK = legKader(); if (li >= 0 && LK.length < KADER_MAX) LK.push(li); }
+  if (R.via === 'platz') pl.forEach(x => { x.seen++; const K = kader(); if ((x.sp || 'fussball') === 'fussball' && K.length < KADER_MAX && !K.includes(x.id) && !S.kaderOut.includes(x.id)) K.push(x.id); });  // freigeschaltet nur durch bestätigten Stadionbesuch
   const hits = Object.values(STK).filter(x => !x.g && x.n === sp().venue);
   hits.forEach(x => S.alb[x.id] = (S.alb[x.id] || 0) + 1);
   return hits[0] && hits[0].id;
@@ -4499,9 +4500,17 @@ const LEGENDS = [['Horst Kammerer','Sturm','1968–1981','312 Tore, Aufstieg 197
 const legPts = x => Math.round(x[4] * x[4] / 400);
 const LPOS = [['Sturm',3], ['Mittelfeld',3], ['Abwehr',4], ['Tor',1], ['Trainer',1]];
 const legMax = pos => LPOS.find(x => x[0] === pos)[1];
+// Legendenelf funktioniert wie die Top-Elf: Kader je Saison (höchstens KADER_MAX), Freischaltung nur am Platz, Tausch nur mit der Bank, Entfernen endgültig
+// ponytail: Demo startet mit 12 Legenden im Kader; je bestätigtem Heimspielbesuch wird die nächste Legende der Liste frei
+function legKader(){ if (S.legKSe !== CUR_SE){ S.legK = S.legKSe ? [] : [...new Set([...S.leg, 5, 6, 8, 9, 10, 14])]; S.legOut = []; S.legKSe = CUR_SE; } return S.legK; }
+const legNext = () => { const K = legKader(), i = LEGENDS.findIndex((_, k) => !K.includes(k) && !S.legOut.includes(k)); return i; };
+const legLive = () => checkedIn() && sp().h === 'svf' && legNext() >= 0 ? [legNext()] : [];
+const legBank = pos => legKader().filter(i => !S.leg.includes(i) && (!pos || LEGENDS[i][1] === pos)).sort((a, b) => LEGENDS[b][4] - LEGENDS[a][4]);
+const legOpts = (pos, first) => { const B = legBank(pos); return `<option value="" selected>${first}</option>${B.length ? B.map(i => `<option value="${i}">${LEGENDS[i][0]} · ${legPts(LEGENDS[i])} P.</option>`).join('') : `<option value="" disabled>Keine Legende für ${pos} auf der Bank</option>`}`; };
 function legPitch(){
   const slot = (pos, i) => { const x = i == null ? null : LEGENDS[i];
-    return `<button class="sl" data-act="leg-slot" data-p="${pos}" aria-pressed="${S.legPick === pos && i == null}" aria-label="${x ? x[0] + ', ' + pos : pos + ' besetzen'}">${x ? `<span class="jer" style="background:${CLUBS.svf.c1};color:#fff">${x[0].split(' ').map(w => w[0]).join('')}</span>` : '<span class="jer empty">+</span>'}<b>${x ? x[0].split(' ').pop() : pos}</b>${x ? `<i>${legPts(x)} P.</i>` : ''}</button>`; };
+    if (!x) return `<label class="sl"><span class="jer empty">+</span><b>${pos}</b><select class="sl-sel lg-sel" aria-label="${pos} besetzen">${legOpts(pos, pos + ' besetzen')}</select></label>`;
+    return `<button class="sl" data-act="leg-slot" data-i="${i}" aria-pressed="${S.legPick === i}" aria-label="${x[0]}, ${pos}"><span class="jer" style="background:${CLUBS.svf.c1};color:#fff">${x[0].split(' ').map(w => w[0]).join('')}</span><b>${x[0].split(' ').pop()}</b><i>${legPts(x)} P.</i></button>`; };
   return `<div class="pitch fussball">${LPOS.filter(x => x[0] !== 'Trainer').map(([pos, n]) => { const xs = S.leg.filter(i => LEGENDS[i][1] === pos);
     return `<div class="prow">${[...xs, ...Array(n - xs.length).fill(null)].map(i => slot(pos, i)).join('')}</div>`; }).join('')}</div>`;
 }
@@ -4515,15 +4524,22 @@ function legendTab(){
   const R = L.map(r => { const w = r.me ? tot : (q === 'kreis' ? 175 : 90) + hk997(r.k) % 60; return {...r, w, s:w * 13 + hk997(r.k) % 60}; });
   const rows = R.filter(r => !r.gap).sort((a, b) => b.w - a.w).map((r, i) => ({...r, rank:i + 1}));
   if (q === 'kreis') rows.push({...R.find(r => r.gap), rank:Math.max(4, 900 - tot * 5)});
+  const K = legKader(), bank = legBank(), neu = legLive(), sw = S.lkSwap, ti = sel.find(i => LEGENDS[i][1] === 'Trainer'), pk = S.legPick != null && sel.includes(S.legPick) ? S.legPick : null;
+  const row = (i, btn) => { const x = LEGENDS[i]; return `<div class="pk">${ini(x[0], CLUBS.svf.c1, 32)}<div class="tx"><b>${x[0]}</b><span>${x[1]} · ${x[2]}</span></div><span class="pts">${legPts(x)}</span>${btn}</div>`; };
+  const tr = ti != null ? trRow(LEGENDS[ti][0], `${LEGENDS[ti][2]} · ${legPts(LEGENDS[ti])} P.`, `data-act="leg-slot" data-i="${ti}"`, pk === ti)
+    : `<label class="tr-sl" style="position:relative">${ic('flag',18)}<span class="tx"><b>Trainer</b><small>Trainer besetzen</small></span>${ic('plus',16)}<select class="sl-sel lg-sel" aria-label="Trainer besetzen">${legOpts('Trainer', 'Trainer besetzen')}</select></label>`;
+  const pick = pk == null ? '' : (x => `<div class="pick-a" style="margin-top:12px"><button class="btn ghost sm" data-act="leg-out" data-i="${pk}">Aus der Elf nehmen</button><button class="btn ghost sm" data-act="leg-slot" data-i="">Schließen</button></div>
+      ${legBank(x[1]).length ? `<label class="tor-f" for="lg-sw" style="margin-top:10px">Tauschen mit<select id="lg-sw" class="lg-sel" data-alt="${pk}">${legOpts(x[1], x[0] + ' · ' + legPts(x) + ' P.')}</select></label>` : `<p class="note">Keine Legende für ${x[1]} auf der Bank</p>`}`)(LEGENDS[pk]);
   return `<section class="card pad"><p class="eyebrow">Legendenelf · ${CLUBS.svf.s}</p><h2 class="sec-t">${sel.filter(i => LEGENDS[i][1] !== 'Trainer').length} von 11 Legenden · ${tot} Punkte diese Woche</h2>
       <p class="sub">4-3-3</p>
       ${legPitch()}
-      ${(t => trRow(t && t[0], t && `${t[2]} · ${legPts(t)} P.`, 'data-act="leg-slot" data-p="Trainer"', S.legPick === 'Trainer'))(LEGENDS[sel.find(i => LEGENDS[i][1] === 'Trainer')])}
-      <div class="side-h" style="margin-top:14px"><h3 class="sec-t" style="font-size:16px">${S.legPick ? S.legPick + ' besetzen' : 'Alle Legenden'}</h3>${S.legPick ? '<button class="lnk" data-act="leg-slot" data-p="" style="color:var(--you);font-weight:600;font-size:13px">Alle zeigen</button>' : ''}</div>
-      ${LEGENDS.map((x, i) => [x, i]).filter(([x]) => !S.legPick || x[1] === S.legPick).map(([x, i]) => { const on = sel.includes(i);
-        return `<div class="lgd${on ? ' on' : ''}">${ini(x[0], CLUBS.svf.c1, 40)}<div class="tx"><b>${x[0]}</b><span>${x[1]} · ${x[2]} · ${x[3]}</span><div class="fame" title="Legendenstatus ${x[4]} von 100"><i style="width:${x[4]}%"></i></div></div>
-          <div class="lgd-p"><b>${legPts(x)}</b><span>Pkt</span></div><button class="fol" data-act="leg" data-i="${i}" aria-pressed="${on}">${on ? ic('check',14) + 'Drin' : 'Aufstellen'}</button></div>`; }).join('')}
+      ${tr}${pick}
       </section>
+    <section class="card pad"><p class="eyebrow">Kader ${K.length}/${KADER_MAX} · Saison ${CUR_SE} · Reset vor ${nextSe(CUR_SE)}</p><h2 class="sec-t">Auswechselspieler</h2>
+      ${bank.map(i => row(i, sw != null ? `<button class="fol kd-sw" data-act="lk-sw" data-i="${i}">Tauschen</button>` : `<button class="fol${S.lkRm === i ? ' kd-x' : ''}" data-act="lk-rm" data-i="${i}">${S.lkRm === i ? 'Endgültig?' : 'Entfernen'}</button>`)).join('') || '<p class="note">Alle stehen in der Elf</p>'}
+      ${neu.length ? `<p class="eyebrow" style="margin-top:14px">Gerade am Platz freigeschaltet</p>${neu.map(i => row(i, K.length < KADER_MAX ? `<button class="fol" data-act="lk-add" data-i="${i}">Aufnehmen</button>`
+        : `<button class="fol" data-act="lk-pick" data-i="${i}" aria-pressed="${sw === i}">${sw === i ? 'Abbrechen' : 'Einwechseln'}</button>`)).join('')}` : ''}
+      ${S.legOut.length ? `<p class="eyebrow" style="margin-top:14px">Entfernt</p>${S.legOut.map(i => row(i, '<button class="fol" disabled>Gesperrt</button>')).join('')}` : ''}</section>
     <section class="card pad"><p class="eyebrow">Tabelle · Legendenelf</p>
       <div class="seg s3 tbl-s" role="tablist" aria-label="Tabelle" style="margin-top:8px">${T.map(([x, l]) => `<button role="tab" aria-selected="${q === x}" data-act="tbl-l" data-t="${x}">${esc(l)}</button>`).join('')}</div>
       <table class="lb"><thead><tr><th>#</th><th>Name</th><th>Woche</th><th>Saison</th></tr></thead><tbody>
@@ -4825,6 +4841,9 @@ document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'post-aud') S.postAud = t.value;
   if (t.id === 'rl-se'){ S.rlSe = t.value; keepRender(); }
   if (t.id === 'lg-se'){ S.lgSe = t.value; keepRender(); }
+  if (t.classList.contains('lg-sel') && t.value !== ''){ const i = +t.value, alt = t.dataset.alt, pos = LEGENDS[i][1];
+    if (alt != null && alt !== '') S.leg = S.leg.map(k => k === +alt ? i : k); else if (S.leg.filter(k => LEGENDS[k][1] === pos).length < legMax(pos)) S.leg.push(i);
+    S.legPick = null; render(); toast(alt ? `${LEGENDS[i][0]} für ${LEGENDS[+alt][0]} eingewechselt` : `${LEGENDS[i][0]} steht in deiner Legendenelf`); return; }
   if ((t.id === 'elf-sw' || t.classList.contains('sl-sel')) && t.value){ const k = t.dataset.s, alt = S.elf.slots[k], x = PLD[t.value]; S.elf.slots[k] = x.id; if (alt && S.elf.cap === alt) S.elf.cap = x.id; S.elf.pick = null; render(); toast(alt ? `${x.n} für ${PLD[alt].n} eingewechselt` : `${x.n} steht in deiner Elf`); }
   if (t.id === 'ts-se'){ S.tsSe = t.value; keepRender(); }
   if (t.id === 'tor-c'){ S.torC = t.value; keepRender(); } });
@@ -6315,7 +6334,12 @@ document.addEventListener('click', e => {
   else if (a === 'pf-ab'){ S.pfAb = !S.pfAb; render(); }
   else if (a === 'go-kasse'){ setTimeout(() => document.getElementById('kasse')?.scrollIntoView({block:'start'}), 80); }
   else if (a === 'pf-all'){ S.pfAll[b.dataset.k] = !S.pfAll[b.dataset.k]; render(); }
-  else if (a === 'leg-slot'){ S.legPick = b.dataset.p || null; render(); }
+  else if (a === 'leg-slot'){ const v = b.dataset.i; S.legPick = v == null || v === '' || S.legPick === +v ? null : +v; render(); }
+  else if (a === 'leg-out'){ S.leg = S.leg.filter(k => k !== +b.dataset.i); S.legPick = null; render(); }
+  else if (a === 'lk-add'){ const K = legKader(), i = +b.dataset.i; if (K.length >= KADER_MAX || K.includes(i) || S.legOut.includes(i) || !legLive().includes(i)) return; K.push(i); keepRender(); toast(`${LEGENDS[i][0]} ist im Kader`); }
+  else if (a === 'lk-pick'){ const i = +b.dataset.i; S.lkSwap = S.lkSwap === i ? null : i; S.lkRm = null; keepRender(); if (S.lkSwap != null) toast('Wähle den Auswechselspieler, der dafür geht'); }
+  else if (a === 'lk-sw'){ const inn = S.lkSwap, out = +b.dataset.i; if (inn == null) return; S.legK = legKader().map(k => k === out ? inn : k); S.legOut.push(out); S.lkSwap = null; keepRender(); toast(`${LEGENDS[inn][0]} für ${LEGENDS[out][0]} im Kader`); }
+  else if (a === 'lk-rm'){ const i = +b.dataset.i; if (S.lkRm !== i){ S.lkRm = i; return keepRender(); } S.legK = legKader().filter(k => k !== i); S.legOut.push(i); S.leg = S.leg.filter(k => k !== i); S.lkRm = null; keepRender(); toast(`${LEGENDS[i][0]} entfernt`); }
   else if (a === 'alb-tab'){ S.albTab = b.dataset.k; render(); }
   else if (a === 'sds-on'){ S.sdsOn = !S.sdsOn; render(); toast(S.sdsOn ? 'Abstimmung gestartet' : 'Abstimmung beendet'); }
   else if (a === 'cm-open'){ S.cmOpen[b.dataset.k] = !S.cmOpen[b.dataset.k]; keepRender(); }
