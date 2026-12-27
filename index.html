@@ -3525,6 +3525,7 @@ const evList = () => { const ch = chanceNow(), L = levs();
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${fansSvf() + 41} am Platz · ${63 + (checkedIn() ? 0 : 1)} unterwegs`, 'poll')}
       ${(C => `${C.length > 6 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 6} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 6 ? tipMsg() : ''}${(S.chatAll ? C : C.slice(-6)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
       <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? `Als Verein an die ${CLUBS[sp().h].ab}-Fans schreiben` : checkedIn() ? 'Nachricht · am Platz' : 'Nachricht · unterwegs'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
+      <div class="gbtns" style="margin-top:10px"><button class="pill" data-act="bier">${kasseViz('glas', kpc('bier'), 20)} Bierspende</button></div>
       </section>`;
 // Live-Seite unten: Spieler des Spiels, Spendenaktion, Leinwand (Admin), Fan-Duell
 function liveMore(){
