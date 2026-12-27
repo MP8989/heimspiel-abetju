@@ -5796,7 +5796,7 @@ function voCard(){
         : fern() ? `<p class="vo-ok off">${ic('pin',18)} Unterwegs · ${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
         : `${hm2m(NOW_HM) - hm2m(t) > 150 ? '<p class="vo-ok off">Vorbei</p>' : ''}`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
   return `<div class="vo-m"><section class="card pad">${box}
-    <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="bier">${kasseViz('glas', kpc('bier'), 20)} Bierspende</button>${admCog('geo')}</div>${evList()}</section></div>`;
+    <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="ci-go" aria-pressed="${ci}"${ci ? ' disabled' : ''}>${ic(ci ? 'check' : 'pin',16)} ${ci ? 'Eingecheckt' : 'Live-Check-in'}</button>${admCog('geo')}</div>${evList()}</section></div>`;
 }
 // Live: heutiger Spieltag der Liga deiner Mannschaft, beim Zuschauen die Liga dieses Spiels (Demo: beides Kreisklasse)
 // ponytail: Spielplan des Tages fest; fremde Spiele laufen nach Uhrzeit mit Endständen aus lgRes0, bis echte Liveticker angebunden sind
@@ -6185,6 +6185,7 @@ document.addEventListener('click', e => {
   else if (a === 'sieg-p'){ S.siegP = !S.siegP; render(); toast(S.siegP ? `Zugesagt: 10 € bei Sieg ${CLUBS[sp().h].s}` : 'Siegprämie zurückgenommen'); }
   else if (a === 'live-g'){ S.liveG = b.dataset.i === '' ? null : +b.dataset.i; if (current() !== 'aufzeichnen') location.hash = 'aufzeichnen'; else { render(); scrollTo(0, 0); } }
   else if (a === 'pu-ja'){ S.push = null; ciStart('platz', true); }
+  else if (a === 'ci-go'){ if (!checkedIn()) ciStart('platz', true); }
   else if (a === 'pu-nein'){ S.push = null; S.pushNein = true; render(); }
   else if (a === 'pu-no'){ S.pqNo[b.dataset.k] = true; render(); }
   else if (a === 'pu-tip'){ const v = id => Math.max(0, Math.min(199, parseInt($(id).value, 10) || 0)), h = v('#pu-h'), g = v('#pu-g');
