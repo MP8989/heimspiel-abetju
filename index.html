@@ -2541,7 +2541,8 @@ function elfTab(){
 const pkPlan = (N, M) => { N = Math.max(2, N); const R = Math.ceil(Math.log2(N));
   return {N, M, R, frei:2 ** R - N, rd:Array.from({length:R}, (_, i) => ({r:i + 1, md:Math.round((i + 1) * M / R), d:i ? 2 ** (R - i - 1) : N - 2 ** (R - 1)}))}; };
 const pkRn = (r, R) => ['Finale', 'Halbfinale', 'Viertelfinale', 'Achtelfinale'][R - r] || r + '. Runde';
-// ponytail: Demo-Pokal des VfL fest (83 Angemeldete, 30 Spieltage, heute Spieltag 19); echte Auslosung zieht der Server vor Saisonbeginn
+// Teilnehmer: alle VfL-Fans, die Top-Elf spielen, automatisch (keine Anmeldung)
+// ponytail: Demo-Pokal des VfL fest (83 Top-Elf-Spieler, 30 Spieltage, heute Spieltag 19); echte Auslosung zieht der Server vor Saisonbeginn
 const PK = {N:83, M:30, md:19, weg:[null, ['kai',54,41], ['mia',61,58], ['tobi',47,39], ['lena']]};
 const pkNow = () => { const P = pkPlan(PK.N, PK.M); return {P, nx:P.rd.find(x => x.md >= PK.md)}; };
 const pkTile = () => { const {P, nx} = pkNow(), w = PK.weg[nx.r - 1]; return `${pkRn(nx.r, P.R)} · Spieltag ${nx.md}${w ? ' gegen ' + first(w[0]) : ''}`; };
@@ -2555,8 +2556,6 @@ function pokalScreen(){
       <div class="tot"><div><span>Teilnehmer</span><b>${de(P.N)}</b></div><div><span>Runden</span><b>${P.R}</b></div><div><span>Freilose</span><b>${de(P.frei)}</b></div><div><span>Spieltage</span><b>${P.M}</b></div></div></section>
     <section class="card pad"><h2 class="sec-t">Dein Weg</h2>${weg}</section>
     <section class="card pad"><h2 class="sec-t">Runden</h2>${P.rd.map(x => `<div class="pk"><div class="tx"><b>${pkRn(x.r, P.R)}</b><span>Spieltag ${x.md} · ${de(x.d)} ${x.d === 1 ? 'Duell' : 'Duelle'}${x.r === 1 && P.frei ? ' · ' + de(P.frei) + ' Freilose' : ''}</span></div><span class="pk-t">${x.md < PK.md ? 'gespielt' : x === nx ? 'als Nächstes' : 'offen'}</span></div>`).join('')}</section>
-    <section class="card pad"><p class="eyebrow">Anmeldung · Saison ${nextSe(CUR_SE)}</p><h2 class="sec-t">${S.pkNext ? 'Du bist angemeldet' : 'Nur für Fans von ' + CLUBS.svf.s}</h2>
-      <button class="btn${S.pkNext ? ' ghost' : ''}" data-act="pk-an" style="margin-top:10px">${S.pkNext ? ic('check',16) + ' Angemeldet' : 'Anmelden'}</button></section>
     ${S.role === 'admin' ? `<section class="card pad"><p class="eyebrow">Planung</p><div class="form" style="margin-top:6px"><label for="pk-n">Teilnehmer<input id="pk-n" type="number" min="2" max="50000" value="${q.N}"></label><label for="pk-m">Ligaspieltage<input id="pk-m" type="number" min="26" max="34" value="${q.M}"></label></div>
       <h2 class="sec-t" style="margin-top:12px">${q.R} Runden · ${de(q.frei)} Freilose</h2>${q.rd.map(x => `<div class="pk"><div class="tx"><b>${pkRn(x.r, q.R)}</b><span>Spieltag ${x.md} · ${de(x.d)} ${x.d === 1 ? 'Duell' : 'Duelle'}</span></div></div>`).join('')}</section>` : ''}</div>`;
 }
@@ -6198,7 +6197,6 @@ document.addEventListener('click', e => {
     S.kader = kader().filter(k => k !== id); S.kaderOut.push(id); S.kdRm = null;
     Object.keys(S.elf.slots).forEach(k => { if (S.elf.slots[k] === id) delete S.elf.slots[k]; }); if (S.elf.cap === id) S.elf.cap = null;
     keepRender(); toast(`${x.n} entfernt`); }
-  else if (a === 'pk-an'){ S.pkNext = !S.pkNext; keepRender(); toast(S.pkNext ? `Angemeldet für ${nextSe(CUR_SE)}` : 'Abgemeldet'); }
   else if (a === 'lim-t'){ S.limT = b.dataset.v; keepRender(); }
   else if (a === 'vote'){ S.vote = +b.dataset.i; S.luOpen.sds = true; render(); toast(`Stimme für ${sdsList()[S.vote][0]} abgegeben`); }
   else if (a === 'ev'){
