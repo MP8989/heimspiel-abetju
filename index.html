@@ -2889,12 +2889,14 @@ function limSheet(s_){
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${e.full}"><div class="grab"></div>
     <div class="lim-hero"><span class="lim-t">${ic(e.i, 40)}</span><b>${e.full}</b><span>Limitiert · 1 Profil · ${CLUBS.svf.s}</span></div>
     <p class="lim-info">${e.t}</p>
-    <span class="bsp">Beispieldaten</span>${L.length ? L.map(([o, v, u], i) => `<div class="tl"><span class="rk">${i + 1}.</span>${limPic(o)}<div class="tx"><b>${o.x ? plLnk(o.x) : limName(o)}</b><span>${v} ${u}</span></div></div>`).join('') : '<p class="sub">Noch frei.</p>'}</div>`;
+   ${L.length ? L.map(([o, v, u], i) => `<div class="tl"><span class="rk">${i + 1}.</span>${limPic(o)}<div class="tx"><b>${o.x ? plLnk(o.x) : limName(o)}</b><span>${v} ${u}</span></div></div>`).join('') : '<p class="sub">Noch frei.</p>'}</div>`;
 }
 // Übersicht im Reiter Ranglisten: je Titel eine Zeile mit Symbol, Inhaber und Wert
 const limRow = e => { const h = e.L()[0];
   return `<button class="lim-c" data-act="lim" data-g="${e.g}" data-k="${e.k}"><span class="lim-t">${ic(e.i, 26)}</span><span class="lim-tx"><small>${e.n}</small><b class="${h && h[0].id === 'du' ? 'lim-me' : ''}">${h ? limName(h[0]) : 'frei'}</b></span>${h ? `<span class="lim-v"><b>${h[1]}</b><small>${h[2]}</small></span>` : ''}</button>`; };
-const limCard = (t, parts) => `<section class="card pad"><p class="eyebrow">Ranglisten · ${CLUBS.svf.s}</p><h2 class="sec-t">${t}</h2><span class="bsp">Beispieldaten</span>${parts.map(([l, g]) => `<h3 class="lim-h">${l}</h3>${LIMS().filter(e => e.g === g).map(limRow).join('')}`).join('')}</section>`;
+const limTabs = () => { const T = S.limT === 'fans' ? 'fans' : 'spieler', parts = T === 'fans' ? [['Fan', 'fan'], ['Tippkönig', 'tipp'], ['Manager', 'mgr']] : [['Aktuelle Saison ' + CUR_SE, 'pls'], ['Legende · seit ' + SEAS[0], 'pll']];
+  return `<section class="card pad"><p class="eyebrow">Ranglisten · ${CLUBS.svf.s}</p><div class="seg" role="tablist" aria-label="Ranglisten">${[['spieler', 'Spieler'], ['fans', 'Fans']].map(([v, l]) => `<button role="tab" data-act="lim-t" data-v="${v}" aria-selected="${T === v}">${l}</button>`).join('')}</div>${parts.map(([l, g]) => `<h3 class="lim-h">${l}</h3>${LIMS().filter(e => e.g === g).map(limRow).join('')}`).join('')}</section>`; };
+const limCard = (t, parts) => `<section class="card pad"><p class="eyebrow">Ranglisten · ${CLUBS.svf.s}</p><h2 class="sec-t">${t}</h2>${parts.map(([l, g]) => `<h3 class="lim-h">${l}</h3>${LIMS().filter(e => e.g === g).map(limRow).join('')}`).join('')}</section>`;
 function pstkSheet(s_){
   const x = PLD[s_.id], v = x.seen, c = CLUBS[x.club];
   const nxt = v < 5 ? [v / 5, `Noch ${5 - v} ${5 - v === 1 ? 'Spiel' : 'Spiele'} bis Silber`] : v < 10 ? [v / 10, `Noch ${10 - v} ${10 - v === 1 ? 'Spiel' : 'Spiele'} bis Gold`] : [1, 'Gold. Du kennst jeden seiner Laufwege.'];
@@ -2907,10 +2909,10 @@ function pstkSheet(s_){
     ${(m => m ? `<p class="note">${x.auto ? 'Automatisch angelegt aus' : 'Steht in'} der Aufstellung für ${CLUBS[m.h].s} – ${CLUBS[m.g].s}, ${m.l.split(' · ')[1]}.</p>` : '')(aufstM(x.id))}
     ${troCard(plTit(x.id), 'Trophäen')}
     ${(f => { const a0 = fbList().find(y => y.id === x.id), a = a0 || FB0_.find(y => y.id === x.id), o = FB_OFFEN[x.id]; if (!a && !o) return '';
-      return `<p class="eyebrow" style="margin-top:14px">Spielerfragebogen · ${a ? a.when : 'verschickt ' + o.when}</p>${a && !a0 ? '<span class="bsp">Beispieldaten</span>' : ''}${a ? `<dl class="fb-qa">${a.a.map(([q, t]) => `<dt>${esc(FB_Q[q])}</dt><dd>${esc(t)}</dd>`).join('')}</dl>`
+      return `<p class="eyebrow" style="margin-top:14px">Spielerfragebogen · ${a ? a.when : 'verschickt ' + o.when}</p>${a && !a0 ? '' : ''}${a ? `<dl class="fb-qa">${a.a.map(([q, t]) => `<dt>${esc(FB_Q[q])}</dt><dd>${esc(t)}</dd>`).join('')}</dl>`
         : `<dl class="fb-qa">${o.qs.map(q => `<dt>${esc(FB_Q[q])}</dt><dd class="mut">Antwort steht noch aus</dd>`).join('')}</dl>`}`; })()}
     ${awP(x.id) ? `<p class="eyebrow" style="margin-top:14px">Auszeichnungen</p>${awBlock(awP(x.id))}` : ''}
-    <p class="eyebrow" style="margin-top:14px">Karriere · ${career(x.id, x.club, POS[x.pos]).tot.sp} Spiele</p><span class="bsp">Beispieldaten</span>${careerHTML(x.id, x.club, POS[x.pos])}
+    <p class="eyebrow" style="margin-top:14px">Karriere · ${career(x.id, x.club, POS[x.pos]).tot.sp} Spiele</p>${careerHTML(x.id, x.club, POS[x.pos])}
     ${S.claims[x.id] === 'ok' ? `<div class="sugg" style="margin-top:12px"><div class="tx"><b style="display:flex;align-items:center;gap:4px">${ic('check',14)} Profil vom Spieler übernommen</b><span class="mut">${20 + x.pts + (S.follow[x.id] ? 1 : 0)} Fans folgen</span></div>${folBtn(x.id)}</div>`
       : !S.player && !S.claims[x.id] ? `<p class="sub" style="margin-top:12px;text-align:center">Bist du das? <button class="lnk" style="color:var(--you);font-weight:700" data-act="claim-go" data-id="${x.id}">Profil beanspruchen</button></p>` : ''}</div>`;
 }
@@ -3467,7 +3469,7 @@ const levs = () => [...S.reports.filter(r => r.ok), ...(R.st !== 'idle' && R.kic
 const levRow = r => `<li${r.k === 'chance' ? ' class="ch"' : ''}><b class="m">${r.cl}</b><span class="i">${r.k === 'kick' || r.k === 'end' ? ic('flag',16) : evIc(r.k)}</span>${r.hk ? crest(r.side === 'h' ? r.hk : r.gk, 18) : ''}<span class="t">${r.u}${r.n ? ' · ' + esc(r.n) : ''}</span></li>`;
 const evList = () => { const ch = chanceNow(), L = levs();
   return `${ch ? chanceBan(ch) : ''}
-    ${L.length ? `<p class="eyebrow lv-ev">Ereignisse</p><ul class="cs-ev">${L.map(levRow).join('')}</ul>${L.some(r => r.by) ? '<span class="bsp">Beispieldaten</span>' : ''}` : ''}`; };
+    ${L.length ? `<p class="eyebrow lv-ev">Ereignisse</p><ul class="cs-ev">${L.map(levRow).join('')}</ul>${L.some(r => r.by) ? '' : ''}` : ''}`; };
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${fansSvf() + 41} am Platz · ${63 + (checkedIn() ? 0 : 1)} unterwegs`, 'poll')}
       ${(C => `${C.length > 6 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 6} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 6 ? tipMsg() : ''}${(S.chatAll ? C : C.slice(-6)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
       <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? `Als Verein an die ${CLUBS[sp().h].ab}-Fans schreiben` : checkedIn() ? 'Nachricht · am Platz' : 'Nachricht · unterwegs'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
@@ -3672,7 +3674,7 @@ function clubScreen(){
       ${spHead()}${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
       <div class="seg sc" role="tablist" aria-label="Bereiche">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="club-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
-    ${ct === 'tabelle' ? clubStats(sk, key) : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limCard('Spieler', [['Aktuelle Saison ' + CUR_SE, 'pls'], ['Legende · seit ' + SEAS[0], 'pll']]) + limCard('Fans', [['Fan', 'fan'], ['Tippkönig', 'tipp'], ['Manager', 'mgr']]) : ''}${ct === 'spiele' && S.role === 'admin' ? fbClub() : ''}
+    ${ct === 'tabelle' ? clubStats(sk, key) : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limTabs() : ''}${ct === 'spiele' && S.role === 'admin' ? fbClub() : ''}
     ${ct !== 'spiele' ? '' : `<section class="card pad">${(ad => `<p class="eyebrow">Spiele · ${ad ? 'Herren' : T[1]}</p><h2 class="sec-t">${ad ? '1. und 2. Mannschaft' : T[2]}</h2>`)(['1','2'].includes(T[0]))}
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${TEAMS.find(t => t[0] === e.tm)[1]} · ${e.s} · ${e.km}</span></div></div>`;
@@ -4598,7 +4600,7 @@ function lgBody(k, t, me){
   if (t === 'tab'){ const rows = lgOld(k) ? lgPast(S.lgSe) : lgTable(k), n = rows.length, bb = k === 'basketball' || k === 'tennis', se = S.lgSe || CUR_SE;
     body = `${k === 'fussball' ? `<label class="tor-f" for="lg-se">Saison<select id="lg-se">${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>` : ''}<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th class="xs">S</th>${bb ? '' : '<th class="xs">U</th>'}<th class="xs">N</th><th class="xs">${L.col || 'Tore'}</th><th>Diff</th><th>${bb ? 'Pkt' : 'Pkt'}</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr class="${r.k === me ? 'me ' : ''}${i === 0 ? 'up' : i >= n - 2 ? 'down' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td>${r.sp}</td><td class="xs">${r.w}</td>${bb ? '' : `<td class="xs">${r.d}</td>`}<td class="xs">${r.l}</td><td class="xs">${r.gf}:${r.ga}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</tbody></table>
-      <p class="sub lg-key"><span class="up"></span>Aufstieg <span class="down"></span>Abstieg · ${lgOld(k) ? 'Abschlusstabelle <span class="bsp">Beispieldaten</span>' : 'Stand: bfv.de, Dezember 2026'}</p>`; }
+      <p class="sub lg-key"><span class="up"></span>Aufstieg <span class="down"></span>Abstieg · ${lgOld(k) ? 'Abschlusstabelle' : 'Stand: bfv.de, Dezember 2026'}</p>`; }
   else if (t === 'tor' && k === 'fussball'){ let rk = 0; const tc = S.torC || '', rows = TOR.map((x, i) => { if (i === 0 || TOR[i - 1][1] !== x[1]) rk = i + 1; return [...x, rk]; }).filter(x => !tc || x[0] === tc);
     body = `<label class="tor-f" for="tor-c">Team<select id="tor-c"><option value="">Alle Teams</option>${[...new Set(TOR.map(x => x[0]))].sort((a, b) => CLUBS[a].s.localeCompare(CLUBS[b].s, 'de')).map(c => `<option value="${c}"${c === tc ? ' selected' : ''}>${CLUBS[c].s}</option>`).join('')}</select></label>
       <table class="lb lg-t"><thead><tr><th>#</th><th>Spieler</th><th>Tore</th></tr></thead><tbody>
@@ -4972,7 +4974,7 @@ function careerHTML(id, club, pos){
     `;
 }
 const careerCard = (id, club, pos) => { const {sk, tot} = career(id, club, pos);
-  return `<section class="card pad"><p class="eyebrow">Karriere · Leistungsdaten</p><span class="bsp">Beispieldaten</span><h2 class="sec-t">${tot.sp} Spiele · ${tot.g} ${LG[sk].u}</h2>${careerHTML(id, club, pos)}
+  return `<section class="card pad"><p class="eyebrow">Karriere · Leistungsdaten</p><h2 class="sec-t">${tot.sp} Spiele · ${tot.g} ${LG[sk].u}</h2>${careerHTML(id, club, pos)}
     <button class="btn ghost" data-act="car-miss" style="margin-top:12px">Fehlende Station melden</button></section>`; };
 // Meilensteine: Fans bekommen eine Mitteilung und können gratulieren
 const MS_SP = [50,100,150,200,250,300,400,500];
@@ -5137,7 +5139,7 @@ function awBlock(p){ if (!p) return ''; const t = TOR.find(x => x[0] === p.club 
   return (t || p.club === 'svf' ? `<div class="tot" style="margin-top:10px"><div><span>Tore 2026/27</span><b>${g}</b><span>laut bfv.de</span></div><div><span>Im Team</span><b>${rt ? rt + '.' : '–'}</b><span>von ${T.length} Torschützen</span></div>`
     + `<div><span>In der Liga</span><b>${rl ? rl + '.' : '–'}</b><span>von ${TOR.length} Torschützen</span></div></div>`
     + (rt === 1 ? `<p class="cs-ok">${ic('trophy',15)} Führt gerade: Top-Torschütze im Team</p>` : '') : '')
-    + `<p class="eyebrow" style="margin-top:16px">Weitere Wertungen</p><span class="bsp">Beispieldaten</span>${awBlock0(p)}`; }
+    + `<p class="eyebrow" style="margin-top:16px">Weitere Wertungen</p>${awBlock0(p)}`; }
 function awBlock0(p){
   if (!p) return '';
   const t = S.awTab || 'saison', aw = awardsOf(p);
@@ -5199,7 +5201,7 @@ function teamStatsCard(k){ const r = REAL_TAB.find(x => x[0] === k); if (!r) ret
 function teamStatsCard0(k){
   const se = S.tsSe || 'alle', all = se === 'alle', T = teamAgg(k, all ? SEAS : [se]);
   const row = (i, b, sp) => `<div class="tl">${i}<div class="tx"><b>${b}</b><span>${sp}</span></div></div>`;
-  return `<section class="card pad"><p class="eyebrow">Teamstatistik · ${CLUBS[k].s} · Historie</p><span class="bsp">Beispieldaten</span>
+  return `<section class="card pad"><p class="eyebrow">Teamstatistik · ${CLUBS[k].s} · Historie</p>
     <label class="tor-f" for="ts-se" style="margin-top:4px">Zeitraum<select id="ts-se"><option value="alle"${all ? ' selected' : ''}>Alle Saisons seit 2019</option>${[...SEAS].reverse().map(s => `<option value="${s}"${s === se ? ' selected' : ''}>Saison ${s}${s === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>
     <div class="tot" style="margin-top:12px"><div><span>Bilanz</span><b>${T.w}-${T.d}-${T.l}</b><span>${T.n} Spiele</span></div><div><span>Tore</span><b>${T.gf}:${T.ga}</b><span>${T.gf - T.ga > 0 ? '+' : ''}${T.gf - T.ga}</span></div>
       <div><span>Längste Siegesserie</span><b>${T.run}</b><span>${T.run ? (all ? 'Saison ' + T.runSe : 'Siege in Folge') : 'noch kein Sieg'}</span></div><div><span>Zu null</span><b>${T.zero}</b><span>Spiele ohne Gegentor</span></div></div>
@@ -5245,10 +5247,10 @@ function vereinZahlen(){
   const sp = sum(R, x => x.sp), g = sum(R, x => x.g);
   const E = awPool().map(q => { const Q = mine(q); return {id:q.id, sp:sum(Q, x => x.sp), g:sum(Q, x => x.g)}; }).filter(o => o.sp);
   const rk = f => E.filter(o => f(o) > f({sp, g})).length + 1;
-  return `<section class="card pad"><p class="eyebrow">Für ${CLUBS[k].n} · alle Saisons</p><h2 class="sec-t">${sp} Spiele · ${g} Tore</h2><span class="bsp">Beispieldaten</span>
+  return `<section class="card pad"><p class="eyebrow">Für ${CLUBS[k].n} · alle Saisons</p><h2 class="sec-t">${sp} Spiele · ${g} Tore</h2>
     <div class="tot" style="margin-top:12px"><div><span>Spiele</span><b>${sp}</b><span>Platz ${rk(o => o.sp)} der ewigen Liste</span></div><div><span>Tore</span><b>${g}</b><span>Platz ${rk(o => o.g)} der ewigen Liste</span></div>
       <div><span>Tore pro Spiel</span><b>${sp ? (g / sp).toFixed(2).replace('.', ',') : '–'}</b><span>über alle Saisons</span></div><div><span>Im Verein</span><b>${R.length}</b><span>${R.length === 1 ? 'Saison' : 'Saisons'} seit ${R.length ? R[0].se : '–'}</span></div></div>
-    <p class="note">Beispieldaten: Spiele und ältere Saisons rechnet die Demo aus, bis der Verein Spielberichte und Archiv einträgt. Echt sind nur die Tore 2026/27 laut bfv.de.</p></section>
+</section>
     ${awCard(p)}${careerCard(p.id, p.club, POS[p.pos])}`;
 }
 /* ---------- Ranglisten: Spieler und Trainer (Teamseite), Trainerbilanz (Profil) ---------- */
@@ -5289,7 +5291,7 @@ function trBilanz(t){
 }
 const trSheet = k => { const t = trOf(k);
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Trainer ${t.n}"><div class="grab"></div><div class="act-h">${crest(k,44)}<div class="who"><b>${t.n}</b><span>Trainer · 1. Mannschaft · ${CLUBS[k].n}</span></div></div>
-    <p class="eyebrow" style="margin-top:14px">Bilanz im Amt</p><span class="bsp">Beispieldaten</span>${trBilanz(t)}</div>`; };
+    <p class="eyebrow" style="margin-top:14px">Bilanz im Amt</p>${trBilanz(t)}</div>`; };
 // Ranglisten auf der Teamseite
 const RL_SC = [['team', 'Team']];
 const RL_M = [['Tore', 'goal', o => o.g], ['Spielminuten', 'flag', o => o.min, o => minF(o.min)], ['Spiele zu null', 'shield', o => o.z], ['Karten', 'gelb', o => o.y + 3 * o.r, o => `${o.y} Gelb${o.r ? `, ${o.r} Rot` : ''}`]];
@@ -5309,7 +5311,7 @@ function foeCard(){
     <div class="tot" style="margin-top:14px"><div><span>Bisher</span><b>${eur(Math.min(bis, f.cap))}</b><span>${ist} ${wort} × ${eur(f.amt)}</span></div><div><span>Hochgerechnet</span><b>${eur(end)}</b><span>${hoch > f.cap ? 'Obergrenze erreicht' : `nach ${ges} Spielen`}</span></div></div>
     <div class="tl" style="margin-top:12px">${ic('trophy',18)}<div class="tx"><b>Ab ${eur(c.ab)} in der Saison</b><span>${esc(c.gl)}</span><span class="foe-st">${fehlt ? `Noch ${eur(fehlt)} bis zur Einladung` : `${ic('check',13)} Hochgerechnet bist du dabei`}</span></div></div>
     <div class="gbtns" style="margin-top:12px">${f.on ? '<button class="btn ghost" data-act="foe-off">Förderung beenden</button>' : '<button class="btn" data-act="foe-on">Förderer werden</button>'}</div>
-    <p class="sub foe-n" style="margin-top:10px"><span class="bsp">Beispieldaten</span> ${FOE0.n + (f.on ? 1 : 0)} Förderer geben zusammen ${eur(sum)} pro ${tor ? 'Tor' : 'Punkt'}.</p>
+    <p class="sub foe-n" style="margin-top:10px"> ${FOE0.n + (f.on ? 1 : 0)} Förderer geben zusammen ${eur(sum)} pro ${tor ? 'Tor' : 'Punkt'}.</p>
     <p class="note">Keine Wette: Das Geld geht in jedem Fall an den Verein, nur die Höhe hängt von der Leistung ab. Im Test wird nichts abgebucht.</p></section>`;
 }
 function foeAdmin(){
@@ -5337,11 +5339,13 @@ function topElfCard(k){
   const rows = TE_F.map(([pos, n]) => P.filter(o => o.p.pos === pos).sort((A, B) => B.w - A.w || A.p.n.localeCompare(B.p.n)).slice(0, n));
   const elf = rows.flat();
   const bank = P.filter(o => !elf.includes(o)).sort((A, B) => TE_F.findIndex(f => f[0] === B.p.pos) - TE_F.findIndex(f => f[0] === A.p.pos) || B.w - A.w);
-  return `<section class="card pad"><p class="eyebrow">Kader · ${CLUBS[k].s}</p><span class="bsp">Beispieldaten</span>
-    <h2 class="sec-t">${P.length} Spieler</h2>${sel}
+  const mehr = TOR.filter(x => x[0] === k && !PL.some(p => p.club === k && p.n === x[2])), tr = trAll().filter(t => t.k === k);
+  return `<section class="card pad"><p class="eyebrow">Kader · ${CLUBS[k].s}</p>${sel}
     <div class="pitch fussball te-p">${rows.map(r => `<div class="prow">${r.map(slot).join('')}</div>`).join('')}</div>
-    ${bank.length ? `<p class="eyebrow" style="margin-top:14px">Weitere Spieler · ${bank.length}</p>` : ''}${bank.map(o => { const x = PLD[o.p.id];
-      return `<div class="pk"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><div class="tx"><b>${plLnk(x)}</b><span>${POS[x.pos]} · ${o.sp} Spiele${o.g ? ' · ' + o.g + ' Tore' : ''}</span></div></div>`; }).join('')}</section>`;
+    ${bank.length || mehr.length ? '<p class="eyebrow" style="margin-top:14px">Auswechselspieler</p>' : ''}${bank.map(o => { const x = PLD[o.p.id];
+      return `<div class="pk"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><div class="tx"><b>${plLnk(x)}</b><span>${POS[x.pos]} · ${o.sp} Spiele${o.g ? ' · ' + o.g + ' Tore' : ''}</span></div></div>`; }).join('')}
+    ${mehr.map(([, g, n]) => `<div class="pk"><span class="jer" style="background:${CLUBS[k].c1};color:${CLUBS[k].c2}">–</span><div class="tx"><b>${n}</b><span>${+g} ${+g === 1 ? 'Tor' : 'Tore'} · Saison ${CUR_SE}</span></div></div>`).join('')}
+    ${tr.length ? `<p class="eyebrow" style="margin-top:14px">Trainer</p>${tr.map(t => `<div class="pk"><span class="jer" style="background:var(--soft);color:var(--accent)">${ic('tac',16)}</span><div class="tx"><b>${trLnk(t)}</b><span>seit ${t.von}</span></div></div>`).join('')}` : ''}</section>`;
 }
 function rlCard(k){
   const T = S.rlT || 'spieler', se = S.rlSe || CUR_SE, all = se === 'alle', sc = RL_SC.some(x => x[0] === S.rlSc) ? S.rlSc : RL_SC[0][0];
@@ -5360,7 +5364,7 @@ function rlCard(k){
     body = sel + `<table class="lb rl-tr" style="margin-top:10px"><thead><tr><th></th><th>Trainer</th><th>Sp</th><th>Pkt/Sp</th></tr></thead><tbody>${L.map((o, n) => `<tr class="${o.t.k === k ? 'me' : ''}"><td>${n + 1}.</td><td>${trLnk(o.t)}<small>${CLUBS[o.t.k].s} · seit ${o.t.von}</small></td><td>${o.a.n}</td><td>${ppgF(o.a.ppg)}</td></tr>`).join('')}</tbody></table>
       `;
   }
-  return `<section class="card pad"><p class="eyebrow">Ranglisten · ${CLUBS[k].s}</p><span class="bsp">Beispieldaten</span>${seg}${body}</section>`;
+  return `<section class="card pad"><p class="eyebrow">Ranglisten · ${CLUBS[k].s}</p>${seg}${body}</section>`;
 }
 /* ---------- Trainer: Kader mit Saisonzahlen, Training, Bilanz ---------- */
 // Laufbahn: eigene Stationen als Spieler oder Trainer, dazu persönliche Erfolge; die Erfolge stehen als Pokale im Profil
@@ -5625,7 +5629,7 @@ function trainerTab(){
   return `<section class="card pad"><div class="act-h">${crest(t.club,44)}<div class="who"><b>Trainer · ${t.team}</b><span>${c.n}</span></div></div></section>
     <section class="card pad"><p class="eyebrow">Bilanz · Saison 2026/27</p><h2 class="sec-t">${rk}. Platz · ${row.p} Punkte</h2>
       <div class="tot"><div><span>Siege</span><b>${row.w}</b></div><div><span>Unentschieden</span><b>${row.d}</b></div><div><span>Niederlagen</span><b>${row.l}</b></div><div><span>Punkte je Spiel</span><b>${(row.p / n).toFixed(2).replace('.', ',')}</b></div></div></section>
-    ${t.team === '1. Mannschaft' ? `<section class="card pad"><p class="eyebrow">Deine Trainerbilanz · ${c.s}</p><h2 class="sec-t">Seit ${trOf(t.club).von} im Amt</h2><span class="bsp">Beispieldaten</span>${trBilanz(trOf(t.club))}</section>` : ''}
+    ${t.team === '1. Mannschaft' ? `<section class="card pad"><p class="eyebrow">Deine Trainerbilanz · ${c.s}</p><h2 class="sec-t">Seit ${trOf(t.club).von} im Amt</h2>${trBilanz(trOf(t.club))}</section>` : ''}
     <section class="card pad"><p class="eyebrow">Training diese Woche</p>
       ${[['di','Dienstag, 19:00',14,2],['do','Donnerstag, 19:00',11,3]].map(([k, d, y, no]) => `<div class="tl">${ic('calendar',18)}<div class="tx"><b>${d}</b><span>${y} zugesagt · ${no} abgesagt · ${22 - y - no} offen</span></div>
         <button class="fol" data-act="tr-rem" data-k="${k}" aria-pressed="${!!tr[k]}">${tr[k] ? ic('check',14) + 'Erinnert' : 'Erinnern'}</button></div>`).join('')}
@@ -6098,6 +6102,7 @@ document.addEventListener('click', e => {
   else if (a === 'pu-tip'){ const v = id => Math.max(0, Math.min(199, parseInt($(id).value, 10) || 0)), h = v('#pu-h'), g = v('#pu-g');
     if (sp().mid === 'm1') S.tip = [h, g]; else S.tips[sp().mid] = [h, g]; render(); toast(`Tipp ${h}:${g} gespeichert`); }
   else if (a === 'pq'){ const k = b.dataset.k; S.pq[k] = true; S.pqNo[k] = false; if (k === 'sds') S.sdsOn = true; render(); toast(`An ${fansSvf()} Zuschauer gesendet`); }
+  else if (a === 'lim-t'){ S.limT = b.dataset.v; keepRender(); }
   else if (a === 'vote'){ S.vote = +b.dataset.i; S.luOpen.sds = true; render(); toast(`Stimme für ${sdsList()[S.vote][0]} abgegeben`); }
   else if (a === 'ev'){
     const id = b.dataset.id, k = b.dataset.k; S.evt[id] = S.evt[id] === k ? null : k; keepRender();
