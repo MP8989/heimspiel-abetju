@@ -5701,11 +5701,11 @@ const zuRow = () => { const L = [...(checkedIn() ? ['du'] : []), ...LD_FANS], nm
   return `<p class="vo-zu"><span class="avs">${L.slice(0, 3).map(k => av(k, 24)).join('')}</span><span>${nm.join(', ')} und ${fansSvf() + 41 - nm.length} weitere schauen zu</span></p>`; };
 function voCard(){
   const t = sp().time.split(' · ')[1], ci = checkedIn(), m = matchState(), open = ciOpen(t);
-  const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span><small class="tm-r">${lgRank('fussball', k)}. Platz</small></div>`, cd = `<small class="kick-cd" aria-live="off">${cdTxt()}</small>`;
+  const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span><small class="tm-r">${lgRank('fussball', k)}. Platz</small></div>`;
   const box = `<div class="vo-b"><div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div><div class="vo-fd">${duelBar(fansSvf(), 41, sp().h, sp().g, 'Zuschauer')}</div>${open || ci ? zuRow() : ''}
-      ${ci ? `<p class="vo-ok">${ic('check',18)} Du bist dabei · ${m.live || m.st === 'Abpfiff' ? (m.live ? '<span class="pulse"></span>' : '') + m.st : cd}</p>`
+      ${ci ? `<p class="vo-ok">${ic('check',18)} Du bist dabei${m.live || m.st === 'Abpfiff' ? ' · ' + (m.live ? '<span class="pulse"></span>' : '') + m.st : ''}</p>`
         : fern() ? `<p class="vo-ok off">${ic('pin',18)} Unterwegs · ${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
-        : `<p class="vo-ok off">${hm2m(NOW_HM) - hm2m(t) > 150 ? 'Vorbei' : cd}</p>`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
+        : `${hm2m(NOW_HM) - hm2m(t) > 150 ? '<p class="vo-ok off">Vorbei</p>' : ''}`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
   return `<div class="vo-m"><section class="card pad">${box}
     <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="bier">${kasseViz('glas', kpc('bier'), 20)} Bierspende</button>${admCog('geo')}</div>${evList()}</section></div>`;
 }
