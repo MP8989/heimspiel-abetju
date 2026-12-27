@@ -1301,7 +1301,10 @@ a.ev{text-decoration:none;color:inherit}
 .lu summary::after{content:'';width:7px;height:7px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);margin:0 4px 3px}.lu[open] summary::after{transform:rotate(-135deg);margin-bottom:-3px}
 .lu-b{padding-bottom:12px}
 .vo-fd{margin:10px 4px 0}.vo-fd>p{margin:0;text-align:center;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.lv-r{width:100%;border:0;text-align:left;font:inherit;cursor:pointer}.lv-r.me{box-shadow:inset 0 0 0 2px var(--accent)}
+.lv-r{width:100%;border:0;font:inherit;color:var(--ink);cursor:pointer;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px 8px;padding:14px 10px 10px;flex:1 0 auto;max-height:150px}
+.lv-l{min-height:calc(100dvh - 270px)}.lv-t{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}.lv-t b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.lv-m{display:flex;flex-direction:column;align-items:center;gap:6px}.lv-m .lv-sc{font:800 24px var(--f-head,inherit)}.lv-r .nx-s{font-size:13px;padding:5px 12px;border-radius:999px;background:var(--accent);color:var(--accent-ink,#fff)}.lv-r .nx-s.off{background:var(--bg);color:var(--ink)}
+.lv-o{grid-column:1/-1;text-align:center;font-size:12px;color:var(--mute)}.lv-r.me{box-shadow:inset 0 0 0 2px var(--accent)}
 .nx-k .nx-s.off{background:var(--bg);color:var(--ink)}.lv-sc{color:var(--ink)}.lv-h{margin:12px 4px 0}
 .lv-back{display:inline-flex;align-items:center;gap:4px;margin:8px 4px 0;color:var(--you);font-weight:600;font-size:14px}.lv-back svg{transform:rotate(180deg)}
 .vo-zu{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0;font-size:13px;color:var(--mute)}.vo-zu .avs{display:flex;flex:none}.vo-zu .av{margin-left:-7px;box-shadow:0 0 0 2px var(--card)}.vo-zu .av:first-child{margin-left:0}
@@ -4203,7 +4206,7 @@ function konzertArena(ak){
     ['k-alb', 'Konzert-Album', 'book', `${MUS.filter(musSeen).length} Musiker-Sticker · ${hg} von ${H.length} Hallen`]];
   return `<div class="stack">${arenaSel(false)}
     ${kevLink(ak, d)}
-    <section class="card pad"><div class="arena-grid">${tiles.map(([k, l, i, sub]) => `<button class="arena-t" data-act="${k}" data-k="${ak}">${ic(i,22)}<b>${l}</b><span>${esc(sub)}</span></button>`).join('')}</div><button class="btn sm ghost ar-sh" data-act="share-arena">${ic('trophy',16)} Arena-Erfolg teilen</button></section>
+    <section class="card pad"><div class="arena-grid">${tiles.map(([k, l, i, sub]) => `<button class="arena-t" data-act="${k}" data-k="${ak}">${ic(i,22)}<b>${l}</b><span>${esc(sub)}</span></button>`).join('')}</div></section>
     ${superfans(ak)}
   </div>`;
 }
@@ -4408,7 +4411,7 @@ function arenaSport(){
     ['duelle', 'Duelle', 'duel', duelTile()],
     ['album', 'Album', 'book', `${got} von ${all.length} Stickern · ${FOTO.length} Fotoalben`]].filter(Boolean);
   return `<div class="stack">${arenaSel(false)}
-    <section class="card pad"><div class="arena-grid">${tiles.map(([t, l, i, sub]) => `<button class="arena-t" data-act="arena" data-t="${t}">${ic(i,22)}<b>${l}</b><span>${sub}</span></button>`).join('')}</div><button class="btn sm ghost ar-sh" data-act="share-arena">${ic('trophy',16)} Arena-Erfolg teilen</button></section>
+    <section class="card pad"><div class="arena-grid">${tiles.map(([t, l, i, sub]) => `<button class="arena-t" data-act="arena" data-t="${t}">${ic(i,22)}<b>${l}</b><span>${sub}</span></button>`).join('')}</div></section>
   </div>`;
 }
 // Legendenelf: Vereinslegenden aufstellen; je größer der Legendenstatus, desto mehr Punkte
@@ -5708,14 +5711,15 @@ const liveG = i => { if (!i) return sp(); const [h, g, t] = LIVE_MD[i], min = Ma
 const liveRow = i => { const x = liveG(i), own = !i, m = own ? matchState() : null, t = own ? x.time.split(' · ')[1] : x.t;
   const st = own ? (checkedIn() ? 'Dabei' : fern() ? 'Live' : t) : x.s ? (x.min >= 90 ? 'Ende' : x.min + "'") : t, on = own ? R.st !== 'idle' : !!x.s;
   const sc = own ? (R.st !== 'idle' ? `${m.h}:${m.g}` : '') : x.s ? x.s.join(':') : '';
-  return `<button class="card pad nx-k lv-r${own ? ' me' : ''}" data-act="live-g" data-i="${i}"><span class="nx-c">${crest(x.h,30)}${crest(x.g,30)}</span><span class="tx"><b>${CLUBS[x.h].s} – ${CLUBS[x.g].s}</b><small>${sc ? `<b class="lv-sc">${sc}</b> · ` : ''}${x.venue}</small></span><b class="nx-s${on ? '' : ' off'}">${st}</b></button>`; };
+  const tm = k => `<span class="lv-t">${crest(k,44)}<b>${CLUBS[k].s}</b></span>`;
+  return `<button class="card lv-r${own ? ' me' : ''}" data-act="live-g" data-i="${i}">${tm(x.h)}<span class="lv-m">${sc ? `<b class="lv-sc">${sc}</b>` : ''}<b class="nx-s${on ? '' : ' off'}">${st}</b></span>${tm(x.g)}<small class="lv-o">${x.venue}</small></button>`; };
 function liveList(){
   const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q);
   const L = LIVE_MD.map((_, i) => i).filter(i => !q || has(LIVE_MD[i][0]) || has(LIVE_MD[i][1]));
   const ohne = q ? Object.keys(CLUBS).filter(k => has(k) && !LIVE_MD.some(x => x[0] === k || x[1] === k)) : [];
   return `<section class="card pad"><label class="inbox-s">${ic('search',18)}<input id="live-q" type="search" placeholder="Mannschaft suchen" value="${esc(S.liveQ || '')}" autocomplete="off" aria-label="Mannschaft suchen"></label></section>
     <p class="eyebrow lv-h">${checkedIn() ? 'Du schaust zu · ' : ''}${sp().lg} · 19. Spieltag · Heute</p>
-    <div class="stack">${L.map(liveRow).join('')}${ohne.map(k => `<div class="card pad nx-k"><span class="nx-c">${crest(k,30)}</span><span class="tx"><b>${CLUBS[k].n}</b><small>Heute kein Spiel</small></span></div>`).join('')}${L.length || ohne.length ? '' : '<p class="note">Keine Treffer</p>'}</div>`;
+    <div class="stack lv-l">${L.map(liveRow).join('')}${ohne.map(k => `<div class="card pad nx-k"><span class="nx-c">${crest(k,30)}</span><span class="tx"><b>${CLUBS[k].n}</b><small>Heute kein Spiel</small></span></div>`).join('')}${L.length || ohne.length ? '' : '<p class="note">Keine Treffer</p>'}</div>`;
 }
 const liveBack = () => `<button class="lnk lv-back" data-act="live-g" data-i="">${ic('chev',16)} Spieltag</button>`;
 const otherCard = x => { const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`;
