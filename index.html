@@ -2149,6 +2149,11 @@ const REAL_TAB = [['fu1',18,14,3,1,57,24,45],['fu2',18,14,2,2,78,17,44],['fu3',1
   ['mb1',18,8,5,5,46,39,29],['fu4',17,8,3,6,41,30,27],['fu5',17,8,1,8,27,28,25],['fu6',15,6,5,4,40,33,23],['svf',17,6,4,7,34,30,22],
   ['mb2',16,3,4,9,25,36,13],['mb3',16,4,1,11,20,46,13],['mb4',17,3,3,11,29,51,12],['mb5',17,3,2,12,15,64,11],['mb6',17,2,4,11,21,55,10],['tsk',18,0,3,15,16,65,3]];
 const lgTable0 = lgTable;
+// ponytail: Vorjahre sind Beispieldaten aus festen Zufallswerten (30 Spiele, gleiche Vereine); echte Abschlusstabellen von bfv.de ersetzen sie
+const lgPast = se => REAL_TAB.map(([c]) => { const f = x => hsh(se + c + x), w = 4 + Math.floor((f('w') * .6 + lgSt(c) * .4) * 18), d = Math.min(30 - w, Math.floor(f('d') * 9)), l = 30 - w - d;
+  return {k:c, sp:30, w, d, l, gf:2 * w + d + Math.floor(f('g') * 14), ga:2 * l + d + Math.floor(f('a') * 12), p:3 * w + d}; })
+  .sort((a, b) => b.p - a.p || (b.gf - b.ga) - (a.gf - a.ga) || b.gf - a.gf);
+const lgOld = k => k === 'fussball' && S.lgSe && S.lgSe !== CUR_SE;
 lgTable = k => k === 'fussball' ? REAL_TAB.map(([k_, sp, w, d, l, gf, ga, p]) => ({k:k_, sp, w, d, l, gf, ga, p})) : lgTable0(k);
 
 const MD18 = [['asv','mb6',null,'abg.'],['mb1','mb5',[8,0]],['fu1','mb4',null,'–:–'],['svf','tsk',[2,2]],['djk','mb2',[4,1]],['mb3','fu6',null,'abg.'],['fu2','fu4',[3,0]],['fu5','fu3',null,'abg.']];
@@ -4590,10 +4595,10 @@ const zusBody = (k, me) => `<table class="lb lg-t"><thead><tr><th>#</th><th>Vere
 function lgBody(k, t, me){
   const L = LG[k], md = S.lgMd;
   let body;
-  if (t === 'tab'){ const rows = lgTable(k), n = rows.length, bb = k === 'basketball' || k === 'tennis';
-    body = `<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th class="xs">S</th>${bb ? '' : '<th class="xs">U</th>'}<th class="xs">N</th><th class="xs">${L.col || 'Tore'}</th><th>Diff</th><th>${bb ? 'Pkt' : 'Pkt'}</th></tr></thead><tbody>
+  if (t === 'tab'){ const rows = lgOld(k) ? lgPast(S.lgSe) : lgTable(k), n = rows.length, bb = k === 'basketball' || k === 'tennis', se = S.lgSe || CUR_SE;
+    body = `${k === 'fussball' ? `<label class="tor-f" for="lg-se">Saison<select id="lg-se">${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>` : ''}<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th class="xs">S</th>${bb ? '' : '<th class="xs">U</th>'}<th class="xs">N</th><th class="xs">${L.col || 'Tore'}</th><th>Diff</th><th>${bb ? 'Pkt' : 'Pkt'}</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr class="${r.k === me ? 'me ' : ''}${i === 0 ? 'up' : i >= n - 2 ? 'down' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td>${r.sp}</td><td class="xs">${r.w}</td>${bb ? '' : `<td class="xs">${r.d}</td>`}<td class="xs">${r.l}</td><td class="xs">${r.gf}:${r.ga}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</tbody></table>
-      <p class="sub lg-key"><span class="up"></span>Aufstieg <span class="down"></span>Abstieg · Stand: bfv.de, Dezember 2026</p>`; }
+      <p class="sub lg-key"><span class="up"></span>Aufstieg <span class="down"></span>Abstieg · ${lgOld(k) ? 'Abschlusstabelle <span class="bsp">Beispieldaten</span>' : 'Stand: bfv.de, Dezember 2026'}</p>`; }
   else if (t === 'tor' && k === 'fussball'){ let rk = 0; const tc = S.torC || '', rows = TOR.map((x, i) => { if (i === 0 || TOR[i - 1][1] !== x[1]) rk = i + 1; return [...x, rk]; }).filter(x => !tc || x[0] === tc);
     body = `<label class="tor-f" for="tor-c">Team<select id="tor-c"><option value="">Alle Teams</option>${[...new Set(TOR.map(x => x[0]))].sort((a, b) => CLUBS[a].s.localeCompare(CLUBS[b].s, 'de')).map(c => `<option value="${c}"${c === tc ? ' selected' : ''}>${CLUBS[c].s}</option>`).join('')}</select></label>
       <table class="lb lg-t"><thead><tr><th>#</th><th>Spieler</th><th>Tore</th></tr></thead><tbody>
@@ -4613,7 +4618,7 @@ function lgBody(k, t, me){
   return body;
 }
 const lgSeg = k => { const L = LG[k]; return `<div class="seg s4" role="tablist" aria-label="Ansicht">${[['tab','Tabelle'],['tag','Spieltag'],['tor', L.u === 'Tore' ? 'Torschützen' : L.lab],['zus','Zuschauer']].map(([q, l]) => `<button role="tab" aria-selected="${S.lgTab === q}" data-act="lg-tab" data-t="${q}">${l}</button>`).join('')}</div>`; };
-const clubStats = (k, me) => `<section class="card pad"><p class="eyebrow">${SP[k].n} · ${SP[k].lg} · Saison 2026/27</p><h2 class="sec-t">${CLUBS[me].s} auf Platz ${lgRank(k, me)}</h2>${lgSeg(k)}${lgBody(k, S.lgTab, me)}</section>`;
+const clubStats = (k, me) => `<section class="card pad"><p class="eyebrow">${SP[k].n} · ${SP[k].lg} · Saison ${lgOld(k) ? S.lgSe : CUR_SE}</p><h2 class="sec-t">${CLUBS[me].s} auf Platz ${lgOld(k) ? lgPast(S.lgSe).findIndex(r => r.k === me) + 1 : lgRank(k, me)}</h2>${lgSeg(k)}${lgBody(k, S.lgTab, me)}</section>`;
 function tabelleScreen(){
   const k = S.lgSp || S.sport, L = LG[k], me = SP[k].h, t = S.lgTab, md = S.lgMd;
   const chips = lgChips(k);
@@ -4752,6 +4757,7 @@ document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'ride-n' && S.postRide) S.postRide.n = +t.value;
   if (t.id === 'post-aud') S.postAud = t.value;
   if (t.id === 'rl-se'){ S.rlSe = t.value; keepRender(); }
+  if (t.id === 'lg-se'){ S.lgSe = t.value; keepRender(); }
   if (t.id === 'ts-se'){ S.tsSe = t.value; keepRender(); }
   if (t.id === 'tor-c'){ S.torC = t.value; keepRender(); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'reg-ku-in' && e.key === 'Enter'){ e.preventDefault(); kuAdd(); }
