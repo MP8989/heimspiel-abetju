@@ -2518,9 +2518,7 @@ function elfTab(){
     pick = `<section class="card pad" id="pick"><div class="side-h"><h2 class="sec-t">${POS[pos]} besetzen</h2><button class="lnk" data-act="pick-close" style="color:var(--you);font-weight:600;font-size:13px">Schließen</button></div>
       
       ${cur ? `<div class="pick-a"><button class="btn ghost sm" data-act="pick-cap"${S.elf.cap === cur ? ' disabled' : ''}>${S.elf.cap === cur ? 'Ist Kapitän' : 'Zum Kapitän machen'}</button><button class="btn ghost sm" data-act="pick-rm">Aus der Elf nehmen</button></div>` : ''}
-      <div style="margin-top:10px">${list.map(x => { const lock = !x.seen, inTeam = used.includes(x.id);
-        return `<div class="pk${lock ? ' locked' : ''}">${jer(x)}<div class="tx"><b>${x.n}</b><span>${CLUBS[x.club].s} · ${lock ? 'Noch nicht live gesehen' : `${x.seen}× live gesehen`}</span></div><span class="pts">${x.pts}</span>
-          <button class="fol" data-act="pick-pl" data-id="${x.id}"${lock || inTeam ? ' disabled' : ''}>${cur === x.id ? 'Steht' : inTeam ? 'In der Elf' : lock ? 'Gesperrt' : 'Aufstellen'}</button></div>`; }).join('')}</div></section>`;
+      ${(b => b.length ? `<label class="tor-f" for="elf-sw" style="margin-top:10px">${cur ? 'Tauschen mit' : 'Von der Bank'}<select id="elf-sw" data-s="${k}">${cur ? `<option value="" selected>${PLD[cur].n} · ${PLD[cur].pts} P.</option>` : '<option value="" selected>Spieler wählen</option>'}${b.map(x => `<option value="${x.id}">${x.n} · ${CLUBS[x.club].s} · ${x.pts} P.</option>`).join('')}</select></label>` : `<p class="note">Kein ${POS[pos]} auf der Bank</p>`)(list.filter(x => !used.includes(x.id)))}</section>`;
   }
   return `<section class="card pad"><h2 class="sec-t">Dein Team für Spieltag 19 · ${sp().team}</h2>
     <div class="chips" style="margin-top:12px" role="group" aria-label="Aufstellung wählen">${Object.keys(sp().forms).map(f => `<button class="chip" data-act="formation" data-f="${f}" aria-pressed="${S.elf.form === f}">${f}</button>`).join('')}</div>
@@ -4811,6 +4809,7 @@ document.addEventListener('change', e => { const t = e.target;
   if (t.id === 'post-aud') S.postAud = t.value;
   if (t.id === 'rl-se'){ S.rlSe = t.value; keepRender(); }
   if (t.id === 'lg-se'){ S.lgSe = t.value; keepRender(); }
+  if (t.id === 'elf-sw' && t.value){ const k = t.dataset.s, alt = S.elf.slots[k], x = PLD[t.value]; S.elf.slots[k] = x.id; if (alt && S.elf.cap === alt) S.elf.cap = x.id; S.elf.pick = null; render(); toast(alt ? `${x.n} für ${PLD[alt].n} eingewechselt` : `${x.n} steht in deiner Elf`); }
   if (t.id === 'ts-se'){ S.tsSe = t.value; keepRender(); }
   if (t.id === 'tor-c'){ S.torC = t.value; keepRender(); } });
 document.addEventListener('keydown', e => { if (e.target.id === 'reg-ku-in' && e.key === 'Enter'){ e.preventDefault(); kuAdd(); }
