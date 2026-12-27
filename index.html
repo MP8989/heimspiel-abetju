@@ -1294,6 +1294,7 @@ a.ev{text-decoration:none;color:inherit}
 .poll-lk{margin:6px 0 0;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
 .vo-ok.off{color:var(--mute)}
 .kick-go{display:flex;margin:4px auto 0}
+.kd-x{background:#B3202A !important;color:#fff !important;border-color:#B3202A !important}.pk-w{color:var(--accent)}.pk-t{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}.pk-nx{background:var(--soft);border-radius:12px;padding-left:8px;padding-right:8px}.pk-nx .pk-t{color:var(--accent)}.pk-o{opacity:.6}
 .tm-r{font-size:12px;font-weight:600;color:var(--mute)}.vo-b .score{margin-top:4px}.lv-ev{margin:16px 0 0}
 .lu{border-top:1px solid var(--line)}.lu:first-of-type{border-top:0}
 .lu summary{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;list-style:none}.lu summary::-webkit-details-marker{display:none}
@@ -1682,6 +1683,7 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 .kslot:has(b){border-style:solid;border-color:var(--line);background:var(--card)}
 .kslot[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .arena-t{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-content:center;column-gap:16px;row-gap:4px;text-align:left;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:110px;max-height:170px}
+.arena-t{min-height:92px}
 .arena-t::after{content:'';grid-column:3;grid-row:1/3;align-self:center;width:9px;height:9px;border-right:2.5px solid var(--mute);border-bottom:2.5px solid var(--mute);transform:rotate(-45deg)}
 .arena-t:hover{background:var(--bg)}
 .arena-t svg{grid-row:1/3;align-self:center;color:var(--accent);width:30px;height:30px;padding:14px;box-sizing:content-box;border-radius:50%;background:var(--soft)}
@@ -2234,7 +2236,7 @@ const TOPSP = {
   cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
 const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
-const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
+const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', kader:null, kaderOut:[], kaderSe:null, kdRm:null, pkNext:false, pkN:null, pkM:null, leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015, liga:'Kreisklasse', sp:112, g:31}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019, liga:'A-Klasse', sp:64, g:12}],
   erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, polls:[], pollTpl:'sieg', pollForm:false, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
   foe:{art:'tor', amt:2, cap:100, on:false}, foeCfg:{},
@@ -2512,7 +2514,7 @@ function elfTab(){
   }
   else if (S.elf.pick){
     const k = S.elf.pick, pos = k.replace(/\d/g, ''), cur = S.elf.slots[k], used = Object.values(S.elf.slots);
-    const list = PL.filter(x => x.pos === pos && (x.sp || 'fussball') === S.sport).sort((a,b) => (b.seen > 0) - (a.seen > 0) || b.pts - a.pts);
+    const list = PL.filter(x => x.pos === pos && (x.sp || 'fussball') === S.sport && (S.sport !== 'fussball' || kader().includes(x.id))).sort((a,b) => (b.seen > 0) - (a.seen > 0) || b.pts - a.pts);
     pick = `<section class="card pad" id="pick"><div class="side-h"><h2 class="sec-t">${POS[pos]} besetzen</h2><button class="lnk" data-act="pick-close" style="color:var(--you);font-weight:600;font-size:13px">Schließen</button></div>
       
       ${cur ? `<div class="pick-a"><button class="btn ghost sm" data-act="pick-cap"${S.elf.cap === cur ? ' disabled' : ''}>${S.elf.cap === cur ? 'Ist Kapitän' : 'Zum Kapitän machen'}</button><button class="btn ghost sm" data-act="pick-rm">Aus der Elf nehmen</button></div>` : ''}
@@ -2526,10 +2528,53 @@ function elfTab(){
     ${S.sport === 'fussball' ? trRow(S.elf.tr && trOf(S.elf.tr).n, S.elf.tr && `${CLUBS[S.elf.tr].s} · ${trPts(S.elf.tr).last} P.`, 'data-act="slot" data-s="tr"', S.elf.pick === 'tr') : ''}
     ${free ? `<p class="note">Noch ${free} ${free === 1 ? 'Position' : 'Positionen'} frei.</p>` : ''}
 </section>
-    ${pick}
+    ${pick}${S.sport === 'fussball' ? kaderCard() : ''}
     <details class="card pad rules-d"><summary>So gibt es Punkte</summary><ul class="rules">
       ${['tennis','tischtennis'].includes(S.sport) ? '<li>Einsatz: 1 Punkt</li><li>Einzel gewonnen: 4 Punkte</li><li>Doppel gewonnen: 2 Punkte</li><li>Sieg ohne Satzverlust: 2 Punkte extra</li>' : '<li>Einsatz: 1 Punkt</li><li>Tor: 4 Punkte, für Abwehr und Tor 6</li><li>Zu null (Tor und Abwehr): 3 Punkte</li><li>Trainer: Sieg 5 Punkte, Unentschieden 2</li>'}
-      <li>Spieler des Spiels: 5 Punkte</li><li>Kapitän: alle Punkte doppelt</li><li>Live-Bonus: 2 Punkte je Spieler, wenn du bei seinem Spiel zugeschaut hast</li><li>Gewertet wird je Halbserie. Zur Rückrunde stellst du deine Elf neu auf, alle starten bei null.</li></ul></details>`;
+      <li>Spieler des Spiels: 5 Punkte</li><li>Kapitän: alle Punkte doppelt</li><li>Live-Bonus: 2 Punkte je Spieler, wenn du bei seinem Spiel zugeschaut hast</li><li>Fan-Liga: Wertung je Halbserie</li></ul></details>
+    <details class="card pad rules-d"><summary>Regeln</summary><ul class="rules"><li>Kader: höchstens 22 Spieler je Saison</li><li>Freischaltung nur durch bestätigten Stadionbesuch</li><li>Spieler aus allen Ligen und Vereinen kombinierbar</li><li>Jede Woche 11 Spieler aus dem Kader aufstellen</li><li>Punkte aus den echten Leistungen am Spieltag</li><li>Entfernte Spieler kommen nicht zurück</li><li>Vor jeder Saison wird der Kader geleert</li></ul></details>`;
+}
+// Fan-Pokal: vereinsinternes K.-o.-Turnier je Saison; Runden, Freilose und Spieltage passen sich an Teilnehmer (2 bis 50.000+) und Ligaspieltage an
+// Freilose alle in Runde 1, damit ab Runde 2 eine Zweierpotenz bleibt; Finale am letzten Spieltag
+const pkPlan = (N, M) => { N = Math.max(2, N); const R = Math.ceil(Math.log2(N));
+  return {N, M, R, frei:2 ** R - N, rd:Array.from({length:R}, (_, i) => ({r:i + 1, md:Math.round((i + 1) * M / R), d:i ? 2 ** (R - i - 1) : N - 2 ** (R - 1)}))}; };
+const pkRn = (r, R) => ['Finale', 'Halbfinale', 'Viertelfinale', 'Achtelfinale'][R - r] || r + '. Runde';
+// ponytail: Demo-Pokal des VfL fest (83 Angemeldete, 30 Spieltage, heute Spieltag 19); echte Auslosung zieht der Server vor Saisonbeginn
+const PK = {N:83, M:30, md:19, weg:[null, ['kai',54,41], ['mia',61,58], ['tobi',47,39], ['lena']]};
+const pkNow = () => { const P = pkPlan(PK.N, PK.M); return {P, nx:P.rd.find(x => x.md >= PK.md)}; };
+const pkTile = () => { const {P, nx} = pkNow(), w = PK.weg[nx.r - 1]; return `${pkRn(nx.r, P.R)} · Spieltag ${nx.md}${w ? ' gegen ' + first(w[0]) : ''}`; };
+function pokalScreen(){
+  const {P, nx} = pkNow(), q = pkPlan(S.pkN || PK.N, S.pkM || PK.M), de = n => n.toLocaleString('de-DE');
+  const weg = P.rd.map(x => { const w = PK.weg[x.r - 1], done = x.md < PK.md, rn = `${pkRn(x.r, P.R)} · Spieltag ${x.md}`;
+    if (x.r === 1 && !w) return `<div class="pk"><span class="jer" style="background:var(--soft);color:var(--accent)">${ic('check',16)}</span><div class="tx"><b>Freilos</b><span>${rn}</span></div></div>`;
+    if (!w) return `<div class="pk pk-o"><span class="jer empty">?</span><div class="tx"><b>Offen</b><span>${rn}</span></div></div>`;
+    return `<div class="pk${done ? '' : ' pk-nx'}">${av(w[0],32)}<div class="tx"><b>${done ? 'gegen ' : 'Du gegen '}${first(w[0])}</b><span>${rn}</span></div>${done ? `<span class="pts${w[1] > w[2] ? ' pk-w' : ''}">${w[1]}:${w[2]}</span>` : '<span class="pk-t">Nächstes Duell</span>'}</div>`; }).join('');
+  return `<div class="stack"><section class="card pad"><p class="eyebrow">Fan-Pokal · ${CLUBS.svf.s} · Saison ${CUR_SE}</p><h2 class="sec-t">${pkRn(nx.r, P.R)} · Spieltag ${nx.md}</h2>
+      <div class="tot"><div><span>Teilnehmer</span><b>${de(P.N)}</b></div><div><span>Runden</span><b>${P.R}</b></div><div><span>Freilose</span><b>${de(P.frei)}</b></div><div><span>Spieltage</span><b>${P.M}</b></div></div></section>
+    <section class="card pad"><h2 class="sec-t">Dein Weg</h2>${weg}</section>
+    <section class="card pad"><h2 class="sec-t">Runden</h2>${P.rd.map(x => `<div class="pk"><div class="tx"><b>${pkRn(x.r, P.R)}</b><span>Spieltag ${x.md} · ${de(x.d)} ${x.d === 1 ? 'Duell' : 'Duelle'}${x.r === 1 && P.frei ? ' · ' + de(P.frei) + ' Freilose' : ''}</span></div><span class="pk-t">${x.md < PK.md ? 'gespielt' : x === nx ? 'als Nächstes' : 'offen'}</span></div>`).join('')}</section>
+    <section class="card pad"><p class="eyebrow">Anmeldung · Saison ${nextSe(CUR_SE)}</p><h2 class="sec-t">${S.pkNext ? 'Du bist angemeldet' : 'Nur für Fans von ' + CLUBS.svf.s}</h2>
+      <button class="btn${S.pkNext ? ' ghost' : ''}" data-act="pk-an" style="margin-top:10px">${S.pkNext ? ic('check',16) + ' Angemeldet' : 'Anmelden'}</button></section>
+    ${S.role === 'admin' ? `<section class="card pad"><p class="eyebrow">Planung</p><div class="form" style="margin-top:6px"><label for="pk-n">Teilnehmer<input id="pk-n" type="number" min="2" max="50000" value="${q.N}"></label><label for="pk-m">Ligaspieltage<input id="pk-m" type="number" min="26" max="34" value="${q.M}"></label></div>
+      <h2 class="sec-t" style="margin-top:12px">${q.R} Runden · ${de(q.frei)} Freilose</h2>${q.rd.map(x => `<div class="pk"><div class="tx"><b>${pkRn(x.r, q.R)}</b><span>Spieltag ${x.md} · ${de(x.d)} ${x.d === 1 ? 'Duell' : 'Duelle'}</span></div></div>`).join('')}</section>` : ''}</div>`;
+}
+// Kader je Saison: höchstens 22, nur freigeschaltete Spieler (live am Platz gesehen), Entfernen ist endgültig, neue Saison leert den Kader
+// ponytail: Demo startet mit den 16 besten freigeschalteten Spielern; echter Saisonstart beginnt leer
+const KADER_MAX = 22;
+function kader(){
+  if (S.kaderSe !== CUR_SE){
+    const elf = Object.values(S.elf.slots), seen = PL.filter(x => (x.sp || 'fussball') === 'fussball' && x.seen).sort((a, b) => b.pts - a.pts).map(x => x.id);
+    S.kader = S.kaderSe ? [] : [...new Set([...elf.filter(id => PLD[id] && PLD[id].seen), ...seen])].slice(0, 16); S.kaderOut = []; S.kaderSe = CUR_SE; }
+  return S.kader; }
+const nextSe = se => { const y = +se.slice(0, 4) + 1; return y + '/' + String(y + 1).slice(2); };
+function kaderCard(){
+  const K = kader(), F = PL.filter(x => (x.sp || 'fussball') === 'fussball'), frei = F.filter(x => x.seen && !K.includes(x.id) && !S.kaderOut.includes(x.id)), zu = F.filter(x => !x.seen).length;
+  const row = (x, btn) => `<div class="pk">${jer(x)}<div class="tx"><b>${x.n}</b><span>${CLUBS[x.club].s} · ${POS[x.pos]}</span></div><span class="pts">${x.pts}</span>${btn}</div>`;
+  return `<section class="card pad"><p class="eyebrow">Saison ${CUR_SE} · Reset vor ${nextSe(CUR_SE)}</p><h2 class="sec-t">Dein Kader · ${K.length}/${KADER_MAX}</h2>
+    ${K.map(id => PLD[id]).sort((a, b) => TE_F.findIndex(f => f[0] === a.pos) - TE_F.findIndex(f => f[0] === b.pos) || b.pts - a.pts).map(x => row(x, `<button class="fol${S.kdRm === x.id ? ' kd-x' : ''}" data-act="kd-rm" data-id="${x.id}">${S.kdRm === x.id ? 'Endgültig?' : 'Entfernen'}</button>`)).join('')}
+    ${frei.length ? `<p class="eyebrow" style="margin-top:14px">Freigeschaltet · ${frei.length}</p>${frei.map(x => row(x, `<button class="fol" data-act="kd-add" data-id="${x.id}"${K.length >= KADER_MAX ? ' disabled' : ''}>Aufnehmen</button>`)).join('')}` : ''}
+    ${S.kaderOut.length ? `<p class="eyebrow" style="margin-top:14px">Entfernt</p>${S.kaderOut.map(id => row(PLD[id], '<button class="fol" disabled>Gesperrt</button>')).join('')}` : ''}
+    ${zu ? `<p class="note">${zu} Spieler noch nicht live gesehen</p>` : ''}</section>`;
 }
 const tipPts = (t, a, b) => !t ? 0 : t[0] === a && t[1] === b ? 10 : t[0] - t[1] === a - b ? 7 : Math.sign(t[0] - t[1]) === Math.sign(a - b) ? 5 : 0;
 const lastTipPts = () => LAST.reduce((s, [,, a, b, t, j]) => s + tipPts(t, a, b) * (j ? 2 : 1), 0);
@@ -2930,7 +2975,7 @@ function plSection(){
 }
 function albumAward(){
   const m = TM.find(x => x.id === sp().mid), pl = [m.h, m.g].flatMap(c => AUFST[m.id][c]).map(id => PLD[id]);
-  S.lastPl = {n:pl.length, neu:pl.filter(x => !x.seen).length, club:(pl.find(x => !x.seen) || {club:sp().h}).club}; pl.forEach(x => x.seen++);
+  S.lastPl = {n:pl.length, neu:pl.filter(x => !x.seen).length, club:(pl.find(x => !x.seen) || {club:sp().h}).club}; if (R.via === 'platz') pl.forEach(x => x.seen++);  // freigeschaltet nur durch bestätigten Stadionbesuch
   const hits = Object.values(STK).filter(x => !x.g && x.n === sp().venue);
   hits.forEach(x => S.alb[x.id] = (S.alb[x.id] || 0) + 1);
   return hits[0] && hits[0].id;
@@ -4417,6 +4462,7 @@ function arenaSport(){
   const tiles = [big() && ['elf', topSpiel(), 'users', club ? `${s_.elf[1]} Punkte am Spieltag · aufstellen bis Anpfiff<br><b class="kick-cd">${cdTxt()}</b>` : `Für ${CLUBS.svf.s} · ${s_.elf[1]} Punkte am Spieltag`],
     ['tipps', 'Tippspiel', 'dice', (club ? '' : `Für ${CLUBS.svf.s} · `) + (open ? `${open} ${open === 1 ? 'Tipp' : 'Tipps'} offen` : 'Alle Tipps abgegeben')],
     ['duelle', 'Duelle', 'duel', duelTile()],
+    ['pokal', 'Fan-Pokal', 'trophy', pkTile()],
     ['album', 'Album', 'book', `${got} von ${all.length} Stickern · ${FOTO.length} Fotoalben`]].filter(Boolean);
   return `<div class="stack">${arenaSel(false)}
     <section class="card pad"><div class="arena-grid">${tiles.map(([t, l, i, sub]) => `<button class="arena-t" data-act="arena" data-t="${t}">${ic(i,22)}<b>${l}</b><span>${sub}</span></button>`).join('')}</div></section>
@@ -4852,6 +4898,7 @@ const SCREENS = {
   tabelle:{title:'Tabelle', render: tabelleScreen},
   album:{title:'Stadion-Album', render: albumScreen},
   duelle:{title:'Duelle', render: duelScreen},
+  pokal:{title:'Fan-Pokal', render: pokalScreen},
   platz:{title:'Steckbrief', render: platzScreen},
   fahrten:{title:'Mitfahren', render: rideScreen},
   posten:{title:'Beitrag erstellen', render: postScreen},
@@ -5964,7 +6011,7 @@ document.addEventListener('click', e => {
     if (!d.pick || (d.pick === 't' && !(d.txt || '').trim())){ toast('Wähl erst einen Vorschlag oder schreib deinen Tipp hin'); return; }
     d.out = b.dataset.o; d.res = d.out === 'du' ? [10, 0] : d.out === 'opp' ? [0, 10] : [0, 0]; duelDone(d); return; }
   if (a === 'duel-eval'){ const d = S.duels.find(x => x.id === b.dataset.id); d.res = duelScore(d); duelDone(d); return; }
-  if (a === 'arena'){ const t = b.dataset.t; if (t === 'album' || t === 'duelle') location.hash = t; else if (t === 'fc'){ S.sheet = {t:'fc'}; render(); } else { S.ligaTab = t; S.elf.pick = null; location.hash = 'liga'; } return; }
+  if (a === 'arena'){ const t = b.dataset.t; if (t === 'album' || t === 'duelle' || t === 'pokal') location.hash = t; else if (t === 'fc'){ S.sheet = {t:'fc'}; render(); } else { S.ligaTab = t; S.elf.pick = null; location.hash = 'liga'; } return; }
   if (a === 'claim-club'){ S.claimClub = b.dataset.id; render(); return; }
   if (a === 'claim'){ const x = PLD[b.dataset.id];
     S.player = {id:x.id, club:x.club, pos:POS[x.pos], team:'1. Mannschaft', nr:x.nr}; S.claims[x.id] = 'ok'; render();
@@ -6102,6 +6149,12 @@ document.addEventListener('click', e => {
   else if (a === 'pu-tip'){ const v = id => Math.max(0, Math.min(199, parseInt($(id).value, 10) || 0)), h = v('#pu-h'), g = v('#pu-g');
     if (sp().mid === 'm1') S.tip = [h, g]; else S.tips[sp().mid] = [h, g]; render(); toast(`Tipp ${h}:${g} gespeichert`); }
   else if (a === 'pq'){ const k = b.dataset.k; S.pq[k] = true; S.pqNo[k] = false; if (k === 'sds') S.sdsOn = true; render(); toast(`An ${fansSvf()} Zuschauer gesendet`); }
+  else if (a === 'kd-add'){ const K = kader(), x = PLD[b.dataset.id]; if (K.length >= KADER_MAX || !x.seen || S.kaderOut.includes(x.id)) return; K.push(x.id); keepRender(); toast(`${x.n} ist im Kader`); }
+  else if (a === 'kd-rm'){ const id = b.dataset.id, x = PLD[id]; if (S.kdRm !== id){ S.kdRm = id; return keepRender(); }
+    S.kader = kader().filter(k => k !== id); S.kaderOut.push(id); S.kdRm = null;
+    Object.keys(S.elf.slots).forEach(k => { if (S.elf.slots[k] === id) delete S.elf.slots[k]; }); if (S.elf.cap === id) S.elf.cap = null;
+    keepRender(); toast(`${x.n} entfernt`); }
+  else if (a === 'pk-an'){ S.pkNext = !S.pkNext; keepRender(); toast(S.pkNext ? `Angemeldet für ${nextSe(CUR_SE)}` : 'Abgemeldet'); }
   else if (a === 'lim-t'){ S.limT = b.dataset.v; keepRender(); }
   else if (a === 'vote'){ S.vote = +b.dataset.i; S.luOpen.sds = true; render(); toast(`Stimme für ${sdsList()[S.vote][0]} abgegeben`); }
   else if (a === 'ev'){
@@ -6432,6 +6485,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('toggle', e => { if (e.target.matches && e.target.matches('details.lu')) S.luOpen[e.target.dataset.k] = e.target.open; }, true);
 document.addEventListener('input', e => {
+  if (e.target.id === 'pk-n' || e.target.id === 'pk-m'){ const v = +e.target.value, [lo, hi] = e.target.id === 'pk-n' ? [2, 50000] : [26, 34]; if (v >= lo && v <= hi){ S[e.target.id === 'pk-n' ? 'pkN' : 'pkM'] = v; keepRender(); } return; }
   if (e.target.id === 'live-q'){ S.liveQ = e.target.value; return keepRender(); }
   if (e.target.id !== 'net-q') return;
   S.netQ = e.target.value; keepRender();
