@@ -5811,7 +5811,7 @@ function recScreen(){
 
 /* ---------- Ablauf ---------- */
 const TABS_A = [['feed','Start','home'],['spiel','Live','rec'],['verein','Zahlen','trophy'],['netzwerk','Netzwerk','users'],['club','Teams','shield']];
-const TABS = [['feed','Start','home'],['arena','Arena','trophy'],['aufzeichnen','Live','rec'],['netzwerk','Netzwerk','users'],['club','Teams','shield']];
+const TABS = [['feed','Start','home'],['aufzeichnen','Live','rec'],['arena','Arena','trophy'],['netzwerk','Netzwerk','users'],['club','Teams','shield']];
 const BIGONLY = ['live','netzwerk','gruppen','gruppe','gruppe-neu','nachrichten','top-events','top-gruppen','events','beitraege'];
 const big = () => S.mode === 'gross';
 const current = () => { const h = location.hash.slice(1); return SCREENS[h] && (big() || !BIGONLY.includes(h)) ? h : 'feed'; };
