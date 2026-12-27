@@ -1217,7 +1217,7 @@ a.ev{text-decoration:none;color:inherit}
 .live-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--mute)}
 .live-f svg{flex:none;color:var(--ink)}
 .duel{margin-top:12px}
-.d-lbl{display:flex;justify-content:space-between;font-size:14px}
+.d-lbl{display:flex;justify-content:space-between;align-items:center;font-size:14px}.d-mid{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
 .d-lbl span{display:flex;align-items:center;gap:6px}
 .d-lbl b{font:800 18px/1 var(--f-head);font-variant-numeric:tabular-nums}
 .d-bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:6px;gap:2px}
@@ -3344,9 +3344,9 @@ function liveScreen(){
 
 
 
-function duelBar(a, b, k1='svf', k2='asv'){
+function duelBar(a, b, k1='svf', k2='asv', mid=''){
   const p = Math.round(a / (a + b) * 100);
-  return `<div class="duel"><div class="d-lbl"><span>${crest(k1,22)} <b>${a}</b></span><span><b>${b}</b> ${crest(k2,22)}</span></div>
+  return `<div class="duel"><div class="d-lbl"><span>${crest(k1,22)} <b>${a}</b></span>${mid ? `<small class="d-mid">${mid}</small>` : ''}<span><b>${b}</b> ${crest(k2,22)}</span></div>
     <div class="d-bar" role="img" aria-label="${a} gegen ${b} Fans"><i style="width:${p}%;background:${CLUBS[k1].c1}"></i><i style="width:${100-p}%;background:${CLUBS[k2].c1}"></i></div></div>`;
 }
 /* ---------- Automatischer Spieltags-Beitrag ---------- */
@@ -5702,10 +5702,10 @@ const zuRow = () => { const L = [...(checkedIn() ? ['du'] : []), ...LD_FANS], nm
 function voCard(){
   const t = sp().time.split(' · ')[1], ci = checkedIn(), m = matchState(), open = ciOpen(t);
   const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span><small class="tm-r">${lgRank('fussball', k)}. Platz</small></div>`, cd = `<small class="kick-cd" aria-live="off">${cdTxt()}</small>`;
-  const box = `<div class="vo-b"><div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div><div class="vo-fd"><p>Fan-Duell</p>${duelBar(fansSvf(), 41, sp().h, sp().g)}</div>${open || ci ? zuRow() : ''}
+  const box = `<div class="vo-b"><div class="score">${tm(sp().h)}<div class="res">${ci || fern() ? `${m.h}<i>:</i>${m.g}` : '<small>gegen</small>'}</div>${tm(sp().g)}</div><div class="vo-fd">${duelBar(fansSvf(), 41, sp().h, sp().g, 'Zuschauer')}</div>${open || ci ? zuRow() : ''}
       ${ci ? `<p class="vo-ok">${ic('check',18)} Du bist dabei · ${m.live || m.st === 'Abpfiff' ? (m.live ? '<span class="pulse"></span>' : '') + m.st : cd}</p>`
         : fern() ? `<p class="vo-ok off">${ic('pin',18)} Unterwegs · ${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
-        : `<p class="vo-ok off">${ic('clock',18)} ${hm2m(NOW_HM) - hm2m(t) > 150 ? 'Vorbei' : cd}</p>`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
+        : `<p class="vo-ok off">${hm2m(NOW_HM) - hm2m(t) > 150 ? 'Vorbei' : cd}</p>`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
   return `<div class="vo-m"><section class="card pad">${box}
     <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="bier">${kasseViz('glas', kpc('bier'), 20)} Bierspende</button>${admCog('geo')}</div>${evList()}</section></div>`;
 }
