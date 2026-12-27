@@ -1294,7 +1294,7 @@ a.ev{text-decoration:none;color:inherit}
 .poll-lk{margin:6px 0 0;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mute)}
 .vo-ok.off{color:var(--mute)}
 .kick-go{display:flex;margin:4px auto 0}
-.kd-x{background:#B3202A !important;color:#fff !important;border-color:#B3202A !important}.pk-w{color:var(--accent)}.pk-t{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}.pk-nx{background:var(--soft);border-radius:12px;padding-left:8px;padding-right:8px}.pk-nx .pk-t{color:var(--accent)}.pk-o{opacity:.6}
+.kd-sw{background:var(--accent) !important;color:var(--accent-ink,#fff) !important;border-color:var(--accent) !important}.kd-x{background:#B3202A !important;color:#fff !important;border-color:#B3202A !important}.pk-w{color:var(--accent)}.pk-t{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}.pk-nx{background:var(--soft);border-radius:12px;padding-left:8px;padding-right:8px}.pk-nx .pk-t{color:var(--accent)}.pk-o{opacity:.6}
 .tm-r{font-size:12px;font-weight:600;color:var(--mute)}.vo-b .score{margin-top:4px}.lv-ev{margin:16px 0 0}
 .lu{border-top:1px solid var(--line)}.lu:first-of-type{border-top:0}
 .lu summary{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;list-style:none}.lu summary::-webkit-details-marker{display:none}
@@ -2236,7 +2236,7 @@ const TOPSP = {
   cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
 const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
-const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', kader:null, kaderOut:[], kaderSe:null, kdRm:null, pkNext:false, pkN:null, pkM:null, leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
+const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', kdSwap:null, kader:null, kaderOut:[], kaderSe:null, kdRm:null, pkNext:false, pkN:null, pkM:null, leg:[0,1,2,3,4,7], legPick:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015, liga:'Kreisklasse', sp:112, g:31}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019, liga:'A-Klasse', sp:64, g:12}],
   erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, polls:[], pollTpl:'sieg', pollForm:false, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
   foe:{art:'tor', amt:2, cap:100, on:false}, foeCfg:{},
@@ -2567,13 +2567,19 @@ function kader(){
     S.kader = S.kaderSe ? [] : [...new Set([...elf.filter(id => PLD[id] && PLD[id].seen), ...seen])].slice(0, 16); S.kaderOut = []; S.kaderSe = CUR_SE; }
   return S.kader; }
 const nextSe = se => { const y = +se.slice(0, 4) + 1; return y + '/' + String(y + 1).slice(2); };
+// Gerade live gesehen: Aufstellungen des Spiels, bei dem du am Platz bist (oder das du gerade vom Platz speicherst)
+function liveSeen(){ const m = TM.find(x => x.id === sp().mid); if (!m || !AUFST[m.id] || !(checkedIn() || (R.st === 'save' && R.via === 'platz'))) return [];
+  return [m.h, m.g].flatMap(c => AUFST[m.id][c] || []).filter(id => PLD[id]); }
 function kaderCard(){
-  const K = kader(), F = PL.filter(x => (x.sp || 'fussball') === 'fussball'), zu = F.filter(x => !x.seen).length;
+  const K = kader(), elf = Object.values(S.elf.slots), sw = S.kdSwap && PLD[S.kdSwap];
+  const bank = K.filter(id => !elf.includes(id)).map(id => PLD[id]).sort((a, b) => TE_F.findIndex(f => f[0] === a.pos) - TE_F.findIndex(f => f[0] === b.pos) || b.pts - a.pts);
+  const neu = liveSeen().filter(id => !K.includes(id) && !S.kaderOut.includes(id)).map(id => PLD[id]);
   const row = (x, btn) => `<div class="pk">${jer(x)}<div class="tx"><b>${x.n}</b><span>${CLUBS[x.club].s} · ${POS[x.pos]}</span></div><span class="pts">${x.pts}</span>${btn}</div>`;
-  return `<section class="card pad"><p class="eyebrow">Saison ${CUR_SE} · Reset vor ${nextSe(CUR_SE)}</p><h2 class="sec-t">Dein Kader · ${K.length}/${KADER_MAX}</h2>
-    ${K.map(id => PLD[id]).sort((a, b) => TE_F.findIndex(f => f[0] === a.pos) - TE_F.findIndex(f => f[0] === b.pos) || b.pts - a.pts).map(x => row(x, `<button class="fol${S.kdRm === x.id ? ' kd-x' : ''}" data-act="kd-rm" data-id="${x.id}">${S.kdRm === x.id ? 'Endgültig?' : 'Entfernen'}</button>`)).join('')}
-    ${S.kaderOut.length ? `<p class="eyebrow" style="margin-top:14px">Entfernt</p>${S.kaderOut.map(id => row(PLD[id], '<button class="fol" disabled>Gesperrt</button>')).join('')}` : ''}
-    ${zu ? `<p class="note">${zu} Spieler noch nicht live gesehen</p>` : ''}</section>`;
+  return `<section class="card pad"><p class="eyebrow">Kader ${K.length}/${KADER_MAX} · Saison ${CUR_SE} · Reset vor ${nextSe(CUR_SE)}</p><h2 class="sec-t">Auswechselspieler</h2>
+    ${bank.map(x => row(x, sw ? `<button class="fol kd-sw" data-act="kd-sw" data-id="${x.id}">Tauschen</button>` : `<button class="fol${S.kdRm === x.id ? ' kd-x' : ''}" data-act="kd-rm" data-id="${x.id}">${S.kdRm === x.id ? 'Endgültig?' : 'Entfernen'}</button>`)).join('') || '<p class="note">Alle stehen in der Elf</p>'}
+    ${neu.length ? `<p class="eyebrow" style="margin-top:14px">Gerade live gesehen</p>${neu.map(x => row(x, K.length < KADER_MAX ? `<button class="fol" data-act="kd-add" data-id="${x.id}">Aufnehmen</button>`
+      : `<button class="fol" data-act="kd-pick" data-id="${x.id}" aria-pressed="${S.kdSwap === x.id}">${S.kdSwap === x.id ? 'Abbrechen' : 'Einwechseln'}</button>`)).join('')}` : ''}
+    ${S.kaderOut.length ? `<p class="eyebrow" style="margin-top:14px">Entfernt</p>${S.kaderOut.map(id => row(PLD[id], '<button class="fol" disabled>Gesperrt</button>')).join('')}` : ''}</section>`;
 }
 const tipPts = (t, a, b) => !t ? 0 : t[0] === a && t[1] === b ? 10 : t[0] - t[1] === a - b ? 7 : Math.sign(t[0] - t[1]) === Math.sign(a - b) ? 5 : 0;
 const lastTipPts = () => LAST.reduce((s, [,, a, b, t, j]) => s + tipPts(t, a, b) * (j ? 2 : 1), 0);
@@ -6148,7 +6154,9 @@ document.addEventListener('click', e => {
   else if (a === 'pu-tip'){ const v = id => Math.max(0, Math.min(199, parseInt($(id).value, 10) || 0)), h = v('#pu-h'), g = v('#pu-g');
     if (sp().mid === 'm1') S.tip = [h, g]; else S.tips[sp().mid] = [h, g]; render(); toast(`Tipp ${h}:${g} gespeichert`); }
   else if (a === 'pq'){ const k = b.dataset.k; S.pq[k] = true; S.pqNo[k] = false; if (k === 'sds') S.sdsOn = true; render(); toast(`An ${fansSvf()} Zuschauer gesendet`); }
-  else if (a === 'kd-add'){ const K = kader(), x = PLD[b.dataset.id]; if (K.length >= KADER_MAX || !x.seen || S.kaderOut.includes(x.id)) return; K.push(x.id); keepRender(); toast(`${x.n} ist im Kader`); }
+  else if (a === 'kd-add'){ const K = kader(), x = PLD[b.dataset.id]; if (K.length >= KADER_MAX || !(x.seen || liveSeen().includes(x.id)) || S.kaderOut.includes(x.id)) return; K.push(x.id); keepRender(); toast(`${x.n} ist im Kader`); }
+  else if (a === 'kd-pick'){ S.kdSwap = S.kdSwap === b.dataset.id ? null : b.dataset.id; S.kdRm = null; keepRender(); if (S.kdSwap) toast('Wähle den Auswechselspieler, der dafür geht'); }
+  else if (a === 'kd-sw'){ const inn = PLD[S.kdSwap], out = PLD[b.dataset.id]; if (!inn) return; S.kader = kader().map(id => id === out.id ? inn.id : id); S.kaderOut.push(out.id); S.kdSwap = null; keepRender(); toast(`${inn.n} für ${out.n} im Kader`); }
   else if (a === 'kd-rm'){ const id = b.dataset.id, x = PLD[id]; if (S.kdRm !== id){ S.kdRm = id; return keepRender(); }
     S.kader = kader().filter(k => k !== id); S.kaderOut.push(id); S.kdRm = null;
     Object.keys(S.elf.slots).forEach(k => { if (S.elf.slots[k] === id) delete S.elf.slots[k]; }); if (S.elf.cap === id) S.elf.cap = null;
