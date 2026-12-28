@@ -5059,8 +5059,8 @@ const SCREENS = {
         <div class="tot"><div><span>Events</span><b>${P.games}</b></div><div><span>Fan-Kilometer</span><b>${km(P.km)}</b></div><div><span>Stadien und Hallen</span><b>${P.grounds}</b></div><div><span>Tore gesehen</span><b>${P.goals}</b></div></div></section>`;
     const ueber = `<button class="card pad pf-ab" data-act="pf-ab" aria-expanded="${!!S.pfAb}"><h2 class="sec-t">Über mich</h2>${ic('chev',18)}</button>${S.pfAb ? info + interessen : ''}`;
     // Fan-Profil in drei Reitern statt einer 3.400 px langen Seite
-    const PT = [['ich','Profil'], ['spiele','Live gesehen'], ['abz','Rang']], pt = PT.some(t => t[0] === S.pfSec) ? S.pfSec : 'ich';
-    const ptBar = `<section class="card pad pt-bar"><div class="seg" role="tablist" aria-label="Profil" style="margin-top:0;grid-template-columns:repeat(3,1fr)">${PT.map(([k, l]) => `<button role="tab" aria-selected="${pt === k}" data-act="pf-sec" data-k="${k}">${l}</button>`).join('')}</div></section>`;
+    const PT = [['ich','Profil'], ['spiele','Live gesehen']], pt = PT.some(t => t[0] === S.pfSec) ? S.pfSec : 'ich';
+    const ptBar = `<section class="card pad pt-bar"><div class="seg" role="tablist" aria-label="Profil" style="margin-top:0;grid-template-columns:repeat(${PT.length},1fr)">${PT.map(([k, l]) => `<button role="tab" aria-selected="${pt === k}" data-act="pf-sec" data-k="${k}">${l}</button>`).join('')}</div></section>`;
     return `<div class="stack li" style="${pfStyle()}">${ext ? '<section class="card pad pf-xb"><b>Besucheransicht</b><button class="btn sm" data-act="pf-ext">Fertig</button></section>' : ''}${head}${ptBar}${pt === 'ich' ? laufCard('spieler', ext) + laufCard('trainer', ext) + (ext && !erfolge.includes('class="tl"') ? '' : erfolge) + ueber : ''}${pt === 'spiele' ? liveCard() + saisonC : ''}${pt === 'abz' ? rankCard() + serieCard() + abzCard() + rbTeaser() : ''}
     </div>`;
   }}
