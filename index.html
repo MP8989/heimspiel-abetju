@@ -2302,7 +2302,7 @@ function scoreline(m){
 function actCard(p){
   const who = PEOPLE[p.who];
   return `<article class="card">
-    <div class="act-h pad">${av(p.who,40)}<div class="who"><b>${who.n}</b><span>${p.when} · ${esc(p.place)}</span></div>${who.f || p.who === 'du' ? '' : folBtn(p.who)}</div>
+    <div class="act-h pad">${av(p.who,40)}<div class="who"><b>${who.n}</b><span>${p.when}</span></div>${who.f || p.who === 'du' ? '' : folBtn(p.who)}</div>
     <div class="pad">
       <h3 class="act-t">${esc(p.title)}</h3>${p.artist ? artLink(p.artist) : ''}
       ${p.desc ? `<p class="act-d">${esc(p.desc)}</p>` : ''}
@@ -3053,7 +3053,7 @@ const postBox = p => { const op = !!S.pfAll['p' + p.id], more = p.list && p.list
 function gifCard(p){
   const P_ = PEOPLE[p.who];
   return `<article class="card">
-    <div class="act-h pad">${av(p.who,40)}<div class="who"><b>${P_.n}</b><span>${P_.h} · ${p.when}</span></div></div>
+    <div class="act-h pad">${av(p.who,40)}<div class="who"><b>${P_.n}</b><span>${p.when}</span></div></div>
     <div class="pad"><p class="post-txt">${esc(p.text)}</p>${postBox(p)}</div>${p.gif ? gifBox() : ''}
     ${kudosRow(p)}</article>`;
 }
@@ -3333,7 +3333,7 @@ function ivCard(){
     <form class="chat-f" id="iv-form"><input id="iv-in" placeholder="Deine Frage an Louis" maxlength="140" autocomplete="off" aria-label="Frage stellen"><button class="btn" type="submit">Fragen</button></form>
     <button class="btn ghost" style="margin-top:10px" data-act="iv-remind">${ic('bell',16)} Erinnern, wenn es losgeht</button></section>`;
 }
-const ivTeaser = () => `<article class="card pad"><div class="act-h">${ini('Louis Elter','#1B7A3D',48)}<div class="who"><b>Louis Elter</b><small class="hl">Sturm, Nr. 9 · VfL Mönchberg</small><span><span class="livebadge" style="position:static;padding:3px 6px"><i></i>LIVE MITTWOCH 19:00</span></span></div></div>
+const ivTeaser = () => `<article class="card pad"><div class="act-h">${ini('Louis Elter','#1B7A3D',48)}<div class="who"><b>Louis Elter</b><span><span class="livebadge" style="position:static;padding:3px 6px"><i></i>LIVE MITTWOCH 19:00</span></span></div></div>
   <p class="act-d" style="margin-top:12px">Am Mittwoch um 19:00 bin ich live und beantworte eure Fragen, egal zu welchem Thema. Stellt sie schon jetzt!</p>
   <a class="btn" href="#live" style="text-align:center;text-decoration:none;margin-top:12px">Frage stellen</a></article>`;
 /* ---------- Spenden ---------- */
@@ -3424,7 +3424,7 @@ try { const x = JSON.parse(localStorage.getItem('stpmb-sk') || 'null'); if (x &&
 function autoPost(){
   const A = S.sk; if (!A || A.st !== 'shared') return '';
   const nx = AUTO_T.slice().reverse().find(t => t[0] > A.n);
-  return `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>Gerade eben · Sportplatz am Wasen</span></div></div>
+  return `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>Gerade eben</span></div></div>
     <div class="pad">${A.txt ? `<p class="post-txt">${esc(A.txt)}</p>` : ''}${scoreline([SKD.h, SKD.s[0], SKD.s[1], SKD.g, SKD.lg])}${skInfo(GM[0])}
       <p class="sub auto-lv">${nx ? `Noch ${nx[0] - A.n} Applaus bis ${nx[2]}` : 'Gold! Die Karte glänzt jetzt in deinem Album.'} <a href="#album" data-act="sk-alb" style="color:var(--you);font-weight:600">Karte ansehen</a></p></div>
     <div class="kudos pad">${A.likers.length ? `<span class="avs">${A.likers.slice(-3).map(k => av(k,24)).join('')}</span>` : ''}<span>${A.n} Applaus</span></div></article>`;
@@ -3801,7 +3801,7 @@ const ini = (n, c, s=40) => `<span class="av" style="--s:${s}px;background-color
 const evBox = e => { const d = new Date(e.d + 'T12:00');
   return `<div class="ev"><div class="date"><small>${d.toLocaleDateString('de-DE', {weekday:'short'}).slice(0, 2).toUpperCase()}</small><b>${d.getDate()}</b></div><div class="tx"><b>${esc(e.t)}</b><span>${[d.toLocaleDateString('de-DE', {day:'numeric', month:'short'}), e.z && e.z + ' Uhr', e.o && esc(e.o)].filter(Boolean).join(' · ')}</span></div></div>`; };
 const textCard = p => `<article class="card">
-  <div class="act-h pad">${p.verein ? crest('svf',40) : av('du',40)}<div class="who"><b>${p.verein ? 'VfL Mönchberg 1920 <span class="role">Verein</span>' : PEOPLE.du.n + (S.player ? ' <span class="role">Spieler</span>' : '')}</b><span>Gerade eben · ${esc(p.aud)}</span></div></div>
+  <div class="act-h pad">${p.verein ? crest('svf',40) : av('du',40)}<div class="who"><b>${p.verein ? 'VfL Mönchberg 1920 <span class="role">Verein</span>' : PEOPLE.du.n + (S.player ? ' <span class="role">Spieler</span>' : '')}</b><span>Gerade eben</span></div></div>
   <div class="pad">${p.text ? `<p class="post-txt">${esc(p.text)}</p>` : ''}${tagLine(p.tags)}${p.poll ? postPoll(p) : ''}${p.ev ? evBox(p.ev) : ''}${p.tkt ? tktBox(p.tkt, 'du', p.id) : ''}${p.ride ? `<a class="linkchip" href="#fahrten">${ic('bus',18)} Mitfahren</a>` : ''}${p.arena ? arenaArt(p.arena) : ''}${p.match ? `<a class="linkchip" href="#spiel">${crest('svf',22)} VfL Mönchberg – TSV Röllfeld</a>` : ''}</div>
   ${p.photo ? '<div class="ph ph0 post-ph" role="img" aria-label="Foto (Platzhalter)"><em>Foto</em></div>' : ''}${p.gif ? gifBox() : ''}
   ${kudosRow(p)}
@@ -5111,7 +5111,7 @@ const fbWho = x => { const p = PLD[x.id], m = S.player || {};
 const glTxt = o => GL_O[o].replace('den Verein', 'den ' + CLUBS.svf.s);
 function fbPost(x){
   const p = fbWho(x), c = CLUBS[p.club];
-  return `<article class="card"><div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>Verein · Spielerfragebogen · ${x.when}</span></div></div>
+  return `<article class="card"><div class="act-h pad">${crest(p.club,40)}<div class="who"><b>${c.n}</b><span>${x.when}</span></div></div>
     <div class="fb-hero" style="--c1:${c.c1}"><span class="fb-k">${x.a.length} ${x.a.length === 1 ? 'Frage' : 'Fragen'} an</span><b>${esc(p.n)}</b><span>${[p.pos, p.nr ? 'Nr. ' + p.nr : ''].filter(Boolean).join(' · ')}</span></div>
     <div class="pad"><dl class="fb-qa">${x.a.map(([q, t]) => `<dt>${esc(FB_Q[q])}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
       <button class="btn sm ghost" data-act="fb-st" data-id="${x.id}" style="margin-top:14px">${ic('share',15)} Als Story teilen</button></div>
