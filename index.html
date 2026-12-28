@@ -2633,13 +2633,9 @@ function ligaRows(id, g = curGame()){
 const kFans = () => Object.values(ARTISTS).reduce((a, x) => a + x.fans, 0);
 const kElfRank = () => kElfN() ? Math.max(1, Math.round(kFans() / 2 * (1 - Math.min(1, kElfPts() / 600)) ** 2)) : 0;
 function rankCard(){
-  const me = id => ligaRows(id, 'gesamt').rows.find(r => r.me), s_ = stat('du'), de = n => n.toLocaleString('de-DE');
-  const R = [['Freunde', me('freunde').rank, 5], ['VfL-Fans', me('svf').rank, 214], ['Kreis Aschaffenburg', KREIS_DU.gesamt, 3412]];
-  const G = [...(big() ? [[topSpiel() + ' · Fußball', s_.elf, 'elf']] : []), ['Tippspiel', s_.tipp, 'tipp']];
-  return `<section class="card pad"><p class="eyebrow">Punkte und Ranking · ${HS} 2026/27</p>
-    <div class="tot">${R.map(([l, r, n]) => `<div><span>${l}</span><b>${de(r)}.</b><span>von ${de(n)}</span></div>`).join('')}<div><span>Punkte gesamt</span><b>${de(gval(s_, 'gesamt', 0))}</b><span>+${gval(s_, 'gesamt', 1)} am 18. Spieltag</span></div></div>
-    <div class="rk-l">${[...G.map(([l, v, g]) => [l, de(Math.round(v[0] * HS_F)), `Platz ${de(KREIS_DU[g])} im Kreis Aschaffenburg`])]
-      .map(([l, pt, r]) => `<div class="rk-r"><div><b>${l}</b><small>${r}</small></div><b class="rk-p">${pt}</b></div>`).join('')}</div></section>`;
+  const R = [['fan','Fan'], ['tipp','Tippkönig'], ['mgr','Manager']].map(([g, n]) => [n, ['leg','ser'].map(k => { const e = limE(g, k), L = e.L(), i = L.findIndex(x => x[0].id === 'du');
+    return i < 0 ? '' : `<div class="rk-r"><div><b>${e.n}</b><small>${L[i][1]} ${L[i][2]} · von ${L.length}</small></div><b class="rk-p">${i + 1}.</b></div>`; }).join('')]);
+  return `<section class="card pad"><h2 class="sec-t">Rang · ${CLUBS.svf.s}</h2>${R.map(([n, h]) => h ? `<h3 class="lim-h">${n}</h3><div class="rk-l">${h}</div>` : '').join('')}</section>`;
 }
 function ligenTab(){
   const L = ligaList(), id = S.ligaL, g = curGame(), gn = GAMES.find(x => x[0] === g)[1], {rows, size} = ligaRows(id), name = (L.find(l => l[0] === id) || [0,'Liga'])[1];
@@ -3720,7 +3716,7 @@ function myBar(){
 }
 function fcnClub(){
   const c = CLUBS.fcn, rk = BL2.findIndex(r => r.k === 'fcn') + 1, T = FCN_TEAMS.find(t => t[0] === S.fcnTeam) || FCN_TEAMS[0], fol = 18400;
-  const CT = [...(T[0] === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.fcnTab) ? S.fcnTab : CT[0][0];
+  const CT = [...(T[0] === '1' ? [['tabelle','Liga'], ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.fcnTab) ? S.fcnTab : CT[0][0];
   const lt = S.fcnLg || 'tab', frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f), G = FCN_G.filter(g => g.r), res = g => g.h ? g.r : [g.r[1], g.r[0]];
   const POSN = {TW:'Tor', ABW:'Abwehr', MF:'Mittelfeld', ST:'Sturm'};
   let body = '';
@@ -3779,7 +3775,7 @@ function clubScreen(){
   const day = m => m.l.split(' · ')[1], fol = A ? A.fans : ABT.reduce((n, x) => n + x.fans, 0);
   const helf = !A || A.s === 'fussball';
   const frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f);
-  const CT = [...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : CT[0][0];
+  const CT = [...(S.team === '1' ? [['tabelle','Liga'], ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : CT[0][0];
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
       <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg}` : 'Sportverein'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
