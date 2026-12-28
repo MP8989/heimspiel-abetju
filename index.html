@@ -2150,6 +2150,12 @@ function lgTable(k){
 const REAL_TAB = [['fu1',18,14,3,1,57,24,45],['fu2',18,14,2,2,78,17,44],['fu3',17,12,3,2,52,22,39],['asv',16,11,2,3,48,22,35],['djk',18,10,3,5,42,29,33],
   ['mb1',18,8,5,5,46,39,29],['fu4',17,8,3,6,41,30,27],['fu5',17,8,1,8,27,28,25],['fu6',15,6,5,4,40,33,23],['svf',17,6,4,7,34,30,22],
   ['mb2',16,3,4,9,25,36,13],['mb3',16,4,1,11,20,46,13],['mb4',17,3,3,11,29,51,12],['mb5',17,3,2,12,15,64,11],['mb6',17,2,4,11,21,55,10],['tsk',18,0,3,15,16,65,3]];
+// Zweiter eigener Verein: 1. FC Nürnberg, echte Tabelle 2. Bundesliga 2026/27 nach dem 16. Spieltag (sportschau.de)
+CLUBS.fcn = {n:'1. FC Nürnberg', s:'1. FC Nürnberg', ab:'FCN', c1:'#A50D26', c2:'#FFFFFF'};
+CLUBS.osn = {n:'VfL Osnabrück', s:'VfL Osnabrück', ab:'OSN', c1:'#5B2C83', c2:'#FFFFFF'};
+const BL2 = 'Hertha BSC,13,3,0,41,14|1. FC Magdeburg,10,3,3,36,19|VfL Wolfsburg,7,6,3,33,21|1. FC Nürnberg,7,5,4,32,24|1. FC Kaiserslautern,7,5,4,18,19|VfL Bochum,7,2,7,22,21|Dynamo Dresden,6,4,6,26,26|1. FC Heidenheim,6,4,6,29,32|Hannover 96,6,4,6,21,27|Arminia Bielefeld,5,6,5,22,21|FC St. Pauli,4,7,5,19,23|SV Darmstadt 98,5,4,7,16,25|Eintracht Braunschweig,5,3,8,25,26|Holstein Kiel,4,5,7,19,18|Energie Cottbus,4,5,7,22,30|VfL Osnabrück,3,5,8,17,23|Greuther Fürth,3,4,9,16,28|Karlsruher SC,3,3,10,20,37'
+  .split('|').map(r => { const [n, ...z] = r.split(','), [w, d, l, gf, ga] = z.map(Number); return {n, w, d, l, gf, ga, p:3 * w + d}; });
+const FCN_LAST = {d:'Fr, 18. Dez.', g:'osn', r:'2:2', t:'Markhiyev 31. (FE), Fernández 86. · Opitz 62., 69.'};
 const lgTable0 = lgTable;
 // ponytail: Vorjahre sind Beispieldaten aus festen Zufallswerten (30 Spiele, gleiche Vereine); echte Abschlusstabellen von bfv.de ersetzen sie
 const lgPast = se => REAL_TAB.map(([c]) => { const f = x => hsh(se + c + x), w = 4 + Math.floor((f('w') * .6 + lgSt(c) * .4) * 18), d = Math.min(30 - w, Math.floor(f('d') * 9)), l = 30 - w - d;
@@ -2317,6 +2323,9 @@ const spielExtra = () => { const d = S.grz, res = ABT.length > 1 && !(S.cAuto ==
   return (res ? resBlock() : '') + (d ? `<p class="cs-ok">${ic('check',15)} Du hast Louis Elter gratuliert: „${esc(d)}“</p>`
     : ''); };
 const spielPost = () => clubCard(POSTS.find(x => x.id === 'c1'));
+const fcnPost = () => `<article class="card"><div class="act-h pad">${crest('fcn',40)}<div class="who"><b>${CLUBS.fcn.n}</b><span>${FCN_LAST.d}</span></div></div>
+  <div class="pad" style="padding-bottom:16px"><div class="gfx" role="img" aria-label="1. FC Nürnberg gegen VfL Osnabrück 2 zu 2" style="background:linear-gradient(135deg,#5A0714,#A50D26 55%,#5A0714)"><div class="lbl">ENDSTAND · 2. BUNDESLIGA</div>
+    <div class="row">${crest('fcn',54)}<div class="big">${FCN_LAST.r}</div>${crest(FCN_LAST.g,54)}</div><div class="sc">Tore: ${FCN_LAST.t}</div></div></div></article>`;
 function clubCard(p){
   const c = CLUBS[p.club];
   return `<article class="card">
@@ -3689,14 +3698,27 @@ const helferAdmin = () => { const open = DIENSTE.map(dienst).reduce((n, d) => n 
     ${[['kai',31], ['lena',18], ['du',hstSum('ok')], ['tobi',12], ['mia',9]].sort((x, y) => y[1] - x[1]).map(([k, h], i) => `<div class="tl"><b style="width:18px">${i + 1}.</b>${av(k,28)}<div class="tx"><b>${k === 'du' ? 'Du' : PEOPLE[k].n}</b></div><b>${h} Std.</b></div>`).join('')}
     ${open ? `<button class="btn" style="margin-top:12px" data-act="helfer">Fehlende Helfer anfragen</button>` : ''}</section>`; };
 const clubSp = c => Object.keys(LG).find(k => LG[k].t.includes(c));
-const myClubs = () => ['svf', ...NET.vereine.map(x => x.k).filter(k => S.follow[k])];
+const myClubs = () => ['svf', 'fcn', ...NET.vereine.map(x => x.k).filter(k => S.follow[k])];
 function myBar(){
   const L = [...new Set([...myClubs(), S.clubSel])];
   return `<div class="sportbar" role="group" aria-label="Deine Vereine">${L.map(k => `<button class="chip" data-act="my-club" data-k="${k}" aria-pressed="${S.clubSel === k}">${crest(k,18)}${CLUBS[k].s}</button>`).join('')}
     ${Object.keys(ARTISTS).filter(artFol).map(k => `<a class="chip" href="#kuenstler" data-act="art-go" data-k="${k}"><span class="art-dot" style="background:${ARTISTS[k].c}">${ic('music',11)}</span>${ARTISTS[k].n}</a>`).join('')}
     <a class="chip" href="#netzwerk" data-act="netcat" data-c="vereine">${ic('plus',15)}Mehr folgen</a></div>`;
 }
+function fcnClub(){
+  const c = CLUBS.fcn, rk = BL2.findIndex(r => r.n === c.n) + 1;
+  return `<div class="stack">${myBar()}
+    <section class="card" style="padding-top:0;overflow:hidden"><div class="gband" style="background:linear-gradient(135deg, ${c.c1}, color-mix(in srgb, ${c.c1} 55%, #000))"></div>
+      <div class="pad"><div class="ghead">${crest('fcn',64)}<div><h2>${c.n}</h2><p class="sub">Fußball · 2. Bundesliga</p></div></div></div></section>
+    <section class="card pad"><p class="eyebrow">2. Bundesliga · 16. Spieltag</p><h2 class="sec-t">${rk}. Platz</h2>
+      <div class="tl">${ic('check',18)}<div class="tx"><b>Zuletzt</b><span>${FCN_LAST.r} gegen ${CLUBS[FCN_LAST.g].s} · ${FCN_LAST.d}</span></div></div>
+      <div class="tl">${ic('calendar',18)}<div class="tx"><b>Nächstes Spiel</b><span>16. Jan. · bei Hertha BSC</span></div></div></section>
+    <section class="card pad"><p class="eyebrow">Tabelle 2026/27</p><table class="lb"><thead><tr><th>#</th><th>Verein</th><th>Tore</th><th>Pkt.</th></tr></thead><tbody>
+      ${BL2.map((r, i) => `<tr class="${r.n === c.n ? 'me' : ''}"><td>${i + 1}</td><td>${r.n}</td><td>${r.gf}:${r.ga}</td><td>${r.p}</td></tr>`).join('')}</tbody></table></section>
+  </div>`;
+}
 function otherClub(k){
+  if (k === 'fcn') return fcnClub();
   const sk = clubSp(k), c = CLUBS[k], x = NET.vereine.find(v => v.k === k), nx = lgNextHome(sk, k), rk = lgRank(sk, k);
   const m = TM.find(t => t.h === k || t.g === k);
   return `<div class="stack">${myBar()}
@@ -3880,18 +3902,18 @@ const netPool = () => [...NET.vereine, ...Object.keys(CLUBS).filter(k => !NET.ve
   ...NET.sportler, ...PL.filter(x => !/^Spieler \d/.test(x.n) && !NET.sportler.some(y => y.id === 'p:' + x.id)).map(x => ({id:'p:' + x.id, pl:x.id, n:x.n, c:CLUBS[x.club].c1, sub:`${({TW:'Tor', ABW:'Abwehr', MF:'Mittelfeld', ST:'Sturm'})[x.pos]} · ${CLUBS[x.club].s}`, mut:''})), ...NET.gruppen, ...NET.fans, ...Object.keys(PEOPLE).filter(k => k !== 'du' && !NET.fans.some(x => x.p === k)).map(k => ({id:k, p:k, n:PEOPLE[k].n, sub:PEOPLE[k].h || '', mut:''}))];
 const netHits = q => netPool().filter(x => ((x.k ? CLUBS[x.k].n + ' ' + CLUBS[x.k].s : x.n) + ' ' + x.sub).toLowerCase().includes(q));
 // Netzwerk: Kästchen öffnet „Folge ich“, nochmal tippen schließt (dann Vorschläge aller Kategorien) (Zahl = Länge der Liste), darunter Vorschläge ohne die, denen du schon folgst
-const folIds = c => c === 'vereine' ? ['svf', ...Object.keys(CLUBS).filter(k => k !== 'svf' && S.follow[k])]
+const folIds = c => c === 'vereine' ? ['svf', 'fcn', ...Object.keys(CLUBS).filter(k => k !== 'svf' && k !== 'fcn' && S.follow[k])]
   : c === 'sportler' ? Object.keys(S.follow).filter(k => S.follow[k] && k.startsWith('p:'))
   : c === 'gruppen' ? NET.gruppen.filter(g => S.follow[g.id] || g.mine).map(g => g.id)
   : Object.keys(PEOPLE).filter(k => k !== 'du' && S.follow[k]);
-const folRow = x => { const grp = x.id.startsWith('g:'), home = x.id === 'svf', pid = x.pl || (x.id.startsWith('p:') && PLD[x.id.slice(2)] ? x.id.slice(2) : null);
+const folRow = x => { const grp = x.id.startsWith('g:'), home = x.id === 'svf' || x.id === 'fcn', pid = x.pl || (x.id.startsWith('p:') && PLD[x.id.slice(2)] ? x.id.slice(2) : null);
   const open = x.k ? `data-act="open-club" data-k="${x.k}"` : grp ? `data-act="open-grp" data-id="${x.id}"` : pid ? `data-act="pstk" data-id="${pid}"` : '';
   const pic = x.k ? crest(x.k,40) : x.p ? av(x.p,40) : grp ? gthumb(x) : ini(x.n, x.c, 40);
   return `<div class="pk">${open ? `<button class="fol-o" ${open}>` : '<span class="fol-o">'}${pic}<span class="tx"><b>${x.k ? CLUBS[x.k].n : esc(x.n)}</b><span>${esc(x.sub || '')}</span></span>${open ? '</button>' : '</span>'}<button class="fol" data-act="follow" data-id="${x.id}" aria-pressed="true"${home ? ' disabled' : ''}>${ic('check',14)}${grp ? 'Mitglied' : 'Folge ich'}</button></div>`; };
 function netzScreen(){
   const cats = [['vereine','Vereine'],['sportler','Sportler'],['gruppen','Gruppen'],['fans','Fans']];
   const q = (S.netQ || '').trim().toLowerCase(), hits = q ? netHits(q) : [];
-  const pool = netPool(), byId = id => id === 'svf' ? {id, k:'svf', sub:'Dein Verein'} : CLUBS[id] ? {id, k:id, sub:(z => `${z.n} · ${z.lg}`)(SP[clubSp(id) || 'fussball'])} : pool.find(x => x.id === id), F = Object.fromEntries(cats.map(([k]) => [k, folIds(k).map(byId).filter(Boolean)])), N = Object.fromEntries(cats.map(([k]) => [k, F[k].length]));
+  const pool = netPool(), byId = id => id === 'svf' ? {id, k:'svf', sub:'Dein Verein'} : id === 'fcn' ? {id, k:'fcn', sub:'Dein Verein · 2. Bundesliga'} : CLUBS[id] ? {id, k:id, sub:(z => `${z.n} · ${z.lg}`)(SP[clubSp(id) || 'fussball'])} : pool.find(x => x.id === id), F = Object.fromEntries(cats.map(([k]) => [k, folIds(k).map(byId).filter(Boolean)])), N = Object.fromEntries(cats.map(([k]) => [k, F[k].length]));
   const vor = (S.netCat ? NET[S.netCat] : cats.flatMap(([k]) => NET[k])).filter(x => !(S.follow[x.id] || x.mine));
   const intro = {vereine:'Vereine aus deiner Region', sportler:'Sportler, die du live gesehen hast oder kennen könntest', gruppen:'Gruppen zu deinen Vereinen und Hobbys', fans:'Fans, die oft am selben Platz sind wie du'}[S.netCat];
   return `<div class="stack">${S.role === 'admin' ? wxAdmin() : ''}
@@ -4929,12 +4951,12 @@ const SCREENS = {
       + (more ? `<button class="btn ghost feed-more" data-act="feed-more">${more} weitere Beiträge</button>` : '');
     if (S.role === 'admin') return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>${spielPost()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>${spielPost()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · 1. FC Nürnberg echt (sportschau.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${spielKarte()}${composer().replace(/<\/section>\s*$/, usugCard() + '</section>')}${fbInbox()}${sortBar()}${vOk ? spielPost() + cSugPosts() + fbList().map(fbPost).join('') + S.posts.map(textCard).join('') : ''}${fOk ? uSugPosts() + autoPost() + own : ''}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${spielKarte()}${composer().replace(/<\/section>\s*$/, usugCard() + '</section>')}${fbInbox()}${sortBar()}${vOk ? spielPost() + fcnPost() + cSugPosts() + fbList().map(fbPost).join('') + S.posts.map(textCard).join('') : ''}${fOk ? uSugPosts() + autoPost() + own : ''}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · 1. FC Nürnberg echt (sportschau.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
   }},
