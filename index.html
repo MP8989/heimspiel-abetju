@@ -3747,7 +3747,7 @@ function fcnClub(){
         : `<h3 class="lim-h">Meiste Spiele im Stadion</h3><table class="lb"><tbody>${FCN_FANS.map(([k, n], i) => `<tr class="${k === 'du' ? 'me' : ''}"><td>${i + 1}</td><td>${av(k,24)} ${k === 'du' ? 'Du' : PEOPLE[k].n}</td><td><b>${n}</b> Spiele</td></tr>`).join('')}</tbody></table>`}</section>`; }
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband" style="background:linear-gradient(120deg, ${c.c1} 0 58%, color-mix(in srgb, ${c.c1} 60%, #000) 58.2%)"></div>
-      <div class="pad"><div class="ghead">${crest('fcn',64)}<div><h2>1. FC Nürnberg e.V.</h2><p class="sub">Sportverein · gegründet 1900 · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
+      <div class="pad"><div class="ghead">${crest('fcn',64)}<div><h2>1. FC Nürnberg e.V.</h2><p class="sub">Sportverein · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
       <div class="gbtns"><button class="btn sm ghost" data-act="club-fol" aria-expanded="${!!S.clubFol}">${ic('users',16)} Follower</button></div>
       ${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen dem Verein.</p></div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="fcn-tm">Mannschaft<select id="fcn-tm">${FCN_TEAMS.map(([k, n, l]) => `<option value="${k}"${T[0] === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
@@ -3782,7 +3782,7 @@ function clubScreen(){
   const CT = [...(S.team === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : CT[0][0];
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
-      <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg} · Abteilung seit ${A.since}` : 'Sportverein · gegründet 1920'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
+      <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg}` : 'Sportverein'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
       <div class="gbtns"><a class="btn sm ghost" href="#shop">${ic('bag',16)} Vereinsshop</a><button class="btn sm ghost" data-act="club-fol" aria-expanded="${!!S.clubFol}">${ic('users',16)} Follower</button>
         </div>
       ${spHead()}${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
