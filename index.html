@@ -1317,6 +1317,17 @@ a.ev{text-decoration:none;color:inherit}
 .msg.me{justify-content:flex-end}
 .msg.me .bub{background:var(--soft);border-radius:14px 14px 4px 14px}
 .chat-f{display:flex;gap:8px;margin-top:12px}
+.chat-ev{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.chat-ev button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 12px/1.1 var(--f-body);cursor:pointer;min-width:0}
+.chat-ev button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-ev button:active{background:var(--soft)}
+.msg.rep{align-items:flex-start}
+.msg.rep .rep-i{width:32px;height:32px;flex:none;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;color:var(--accent)}
+.msg.rep .bub{background:var(--card);border:1px solid var(--line);border-left:3px solid #F2C230;border-radius:4px 14px 14px 4px;max-width:88%}
+.msg.rep.ok .bub{border-left-color:var(--accent)}
+.msg.rep .mh b{font-variant-numeric:tabular-nums}
+.msg.rep small svg{vertical-align:-2px;color:var(--accent)}
+.msg.rep .rep-ok{margin-top:8px;display:flex;align-items:center;gap:4px}
 .chat-f input{flex:1;min-width:0;font:600 15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:10px 14px}
 .chat-f .btn{width:auto;padding:10px 16px}
 .fdm{margin-top:12px;border-radius:12px;background:var(--soft);padding:18px 16px;text-align:center}
@@ -3392,6 +3403,13 @@ function evSheet(s){
       <button class="btn" data-act="ev-send">Melden · ${sp().clock(s.min)}</button></div>
     </div>`;
 }
+// Spielmeldungen stehen als eigene Nachricht im Platz-Chat; Fans am Platz bestätigen, der Verein nicht
+let REP_N = 0;
+const repChat = r => { r.id = ++REP_N; S.chat.push(['!', r]); };
+const repReset = () => { S.reports = []; S.chat = S.chat.filter(m => m[0] !== '!'); };
+const repMsg = r => { const t = r.side === 'h' ? r.hk : r.gk, who = r.mine ? 'Du' : r.who ? PEOPLE[r.who].n : 'Fan am Platz', can = !r.ok && !r.mine && !r.me && S.role !== 'admin';
+  return `<div class="msg rep${r.ok ? ' ok' : ''}"><span class="rep-i">${evIc(r.k)}</span><div class="bub"><div class="mh"><b>${r.cl} · ${r.u}</b>${crest(t,16)}<span>${CLUBS[t].s}</span></div><p>${r.n ? esc(r.n) : 'Spieler unbekannt'}${r.sc ? ' · ' + r.sc : ''}</p><small>${who} · ${r.k === 'chance' ? 'gemeldet' : r.ok ? `${ic('check',13)} bestätigt von ${r.conf} Fans` : `${r.conf} von 3 bestätigt`}</small>${can ? `<button class="btn sm ghost rep-ok" data-act="rep-ok" data-id="${r.id}">${ic('check',15)} Bestätigen</button>` : ''}</div></div>`; };
+const chatEv = () => S.role === 'admin' ? '' : `<div class="chat-ev" role="toolbar" aria-label="Spielereignis melden">${EVK().map(([k, l]) => `<button data-act="evrep" data-k="${k}">${evIc(k)}<span>${({chance:'Chance', gelb:'Gelb', rot:'Rot'})[k] || l.replace(' melden', '')}</span></button>`).join('')}</div>`;
 const repList = () => `<div class="reps">
   ${S.reports.filter(r => !r.by).map(r => `<div class="rp${r.ok ? ' ok' : ''}">${crest(r.side === 'h' ? r.hk : r.gk, 26)}<div class="tx"><b>${r.cl} · ${r.u} ${CLUBS[r.side === 'h' ? r.hk : r.gk].ab} · ${esc(r.n)}</b><span>${r.k === 'chance' ? 'Oben im Platz-Chat' : r.ok ? 'Bestätigt von 3 Fans, steht im Liveticker' : `Wartet auf Bestätigung (${r.conf} von 3)`}</span></div>${r.k === 'chance' ? '' : r.ok ? '<span class="pts">+3</span>' : `<span class="dots">${[1,2,3].map(i => `<i class="${i <= r.conf ? 'on' : ''}"></i>`).join('')}</span>`}</div>`).join('')}</div>`;
 function tickerCard(){
@@ -3470,8 +3488,8 @@ function fdmCard(p){
   </article>`;
 }
 const isGast = c => c === sp().g || c === 'asv';
-const chatOk = m => m[0] !== '?' && (['$', '#'].includes(m[0]) || !isGast(m[1]));  // Umfragen stehen unter dem Chat
-const msg = m => m[0] === '$' ? donMsg(m) : m[0] === '#' ? clubMsg(m) : m[0] === '?' ? pollMsg(m) : msgT(m);
+const chatOk = m => m[0] !== '?' && (['$', '#', '!'].includes(m[0]) || !isGast(m[1]));  // Umfragen stehen unter dem Chat
+const msg = m => m[0] === '!' ? repMsg(m[1]) : m[0] === '$' ? donMsg(m) : m[0] === '#' ? clubMsg(m) : m[0] === '?' ? pollMsg(m) : msgT(m);
 const msgT = ([k, club, here, t, time]) => k === 'du'
   ? `<div class="msg me"><div class="bub"><p>${esc(t)}</p><small>${time}${here ? ' · am Platz' : ' · unterwegs'} · ${titel('du')[1]}</small></div></div>`
   : `<div class="msg${besuche(k) >= 50 ? ' hl' : ''}">${av(k,32)}<div class="bub"><div class="mh"><b>${PEOPLE[k].n}</b>${crest(club,16)}${titelTag(k)}${here ? '<span class="here">am Platz</span>' : '<span class="here off">unterwegs</span>'}</div><p>${esc(t)}</p><small>${time}</small>${rxRow(k + time.replace(':', '') + Math.floor(hsh(t) * 1e6))}</div></div>`;
@@ -3541,8 +3559,9 @@ const evList = () => { const ch = chanceNow(), L = levs();
   return `${ch ? chanceBan(ch) : ''}
     ${L.length ? `<p class="eyebrow lv-ev">Ereignisse</p><ul class="cs-ev">${L.map(levRow).join('')}</ul>${L.some(r => r.by) ? '' : ''}` : ''}`; };
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${fansSvf() + 41} am Platz · ${63 + (checkedIn() ? 0 : 1)} unterwegs`, 'poll')}
-      ${(C => `${C.length > 6 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 6} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 6 ? tipMsg() : ''}${(S.chatAll ? C : C.slice(-6)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
-      <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? `Als Verein an die ${CLUBS[sp().h].ab}-Fans schreiben` : checkedIn() ? 'Nachricht · am Platz' : 'Nachricht · unterwegs'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
+      ${(C => `${C.length > 8 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 8} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 8 ? tipMsg() : ''}${(S.chatAll ? C : C.slice(-8)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
+      ${chatEv()}
+      <form class="chat-f" id="chat-form"><input id="chat-in" placeholder="${S.role === 'admin' ? `Als Verein an die ${CLUBS[sp().h].ab}-Fans schreiben` : checkedIn() ? 'Nachricht zum Spiel · am Platz' : 'Nachricht zum Spiel · unterwegs'}" maxlength="200" autocomplete="off" aria-label="Nachricht schreiben"><button class="btn" type="submit">Senden</button></form>
       <div class="gbtns" style="margin-top:10px"><button class="pill" data-act="bier">${kasseViz('glas', kpc('bier'), 20)} Bierspende</button></div>
       </section>`;
 // Live-Seite unten: Spieler des Spiels, Spendenaktion, Leinwand (Admin), Fan-Duell
@@ -3801,7 +3820,7 @@ function clubScreen(){
 }
 function setSport(k){
   if (S.sport === k) return false;
-  S.elfs[S.sport] = S.elf; S.sport = k; S.elf = S.elfs[k] || elfFor(k); S.vote = null; S.reports = [];
+  S.elfs[S.sport] = S.elf; S.sport = k; S.elf = S.elfs[k] || elfFor(k); S.vote = null; repReset();
   if (R.iv){ clearInterval(R.iv); R.iv = null; } Object.assign(R, {st:'idle', min:0, h:0, g:0, ev:[]}); S.ld = null;
   return true;
 }
@@ -4018,7 +4037,7 @@ function ciStart(via = 'platz', auto = false){
     R.via = via; R.ev.push([R.min, via === 'fern' ? 'Unterwegs' : 'Am Platz']);
     if (via === 'fern' && !R.kick){ R.kick = true; clearInterval(R.iv); R.iv = setInterval(tick, 333); }
     render(); updLiveBar(); return toast(ok); }
-  S.ld = null; S.reports = []; S.chance = null; Object.assign(R, {st:'live', via, min:0, h:0, g:0, ev:[['0', via === 'fern' ? 'Anpfiff' : 'Am Platz']], ph:0}); R.kick = false;
+  S.ld = null; repReset(); S.chance = null; Object.assign(R, {st:'live', via, min:0, h:0, g:0, ev:[['0', via === 'fern' ? 'Anpfiff' : 'Am Platz']], ph:0}); R.kick = false;
   if (via === 'fern'){ R.kick = true; clearInterval(R.iv); R.iv = setInterval(tick, 333); }
   if (!auto && current() !== 'aufzeichnen') location.hash = 'aufzeichnen'; else render();
   updLiveBar(); toast(ok);
@@ -5895,7 +5914,7 @@ function recScreen(){
   if (R.st === 'idle') return top + chat + more;
   if (fern()) return top + chat + (R.st === 'save' ? '<div class="rec-panel pad"><button class="btn ghost" data-act="discard">Schließen</button></div>' : '') + more;
   if (R.st === 'live') return top + `<div class="rec-panel pad">
-      ${evBtns()}${repList()}${R.kick ? evDock() : ''}
+      ${evBtns()}
     </div>${chat}<div class="rec-panel pad">
       <button class="pill photo-btn" data-act="photo" style="margin-inline:auto">${ic('camera',18)} Foto (${R.ph})</button>
       ${R.ev.length ? `<ul class="log">${R.ev.slice().reverse().map(([m,t]) => `<li><b>${m}'</b>${t}</li>`).join('')}</ul>` : '<p class="hint">Demo: eine Spielminute dauert hier eine Drittelsekunde.</p>'}
@@ -5993,21 +6012,24 @@ function celebrate(side){
 let tt;
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2600); }
 // Meldungen anderer Fans im Demo-Spiel (Beispieldaten), laufen ab dem Anpfiff
+const SIM_WHO = ['lena','kai','tobi','mia'];
 const SIM_EV = [[9,'chance','h'],[16,'gelb','g'],[24,'tor','h'],[33,'chance','g'],[41,'tor','g'],[52,'gelb','h'],[63,'chance','h'],[71,'tor','h'],[84,'rot','g'],[88,'chance','g']];
 function simEv(quiet){
   if (S.sport !== 'fussball') return;
   SIM_EV.filter(e => e[0] === R.min).forEach(([min, k, side]) => {
     const club = side === 'h' ? sp().h : sp().g, Q = PL.filter(x => x.club === club && x.pos !== 'TW'), n = Q.length ? Q[(min * 7) % Q.length].n : '';
-    const r = {k, side, n, min, cl:sp().clock(min), u:k === 'tor' ? sp().unit : EVN.fussball.find(x => x[0] === k)[1], hk:sp().h, gk:sp().g, conf:3, ok:true, by:'fan', at:Date.now()};
+    const wait = ['gelb','rot'].includes(k), r = {k, side, n, min, cl:sp().clock(min), u:k === 'tor' ? sp().unit : EVN.fussball.find(x => x[0] === k)[1], hk:sp().h, gk:sp().g, conf:wait ? 2 : 3, ok:!wait, by:'fan', who:SIM_WHO[min % SIM_WHO.length], at:Date.now()};
     if (k === 'tor'){ side === 'h' ? R.h++ : R.g++; r.sc = R.h + ':' + R.g; }
-    S.reports.unshift(r);
+    S.reports.unshift(r); repChat(r);
     if (k === 'chance') S.chance = r;
     if (k === 'tor' && !quiet){ clubGoal(side, n); celebrate(side); }
   });
 }
+// Wartende Meldungen anderer Fans gelten nach zwei Spielminuten als bestätigt
+const repAuto = () => S.reports.forEach(r => { if (!r.ok && r.who && R.min - r.min >= 2){ r.conf = 3; r.ok = true; } });
 function tick(){
   if (S.ld && S.ld.st === 'run'){ ldCheck(); if (ldWaiting()) return; }
-  R.min++; simEv();
+  R.min++; simEv(); repAuto();
   if (S.ld && S.ld.st === 'run'){ ldAuto(); ldCheck(); }
   if (R.min >= 90){ R.min = 90; R.ev.push([90,'Abpfiff']); stopRec(); return; }
   if (['aufzeichnen','spiel'].includes(current())) keepRender(); else updLiveBar();
@@ -6217,22 +6239,27 @@ document.addEventListener('click', e => {
   else if (a === 'tips') toast('Kommt bald');
   else if (a === 'geo-sim'){ S.geo.sim = b.dataset.k || null; S.pushNein = false; keepRender(); askCi(); }
   else if (a === 'kick'){ if (R.st === 'idle') return ciStart('fern', true); R.kick = true; R.ev.push(['0', 'Anpfiff, gemeldet von dir']); R.iv = setInterval(tick, 333); render(); toast('Anpfiff gemeldet. Die Spielminute läuft.'); }
+  else if (a === 'evrep' && (R.st !== 'live' || !checkedIn())) toast(R.st !== 'live' ? 'Gerade läuft kein Spiel' : 'Melden geht nur am Platz. Erst einchecken.');
+  else if (a === 'rep-ok'){ const r = S.reports.find(x => x.id === +b.dataset.id); if (!r || r.ok) return;
+    if (!checkedIn()) return toast('Bestätigen geht nur am Platz. Erst einchecken.');
+    r.me = true; r.conf++; if (r.conf >= 3){ r.ok = true; R.ev.push([r.min, `${r.u} ${CLUBS[r.side === 'h' ? r.hk : r.gk].s} · ${r.n}, von 3 Fans bestätigt`]); }
+    S.reporter += 1; keepRender(); toast(r.ok ? `${r.u} bestätigt · steht jetzt bei den Ereignissen` : 'Bestätigt'); }
   else if (a === 'evrep'){ S.sheet = {t:'ev', id:b.dataset.k + R.min, k:b.dataset.k, side:'h', min:R.min}; render(); }
   else if (a === 'ev-side'){ S.sheet.side = b.dataset.s; keepRender(); }
   else if (a === 'ev-send' && S.sheet.k === 'chance'){
     const s = S.sheet, r = {k:'chance', side:s.side, n:($('#ev-name').value || '').trim(), min:s.min, cl:sp().clock(s.min), u:'Riesenchance', hk:sp().h, gk:sp().g, conf:3, ok:true, at:Date.now()};
-    S.sheet = null; S.reports.unshift(r); S.chance = r; R.ev.push([r.min, `Riesenchance ${CLUBS[r.side === 'h' ? r.hk : r.gk].s}${r.n ? ' · ' + r.n : ''}`]); render(); updLiveBar(); toast('Riesenchance gemeldet');
+    r.mine = true; S.sheet = null; S.reports.unshift(r); repChat(r); S.chance = r; R.ev.push([r.min, `Riesenchance ${CLUBS[r.side === 'h' ? r.hk : r.gk].s}${r.n ? ' · ' + r.n : ''}`]); render(); updLiveBar(); toast('Riesenchance gemeldet');
   }
   else if (a === 'ev-send' && S.sheet.k !== 'tor'){
     const s = S.sheet, l = EVK().find(x => x[0] === s.k)[1], r = {k:s.k, side:s.side, n:($('#ev-name').value || '').trim() || 'Spieler unbekannt', min:s.min, cl:sp().clock(s.min), u:l, hk:sp().h, gk:sp().g, conf:1, ok:false};
-    S.sheet = null; S.reports.unshift(r); render(); toast(`${l} gemeldet. Zwei Fans müssen bestätigen.`);
+    r.mine = true; S.sheet = null; S.reports.unshift(r); repChat(r); render(); toast(`${l} gemeldet. Zwei Fans müssen bestätigen.`);
     const again = () => { if (['aufzeichnen','spiel','liga'].includes(current())) keepRender(); };
     setTimeout(() => { r.conf = 2; again(); }, 1600);
     setTimeout(() => { r.conf = 3; r.ok = true; S.reporter += 3; R.ev.push([r.min, `${l} ${CLUBS[r.side === 'h' ? r.hk : r.gk].s} · ${r.n}, von 3 Fans bestätigt`]); again(); toast(`${l} bestätigt: +3 Live-Reporter-Punkte`); }, 3400);
   }
   else if (a === 'ev-send'){
     const s = S.sheet, r = {k:'tor', side:s.side, n:($('#ev-name').value || '').trim() || sp().nob || 'Torschütze unbekannt', min:s.min, cl:sp().clock(s.min), u:sp().unit, pts:sp().pts, hk:sp().h, gk:sp().g, conf:1, ok:false};
-    S.sheet = null; S.reports.unshift(r); render(); toast(`${sp().unit} gemeldet. Zwei Fans müssen bestätigen.`);
+    r.mine = true; S.sheet = null; S.reports.unshift(r); repChat(r); render(); toast(`${sp().unit} gemeldet. Zwei Fans müssen bestätigen.`);
     const again = () => { if (['aufzeichnen','spiel','liga'].includes(current())) keepRender(); };
     setTimeout(() => { r.conf = 2; again(); }, 1600);
     setTimeout(() => {
@@ -6679,8 +6706,9 @@ window.addEventListener('hashchange', () => { S.sheet = null; if (current() !== 
 // VfL-Spiel läuft beim Öffnen schon (Anpfiff laut Spielplan, Demo-Uhr NOW_HM), danach eine Spielminute je echter Minute
 function liveAuto(){ const m = Math.min(89, hm2m(NOW_HM) - hm2m(sp().time.split(' · ')[1]));
   if (R.st !== 'idle' || S.mine || S.sport !== 'fussball' || m <= 0) return;
-  Object.assign(R, {st:'live', via:'fern', min:0, h:0, g:0, ev:[['0', 'Anpfiff']], ph:0, kick:true}); S.reports = []; S.chance = null;
-  while (R.min < m){ R.min++; simEv(true); }
+  Object.assign(R, {st:'live', via:'fern', min:0, h:0, g:0, ev:[['0', 'Anpfiff']], ph:0, kick:true}); repReset(); S.chance = null;
+  while (R.min < m){ R.min++; simEv(true); } repAuto();
+  { const Q = PL.filter(x => x.club === sp().g && x.pos !== 'TW'), r = {k:'gelb', side:'g', n:Q.length ? Q[0].n : '', min:R.min, cl:sp().clock(R.min), u:'Gelbe Karte', hk:sp().h, gk:sp().g, conf:2, ok:false, by:'fan', who:'lena', at:Date.now()}; S.reports.unshift(r); repChat(r); }
   R.iv = setInterval(tick, 60000); }
 liveAuto();
 render();
