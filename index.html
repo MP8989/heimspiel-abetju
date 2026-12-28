@@ -2315,7 +2315,7 @@ function actCard(p){
 // Spielbeitrag: weitere Mannschaften (Ergebnis-Automatik) und Glückwunsch an den Torschützen
 const spielExtra = () => { const d = S.grz, res = ABT.length > 1 && !(S.cAuto === 'aus' || (S.cAuto === 'frei' && !S.cAutoOk));
   return (res ? resBlock() : '') + (d ? `<p class="cs-ok">${ic('check',15)} Du hast Louis Elter gratuliert: „${esc(d)}“</p>`
-    : `<p class="eyebrow" style="margin-top:12px">Louis Elter gratulieren</p><div class="chips wrap" style="margin-top:6px" role="group" aria-label="Glückwunsch wählen">${GRZ_P.map(t => `<button class="chip" data-act="grz" data-t="${t}">${t}</button>`).join('')}</div>`); };
+    : ''); };
 const spielPost = () => clubCard(POSTS.find(x => x.id === 'c1'));
 function clubCard(p){
   const c = CLUBS[p.club];
@@ -5074,7 +5074,6 @@ const careerCard = (id, club, pos) => { const {sk, tot} = career(id, club, pos);
 // Meilensteine: Fans bekommen eine Mitteilung und können gratulieren
 const MS_SP = [50,100,150,200,250,300,400,500];
 const msG = sk => sk === 'basketball' ? [250,500,1000,1500,2000,3000] : racket(sk) ? [25,50,100,150,200,300] : [10,25,50,75,100,150,200,250,300];
-const GRZ_P = ['Glückwunsch, Louis!','Weiter so!','Was für ein Spiel!'];
 const grzN = () => 63 + (S.grz ? 1 : 0);
 function msCard(id, club, pos){
   const {sk, tot} = career(id, club, pos), u = LG[sk].u;
@@ -5091,7 +5090,7 @@ function gratzCard(){
   return `<article class="card"><div class="act-h pad">${crest('svf',40)}<div class="who"><b>VfL Mönchberg 1920</b><span>Gestern</span></div></div>
     <div class="pad"><div class="ms-b"><span class="ms-n">1:0</span><div><b><button class="lnk" data-act="pstk" data-id="wenzel" style="font:inherit;color:inherit;text-align:left">Louis Elter trifft gegen Kirchzell</button></b><span>18. Minute</span></div></div>
       ${d ? `<p class="cs-ok">${ic('check',15)} Du hast gratuliert: „${esc(d)}“</p>`
-        : `<div class="chips wrap" style="margin-top:12px" role="group" aria-label="Glückwunsch wählen">${GRZ_P.map(t => `<button class="chip" data-act="grz" data-t="${t}">${t}</button>`).join('')}</div>`}</div>${kudosRow({id:'gratz', kudos:63, com:6, likers:['lena','kai','mia']})}</article>`;
+        : ''}</div>${kudosRow({id:'gratz', kudos:63, com:6, likers:['lena','kai','mia']})}</article>`;
 }
 /* ---------- Spielerfragebogen und Glückwunsch im Spielbericht ---------- */
 // Der Verein schickt bis zu 5 Fragen an eine Mannschaft oder einen Spieler. Antworten gehen ohne Freigabe als „5 Fragen an …“ in Feed und Teamseite.
@@ -6312,7 +6311,6 @@ document.addEventListener('click', e => {
   else if (a === 'tour-se'){ S.tourSe = b.dataset.t; keepRender(); }
   else if (a === 'car-tab'){ S.carTab = b.dataset.t; S.sheet ? keepRender() : render(); }
   else if (a === 'car-miss'){ toast('Meldung geschickt'); }
-  else if (a === 'grz'){ S.grz = b.dataset.t; render(); toast('Louis bekommt deinen Glückwunsch als Mitteilung'); }
   else if (a === 'poll-tpl'){ S.pollTpl = b.dataset.k; render(); }
   else if (a === 'poll-new'){ S.pollForm = true; render(); }
   else if (a === 'poll-go'){ const q = $('#poll-q').value.trim(), o = [0, 1, 2, 3].map(i => $('#poll-o' + i).value.trim()).filter(Boolean);
