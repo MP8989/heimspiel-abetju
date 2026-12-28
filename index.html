@@ -51,8 +51,8 @@ h2,h3{text-wrap:balance}
 .nav-in{max-width:480px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
 .nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font:600 12px/1 var(--f-body);color:var(--mute);text-decoration:none}
 .nav a[aria-current="page"]{color:var(--accent)}
-.nav .recdot{width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;margin-top:-4px}
-.nav a[aria-current="page"] .recdot{box-shadow:0 0 0 3px var(--soft)}
+.nav .ni{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-top:-4px}
+.nav a[aria-current="page"] .ni{background:var(--accent);color:var(--accent-ink)}
 
 /* Feed */
 .stack{display:flex;flex-direction:column;gap:8px;padding-top:8px}
@@ -5951,7 +5951,7 @@ function render(){
   const rb = $('#rb'), rbh = S.story == null ? '' : rbHTML(); if (rbh !== lastRb){ rb.innerHTML = rbh; lastRb = rbh; } rb.hidden = S.story == null;
   if (k === 'mitteilungen' && !S.seenNotif) setTimeout(() => { S.seenNotif = true; if (current() === 'mitteilungen') keepRender(); }, 2500);
   const T = (S.role === 'admin' ? TABS_A : TABS).filter(t => big() || t[0] !== 'netzwerk');
-  $('#nav').innerHTML = T.map(([id,l,i,hi]) => `<a href="#${id}"${(T.some(t => t[0] === k) ? id === k : id===({album:'arena', konzalbum:'arena', duelle:'arena', konzert:'arena', platz:'aufzeichnen', fahrten:big() ? 'netzwerk' : 'feed', gruppen:'netzwerk', verein:'club', spiel:'feed', posten:'feed', 'top-events':'feed', 'top-gruppen':'feed', events:'feed', beitraege:'feed', live:'feed', liga:'arena', shop:'club', tabelle:'club', kuenstler:'club', gruppe:'netzwerk', 'gruppe-neu':'netzwerk'}[k] || k))?' aria-current="page"':''}>${hi ? `<span class="recdot">${ic(i,18)}</span>` : ic(i)}${l}</a>`).join('');
+  $('#nav').innerHTML = T.map(([id,l,i,hi]) => `<a href="#${id}"${(T.some(t => t[0] === k) ? id === k : id===({album:'arena', konzalbum:'arena', duelle:'arena', konzert:'arena', platz:'aufzeichnen', fahrten:big() ? 'netzwerk' : 'feed', gruppen:'netzwerk', verein:'club', spiel:'feed', posten:'feed', 'top-events':'feed', 'top-gruppen':'feed', events:'feed', beitraege:'feed', live:'feed', liga:'arena', shop:'club', tabelle:'club', kuenstler:'club', gruppe:'netzwerk', 'gruppe-neu':'netzwerk'}[k] || k))?' aria-current="page"':''}><span class="ni">${ic(i,20)}</span>${l}</a>`).join('');
 }
 /* ---------- Vereinsfarben ---------- */
 const CLUBC = ['svf','asv','tsk','djk'];
