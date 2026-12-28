@@ -3733,7 +3733,7 @@ function fcnClub(){
       : lt === 'tor' ? `<table class="lb lg-t"><thead><tr><th>#</th><th>Spieler</th><th>Tore</th></tr></thead><tbody>${FCN_K.filter(x => x.t).sort((a, b) => b.t - a.t).map((x, i) => `<tr class="me"><td>${i + 1}</td><td>${crest('fcn',20)}<span class="lg-n">${x.n}<small>${POSN[x.pos]}${x.nr ? ', Nr. ' + x.nr : ''}</small></span></td><td><b>${x.t}</b></td></tr>`).join('')}</tbody></table>`
       : (H => `<div class="tot"><div><span>Schnitt</span><b>${Math.round(H.reduce((n, g) => n + g.z, 0) / H.length).toLocaleString('de-DE')}</b><span>pro Heimspiel</span></div><div><span>Höchster Wert</span><b>${Math.max(...H.map(g => g.z)).toLocaleString('de-DE')}</b><span>Zuschauer</span></div></div>
           <table class="lb lg-t" style="margin-top:12px"><thead><tr><th>Spieltag</th><th>Gegner</th><th>Zuschauer</th></tr></thead><tbody>${H.map(g => `<tr><td>${g.md}.</td><td>${crest(g.k,20)}<span class="lg-n">${CLUBS[g.k].s}</span></td><td><b>${g.z.toLocaleString('de-DE')}</b></td></tr>`).join('')}</tbody></table>`)(G.filter(g => g.h && g.z));
-    body = `<section class="card pad"><p class="eyebrow">Fußball · 2. Bundesliga · Saison ${CUR_SE}</p><h2 class="sec-t">${c.s} auf Platz ${rk}</h2>
+    body = `<section class="card pad"><h2 class="sec-t">Liga</h2>
       <div class="seg s4" role="tablist" aria-label="Ansicht">${[['tab','Tabelle'],['tag','Spieltag'],['tor','Torschützen'],['zus','Zuschauer']].map(([q, l]) => `<button role="tab" aria-selected="${lt === q}" data-act="fcn-lg" data-t="${q}">${l}</button>`).join('')}</div>${inner}</section>`;
   }
   if (ct === 'statistik') body = `<section class="card pad"><p class="eyebrow">Kader · Profis · Saison ${CUR_SE}</p><h2 class="sec-t">${FCN_K.length} Spieler</h2>
@@ -4771,7 +4771,7 @@ function lgBody(k, t, me){
   return body;
 }
 const lgSeg = k => { const L = LG[k]; return `<div class="seg s4" role="tablist" aria-label="Ansicht">${[['tab','Tabelle'],['tag','Spieltag'],['tor', L.u === 'Tore' ? 'Torschützen' : L.lab],['zus','Zuschauer']].map(([q, l]) => `<button role="tab" aria-selected="${S.lgTab === q}" data-act="lg-tab" data-t="${q}">${l}</button>`).join('')}</div>`; };
-const clubStats = (k, me) => `<section class="card pad"><p class="eyebrow">${SP[k].n} · ${SP[k].lg} · Saison ${lgOld(k) ? S.lgSe : CUR_SE}</p><h2 class="sec-t">${CLUBS[me].s} auf Platz ${lgOld(k) ? lgPast(S.lgSe).findIndex(r => r.k === me) + 1 : lgRank(k, me)}</h2>${lgSeg(k)}${lgBody(k, S.lgTab, me)}</section>`;
+const clubStats = (k, me) => `<section class="card pad"><h2 class="sec-t">Liga</h2>${lgSeg(k)}${lgBody(k, S.lgTab, me)}</section>`;
 function tabelleScreen(){
   const k = S.lgSp || S.sport, L = LG[k], me = SP[k].h, t = S.lgTab, md = S.lgMd;
   const chips = lgChips(k);
