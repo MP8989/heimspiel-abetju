@@ -2153,8 +2153,21 @@ const REAL_TAB = [['fu1',18,14,3,1,57,24,45],['fu2',18,14,2,2,78,17,44],['fu3',1
 // Zweiter eigener Verein: 1. FC Nürnberg, echte Tabelle 2. Bundesliga 2026/27 nach dem 16. Spieltag (sportschau.de)
 CLUBS.fcn = {n:'1. FC Nürnberg', s:'1. FC Nürnberg', ab:'FCN', c1:'#A50D26', c2:'#FFFFFF'};
 CLUBS.osn = {n:'VfL Osnabrück', s:'VfL Osnabrück', ab:'OSN', c1:'#5B2C83', c2:'#FFFFFF'};
-const BL2 = 'Hertha BSC,13,3,0,41,14|1. FC Magdeburg,10,3,3,36,19|VfL Wolfsburg,7,6,3,33,21|1. FC Nürnberg,7,5,4,32,24|1. FC Kaiserslautern,7,5,4,18,19|VfL Bochum,7,2,7,22,21|Dynamo Dresden,6,4,6,26,26|1. FC Heidenheim,6,4,6,29,32|Hannover 96,6,4,6,21,27|Arminia Bielefeld,5,6,5,22,21|FC St. Pauli,4,7,5,19,23|SV Darmstadt 98,5,4,7,16,25|Eintracht Braunschweig,5,3,8,25,26|Holstein Kiel,4,5,7,19,18|Energie Cottbus,4,5,7,22,30|VfL Osnabrück,3,5,8,17,23|Greuther Fürth,3,4,9,16,28|Karlsruher SC,3,3,10,20,37'
-  .split('|').map(r => { const [n, ...z] = r.split(','), [w, d, l, gf, ga] = z.map(Number); return {n, w, d, l, gf, ga, p:3 * w + d}; });
+// Tabelle echt (sportschau.de); Kürzel und Farben nur fürs Schild
+const BL2 = 'b1,Hertha BSC,BSC,#1A4DA1,13,3,0,41,14|b2,1. FC Magdeburg,FCM,#1D5BA8,10,3,3,36,19|b3,VfL Wolfsburg,WOB,#65B32E,7,6,3,33,21|fcn,1. FC Nürnberg,FCN,#A50D26,7,5,4,32,24|b5,1. FC Kaiserslautern,FCK,#C8102E,7,5,4,18,19|b6,VfL Bochum,BOC,#005BA4,7,2,7,22,21|b7,Dynamo Dresden,SGD,#F2C230,6,4,6,26,26|b8,1. FC Heidenheim,FCH,#C8102E,6,4,6,29,32|b9,Hannover 96,H96,#0B7A3E,6,4,6,21,27|b10,Arminia Bielefeld,DSC,#1D1E21,5,6,5,22,21|b11,FC St. Pauli,STP,#5C3A21,4,7,5,19,23|b12,SV Darmstadt 98,D98,#1C3F94,5,4,7,16,25|b13,Eintracht Braunschweig,EBS,#D9A400,5,3,8,25,26|b14,Holstein Kiel,KSV,#1C3F94,4,5,7,19,18|b15,Energie Cottbus,FCE,#C8102E,4,5,7,22,30|osn,VfL Osnabrück,OSN,#5B2C83,3,5,8,17,23|b17,Greuther Fürth,SGF,#0E7C4A,3,4,9,16,28|b18,Karlsruher SC,KSC,#1C3F94,3,3,10,20,37'
+  .split('|').map(r => { const [k, n, ab, c1, ...z] = r.split(','), [w, d, l, gf, ga] = z.map(Number); if (!CLUBS[k]) CLUBS[k] = {n, s:n, ab, c1, c2:'#FFFFFF'}; return {k, n, w, d, l, gf, ga, sp:16, p:3 * w + d}; });
+const BLK = n => BL2.find(r => r.n === n).k;
+// Spiele: 1-5 und 16 echt (Wikipedia, sportschau.de), 6-15 Platzhalter passend zu 7 S, 5 U, 4 N und 32:24 Toren; z = Zuschauer
+const FCN_G = 'Sa, 9. Aug.,H,Dynamo Dresden,3:0,41622|Sa, 15. Aug.,A,Greuther Fürth,4:2,16126|Sa, 29. Aug.,H,Arminia Bielefeld,4:1,36269|Sa, 5. Sep.,A,Holstein Kiel,2:2,|Fr, 11. Sep.,H,Hannover 96,2:1,41202|Sa, 19. Sep.,A,SV Darmstadt 98,2:0,|Sa, 26. Sep.,H,VfL Wolfsburg,0:1,38400|Sa, 3. Okt.,A,1. FC Heidenheim,3:1,|Sa, 17. Okt.,H,1. FC Kaiserslautern,1:1,45100|Sa, 24. Okt.,A,FC St. Pauli,1:3,|Sa, 31. Okt.,H,Eintracht Braunschweig,2:1,35800|Sa, 7. Nov.,A,Energie Cottbus,1:2,|Sa, 21. Nov.,H,Karlsruher SC,1:1,33900|Sa, 5. Dez.,H,VfL Bochum,1:3,37200|Fr, 11. Dez.,A,1. FC Magdeburg,3:3,|Fr, 18. Dez.,H,VfL Osnabrück,2:2,34500|Sa, 16. Jan.,A,Hertha BSC,,'
+  .split('|').map((r, i) => { const [d1, d2, h, o, e, z] = r.split(','); return {md:i + 1, d:d1 + ',' + d2, h:h === 'H', k:BLK(o), r:e ? e.split(':').map(Number) : null, z:z ? +z : 0}; });
+// Kader echt (Wikipedia, Stand 1. Nov. 2026); Einsätze und Tore Platzhalter
+const FCN_K = '1,TW,Jan Reichert|13,TW,Robin Lisewski|26,TW,Christian Mathenia|46,TW,Nicolas Ortegel|4,ABW,Alexis Kalogeropoulos|5,ABW,Styopa Mkrtchyan|14,ABW,Andrea Ceresoli|15,ABW,Mikayil Faye|20,ABW,Fynn Otto|21,ABW,Giannis Masouras|32,ABW,Tim Janisch|36,ABW,Kristian Mandić|41,ABW,Eric Porstner|43,ABW,Tobias Heß|44,ABW,Khalid Abu El Haija|6,MF,Adam Markhiyev|8,MF,Javi Fernández|10,MF,Julian Justvan|16,MF,Marko Soldić|18,MF,Rafael Lubach|22,MF,Finn Ole Becker|35,MF,Marc Kornwachs Barjuan|,MF,Winners Osawe|7,ST,Rayan Ghrieb|9,ST,Sigurd Haugen|11,ST,William Bøving|19,ST,Piet Scobel|23,ST,Mohamed Alì Zoma|28,ST,Can Moustfa|39,ST,Adriano Grimaldi'
+  .split('|').map(r => { const [nr, pos, n] = r.split(','), last = n.split(' ').pop(), t = {Zoma:8, Markhiyev:6, Scobel:5, Justvan:4, Haugen:3, Fernández:2, Ghrieb:2, Janisch:1, Bøving:1}[last] || 0;
+    return {nr, pos, n, t, e:pos === 'TW' ? (n === 'Jan Reichert' ? 16 : 0) : Math.min(16, Math.round(4 + 12 * hsh(n)) + t)}; });
+const FCN_TEAMS = [['1','Profis','2. Bundesliga'], ['2','U23','Regionalliga Bayern'], ['a','U19','DFB-Nachwuchsliga'], ['b','U17','DFB-Nachwuchsliga']];
+const FCN_EV = {'1':[['JAN','16','bei Hertha BSC','17. Spieltag · Olympiastadion'],['JAN','23','bei Dynamo Dresden','18. Spieltag · Rudolf-Harbig-Stadion'],['JAN','30','gegen Greuther Fürth','19. Spieltag · Max-Morlock-Stadion']],
+  '2':[['FEB','27','gegen Würzburger Kickers','Regionalliga Bayern · Sportpark Valznerweiher']], 'a':[['FEB','21','gegen SpVgg Unterhaching','DFB-Nachwuchsliga · Sportpark Valznerweiher']], 'b':[['FEB','28','bei TSV 1860 München','DFB-Nachwuchsliga']]};
+const FCN_FANS = [['tobi',11],['du',6],['kai',5],['lena',3],['mia',2]];
 const FCN_LAST = {d:'Fr, 18. Dez.', g:'osn', r:'2:2', t:'Markhiyev 31. (FE), Fernández 86. · Opitz 62., 69.'};
 const lgTable0 = lgTable;
 // ponytail: Vorjahre sind Beispieldaten aus festen Zufallswerten (30 Spiele, gleiche Vereine); echte Abschlusstabellen von bfv.de ersetzen sie
@@ -3706,15 +3719,41 @@ function myBar(){
     <a class="chip" href="#netzwerk" data-act="netcat" data-c="vereine">${ic('plus',15)}Mehr folgen</a></div>`;
 }
 function fcnClub(){
-  const c = CLUBS.fcn, rk = BL2.findIndex(r => r.n === c.n) + 1;
+  const c = CLUBS.fcn, rk = BL2.findIndex(r => r.k === 'fcn') + 1, T = FCN_TEAMS.find(t => t[0] === S.fcnTeam) || FCN_TEAMS[0], fol = 18400;
+  const CT = [...(T[0] === '1' ? [['tabelle','Tabelle'], ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.fcnTab) ? S.fcnTab : CT[0][0];
+  const lt = S.fcnLg || 'tab', frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f), G = FCN_G.filter(g => g.r), res = g => g.h ? g.r : [g.r[1], g.r[0]];
+  const POSN = {TW:'Tor', ABW:'Abwehr', MF:'Mittelfeld', ST:'Sturm'};
+  let body = '';
+  if (ct === 'tabelle'){
+    const inner = lt === 'tab' ? `<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th class="xs">S</th><th class="xs">U</th><th class="xs">N</th><th class="xs">Tore</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>
+        ${BL2.map((r, i) => `<tr class="${r.k === 'fcn' ? 'me ' : ''}${i < 2 ? 'up' : i >= BL2.length - 2 ? 'down' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${r.n}</span></td><td>${r.sp}</td><td class="xs">${r.w}</td><td class="xs">${r.d}</td><td class="xs">${r.l}</td><td class="xs">${r.gf}:${r.ga}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</tbody></table>
+        <p class="sub lg-key"><span class="up"></span>Aufstieg <span class="down"></span>Abstieg · Stand: sportschau.de, nach dem 16. Spieltag</p>`
+      : lt === 'tag' ? FCN_G.map(g => { const [h, a] = g.h ? ['fcn', g.k] : [g.k, 'fcn'];
+          return `<p class="eyebrow" style="margin-top:12px">${g.md}. Spieltag · ${g.d}</p><div class="lg-m me"><span class="t">${CLUBS[h].s}${crest(h,20)}</span><b class="${g.r ? '' : 'tm'}">${g.r ? g.r.join(':') : '–:–'}</b><span class="t">${crest(a,20)}${CLUBS[a].s}</span></div>`; }).join('')
+      : lt === 'tor' ? `<table class="lb lg-t"><thead><tr><th>#</th><th>Spieler</th><th>Tore</th></tr></thead><tbody>${FCN_K.filter(x => x.t).sort((a, b) => b.t - a.t).map((x, i) => `<tr class="me"><td>${i + 1}</td><td>${crest('fcn',20)}<span class="lg-n">${x.n}<small>${POSN[x.pos]}${x.nr ? ', Nr. ' + x.nr : ''}</small></span></td><td><b>${x.t}</b></td></tr>`).join('')}</tbody></table>`
+      : (H => `<div class="tot"><div><span>Schnitt</span><b>${Math.round(H.reduce((n, g) => n + g.z, 0) / H.length).toLocaleString('de-DE')}</b><span>pro Heimspiel</span></div><div><span>Höchster Wert</span><b>${Math.max(...H.map(g => g.z)).toLocaleString('de-DE')}</b><span>Zuschauer</span></div></div>
+          <table class="lb lg-t" style="margin-top:12px"><thead><tr><th>Spieltag</th><th>Gegner</th><th>Zuschauer</th></tr></thead><tbody>${H.map(g => `<tr><td>${g.md}.</td><td>${crest(g.k,20)}<span class="lg-n">${CLUBS[g.k].s}</span></td><td><b>${g.z.toLocaleString('de-DE')}</b></td></tr>`).join('')}</tbody></table>`)(G.filter(g => g.h && g.z));
+    body = `<section class="card pad"><p class="eyebrow">Fußball · 2. Bundesliga · Saison ${CUR_SE}</p><h2 class="sec-t">${c.s} auf Platz ${rk}</h2>
+      <div class="seg s4" role="tablist" aria-label="Ansicht">${[['tab','Tabelle'],['tag','Spieltag'],['tor','Torschützen'],['zus','Zuschauer']].map(([q, l]) => `<button role="tab" aria-selected="${lt === q}" data-act="fcn-lg" data-t="${q}">${l}</button>`).join('')}</div>${inner}</section>`;
+  }
+  if (ct === 'statistik') body = `<section class="card pad"><p class="eyebrow">Kader · Profis · Saison ${CUR_SE}</p><h2 class="sec-t">${FCN_K.length} Spieler</h2>
+    <div class="tl">${ic('user',18)}<div class="tx"><b>Miroslav Klose</b><span>Cheftrainer</span></div></div>
+    ${Object.entries(POSN).map(([pk, pl]) => `<p class="eyebrow" style="margin-top:14px">${pl}</p>${FCN_K.filter(x => x.pos === pk).map(x => `<div class="tl"><b style="width:26px">${x.nr || '–'}</b><div class="tx"><b>${x.n}${x.n === 'Jan Reichert' ? ' (C)' : ''}</b><span>${x.e} Einsätze${x.t ? ' · ' + x.t + (x.t === 1 ? ' Tor' : ' Tore') : ''}</span></div></div>`).join('')}`).join('')}</section>`;
+  if (ct === 'spiele') body = `<section class="card pad"><p class="eyebrow">Spiele · ${T[1]}</p><h2 class="sec-t">${T[2]}</h2>
+    ${FCN_EV[T[0]].map(([mo, d, t, sub]) => `<div class="ev"><div class="date"><small>${mo}</small><b>${d}</b></div><div class="tx"><b>${t}</b><span>${sub}</span></div></div>`).join('')}</section>`;
+  if (ct === 'ausz'){ const lim = S.fcnLim === 'fans' ? 'fans' : 'spieler';
+    body = `<section class="card pad"><p class="eyebrow">Ranglisten · ${c.s}</p><div class="seg" role="tablist" aria-label="Ranglisten">${[['spieler','Spieler'],['fans','Fans']].map(([v, l]) => `<button role="tab" data-act="fcn-lim" data-v="${v}" aria-selected="${lim === v}">${l}</button>`).join('')}</div>
+      ${lim === 'spieler' ? [['Torjäger', x => x.t, 'Tore'], ['Meiste Einsätze', x => x.e, 'Spiele']].map(([h, f, u]) => `<h3 class="lim-h">${h}</h3><table class="lb"><tbody>${FCN_K.filter(f).sort((a, b) => f(b) - f(a)).slice(0, 5).map((x, i) => `<tr><td>${i + 1}</td><td>${x.n}</td><td><b>${f(x)}</b> ${u}</td></tr>`).join('')}</tbody></table>`).join('')
+        : `<h3 class="lim-h">Meiste Spiele im Stadion</h3><table class="lb"><tbody>${FCN_FANS.map(([k, n], i) => `<tr class="${k === 'du' ? 'me' : ''}"><td>${i + 1}</td><td>${av(k,24)} ${k === 'du' ? 'Du' : PEOPLE[k].n}</td><td><b>${n}</b> Spiele</td></tr>`).join('')}</tbody></table>`}</section>`; }
   return `<div class="stack">${myBar()}
-    <section class="card" style="padding-top:0;overflow:hidden"><div class="gband" style="background:linear-gradient(135deg, ${c.c1}, color-mix(in srgb, ${c.c1} 55%, #000))"></div>
-      <div class="pad"><div class="ghead">${crest('fcn',64)}<div><h2>${c.n}</h2><p class="sub">Fußball · 2. Bundesliga</p></div></div></div></section>
-    <section class="card pad"><p class="eyebrow">2. Bundesliga · 16. Spieltag</p><h2 class="sec-t">${rk}. Platz</h2>
-      <div class="tl">${ic('check',18)}<div class="tx"><b>Zuletzt</b><span>${FCN_LAST.r} gegen ${CLUBS[FCN_LAST.g].s} · ${FCN_LAST.d}</span></div></div>
-      <div class="tl">${ic('calendar',18)}<div class="tx"><b>Nächstes Spiel</b><span>16. Jan. · bei Hertha BSC</span></div></div></section>
-    <section class="card pad"><p class="eyebrow">Tabelle 2026/27</p><table class="lb"><thead><tr><th>#</th><th>Verein</th><th>Tore</th><th>Pkt.</th></tr></thead><tbody>
-      ${BL2.map((r, i) => `<tr class="${r.n === c.n ? 'me' : ''}"><td>${i + 1}</td><td>${r.n}</td><td>${r.gf}:${r.ga}</td><td>${r.p}</td></tr>`).join('')}</tbody></table></section>
+    <section class="card" style="padding-top:0;overflow:hidden"><div class="gband" style="background:linear-gradient(120deg, ${c.c1} 0 58%, color-mix(in srgb, ${c.c1} 60%, #000) 58.2%)"></div>
+      <div class="pad"><div class="ghead">${crest('fcn',64)}<div><h2>1. FC Nürnberg e.V.</h2><p class="sub">Sportverein · gegründet 1900 · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
+      <div class="gbtns"><button class="btn sm ghost" data-act="club-fol" aria-expanded="${!!S.clubFol}">${ic('users',16)} Follower</button></div>
+      ${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen dem Verein.</p></div>` : ''}</div></section>
+    <section class="card pad tm-bar"><label for="fcn-tm">Mannschaft<select id="fcn-tm">${FCN_TEAMS.map(([k, n, l]) => `<option value="${k}"${T[0] === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
+      <div class="seg sc" role="tablist" aria-label="Bereiche">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="fcn-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
+    ${body}
+    <section class="card pad"><p class="foto-q"><b>Inoffizielle Fan-App-Demo, nicht vom 1. FC Nürnberg.</b> Tabelle und Spiel gegen Osnabrück: sportschau.de. Kader, Trainer, Spieltage 1 bis 5 und deren Zuschauer: Wikipedia. Übrige Ergebnisse, Termine, Zuschauer, Einsätze, Tore und Follower sind Platzhalter.</p></section>
   </div>`;
 }
 function otherClub(k){
@@ -6378,6 +6417,9 @@ document.addEventListener('click', e => {
   else if (a === 'dk-club'){ const k = b.dataset.k, T = TICKETS[0]; Object.assign(T, {club:k, nr:CLUBS[k].ab + '-2026-0412', sub:k === 'svf' ? 'Alle Heimspiele der Herren' : 'Alle Heimspiele der Saison', seat:SEATS[0]}); render(); toast(`Dauerkarte gilt jetzt für ${CLUBS[k].s}`); }
   else if (a === 'chat-all'){ S.chatAll = true; render(); }
   else if (a === 'pf-sec'){ S.pfSec = b.dataset.k; render(); }
+  else if (a === 'fcn-tab'){ S.fcnTab = b.dataset.k; render(); }
+  else if (a === 'fcn-lg'){ S.fcnLg = b.dataset.t; render(); }
+  else if (a === 'fcn-lim'){ S.fcnLim = b.dataset.v; keepRender(); }
   else if (a === 'club-tab'){ const x = b.parentElement.scrollLeft; S.clubTab = b.dataset.k; render(); const g = $('.seg.sc'); if (g){ g.scrollLeft = x; g.querySelector('[aria-selected="true"]').scrollIntoView({inline:'nearest', block:'nearest'}); } }
   else if (a === 'club-fol'){ S.clubFol = !S.clubFol; render(); }
   else if (a === 'tr-save'){ S.trainer = {club:$('#tr-club').value, team:$('#tr-team').value, ok:true}; render(); toast('Trainerprofil angelegt'); }
@@ -6592,6 +6634,7 @@ document.addEventListener('change', e => {
   if (/^pf-(satz|sp|band)$/.test(e.target.id)){ pfSync(); return; }
   if (e.target.dataset.dnx && S.sheet){ S.sheet.pick = e.target.value || null; if (S.sheet.pick !== 't') { S.sheet.txt = ''; const t = $('#dn-t'); if (t) t.value = ''; } return; }
   if (e.target.id === 'tm-sel'){ S.team = e.target.value; render(); return; }
+  if (e.target.id === 'fcn-tm'){ S.fcnTeam = e.target.value; render(); return; }
   if (e.target.dataset.nx){ const d = S.duels.find(x => x.id === e.target.dataset.nx); d.pick = e.target.value || null; if (d.pick !== 't') d.txt = ''; keepRender(); return; }
   if (e.target.id !== 'heft-up' || !e.target.files || !e.target.files.length) return;
   S.heftUp = e.target.files[0].name; render(); toast('Stadionheft ist online');
