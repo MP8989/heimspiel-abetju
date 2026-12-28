@@ -2245,7 +2245,7 @@ const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, po
   posts:[], tvMd:14, live:(() => { try { return {...LV0, ...JSON.parse(localStorage.getItem('stpmb-live') || '{}')}; } catch (e){ return {...LV0}; } })(), asks:{}, pf:(() => { try { return {...PF0, ...JSON.parse(localStorage.getItem('stpmb-pf') || '{}')}; } catch (e){ return {...PF0}; } })(), postTags:[], postPoll:false, postArena:null, asked:{}, rlSel:[],
   hst:[{id:'h1', d:'So, 8. Nov.', g:'gegen TSV Soden', n:'Kasse', h:2, st:'ok', by:'lena'}, {id:'h2', d:'So, 22. Nov.', g:'gegen TSV Röllfeld', n:'Grill', h:3, st:'ok', by:'tobi'},
     {id:'h3', d:'So, 29. Nov.', g:'gegen FC Kickers Kirchzell', n:'Kuchentheke', h:2, st:'offen', mit:['mia']}],
-  hstReq:[{id:'q1', who:'kai', d:'So, 8. Nov.', n:'Kasse', h:2}], postPhoto:false, postMatch:false, netCat:'vereine',
+  hstReq:[{id:'q1', who:'kai', d:'So, 8. Nov.', n:'Kasse', h:2}], postPhoto:false, postMatch:false, netCat:null,
   
   chat:[
     ['lena','svf',true,'Block B steht, wir sind 40 Leute. Wo bleibt ihr, Röllfeld?','14:41'],
@@ -3879,7 +3879,7 @@ function ncard(x){
 const netPool = () => [...NET.vereine, ...Object.keys(CLUBS).filter(k => !NET.vereine.some(x => x.k === k)).map(k => ({id:k, k, sub:(SP[clubSp(k) || 'fussball'] || {}).n || '', mut:''})),
   ...NET.sportler, ...PL.filter(x => !/^Spieler \d/.test(x.n) && !NET.sportler.some(y => y.id === 'p:' + x.id)).map(x => ({id:'p:' + x.id, pl:x.id, n:x.n, c:CLUBS[x.club].c1, sub:`${({TW:'Tor', ABW:'Abwehr', MF:'Mittelfeld', ST:'Sturm'})[x.pos]} · ${CLUBS[x.club].s}`, mut:''})), ...NET.gruppen, ...NET.fans, ...Object.keys(PEOPLE).filter(k => k !== 'du' && !NET.fans.some(x => x.p === k)).map(k => ({id:k, p:k, n:PEOPLE[k].n, sub:PEOPLE[k].h || '', mut:''}))];
 const netHits = q => netPool().filter(x => ((x.k ? CLUBS[x.k].n + ' ' + CLUBS[x.k].s : x.n) + ' ' + x.sub).toLowerCase().includes(q));
-// Netzwerk: Kästchen öffnet „Folge ich“ (Zahl = Länge der Liste), darunter Vorschläge ohne die, denen du schon folgst
+// Netzwerk: Kästchen öffnet „Folge ich“, nochmal tippen schließt (dann Vorschläge aller Kategorien) (Zahl = Länge der Liste), darunter Vorschläge ohne die, denen du schon folgst
 const folIds = c => c === 'vereine' ? ['svf', ...Object.keys(CLUBS).filter(k => k !== 'svf' && S.follow[k])]
   : c === 'sportler' ? Object.keys(S.follow).filter(k => S.follow[k] && k.startsWith('p:'))
   : c === 'gruppen' ? NET.gruppen.filter(g => S.follow[g.id] || g.mine).map(g => g.id)
@@ -3892,7 +3892,7 @@ function netzScreen(){
   const cats = [['vereine','Vereine'],['sportler','Sportler'],['gruppen','Gruppen'],['fans','Fans']];
   const q = (S.netQ || '').trim().toLowerCase(), hits = q ? netHits(q) : [];
   const pool = netPool(), byId = id => id === 'svf' ? {id, k:'svf', sub:'Dein Verein'} : CLUBS[id] ? {id, k:id, sub:(z => `${z.n} · ${z.lg}`)(SP[clubSp(id) || 'fussball'])} : pool.find(x => x.id === id), F = Object.fromEntries(cats.map(([k]) => [k, folIds(k).map(byId).filter(Boolean)])), N = Object.fromEntries(cats.map(([k]) => [k, F[k].length]));
-  const vor = NET[S.netCat].filter(x => !(S.follow[x.id] || x.mine));
+  const vor = (S.netCat ? NET[S.netCat] : cats.flatMap(([k]) => NET[k])).filter(x => !(S.follow[x.id] || x.mine));
   const intro = {vereine:'Vereine aus deiner Region', sportler:'Sportler, die du live gesehen hast oder kennen könntest', gruppen:'Gruppen zu deinen Vereinen und Hobbys', fans:'Fans, die oft am selben Platz sind wie du'}[S.netCat];
   return `<div class="stack">${S.role === 'admin' ? wxAdmin() : ''}
     <section class="card pad"><h2 class="sec-t">Dein Netzwerk</h2>
@@ -3904,7 +3904,7 @@ function netzScreen(){
 
       
       <label class="inbox-s net-s">${ic('search',18)}<input id="net-q" type="search" placeholder="Vereine, Sportler, Gruppen, Fans" value="${esc(S.netQ || '')}" autocomplete="off" aria-label="Netzwerk durchsuchen"></label>
-      ${q ? `<p class="sr-h">${hits.length ? hits.length + ' Treffer' : 'Keine Treffer'}</p>` : S.netCat === 'gruppen' ? '<a class="btn ng-new" href="#gruppe-neu">+ Gruppe gründen</a>' : ''}${q ? `<div class="ngrid">${hits.map(ncard).join('')}</div>` : `<p class="eyebrow" style="margin-top:14px">Folge ich · ${N[S.netCat]}</p>${F[S.netCat].map(folRow).join('')}${vor.length ? `<p class="eyebrow" style="margin-top:18px">Vorschläge</p><div class="ngrid">${vor.map(ncard).join('')}</div>` : ''}`}
+      ${q ? `<p class="sr-h">${hits.length ? hits.length + ' Treffer' : 'Keine Treffer'}</p>` : S.netCat === 'gruppen' ? '<a class="btn ng-new" href="#gruppe-neu">+ Gruppe gründen</a>' : ''}${q ? `<div class="ngrid">${hits.map(ncard).join('')}</div>` : `${S.netCat ? `<p class="eyebrow" style="margin-top:14px">Folge ich · ${N[S.netCat]}</p>${F[S.netCat].map(folRow).join('')}` : ''}${vor.length ? `<p class="eyebrow" style="margin-top:18px">Vorschläge</p><div class="ngrid">${vor.map(ncard).join('')}</div>` : ''}`}
     </section>
   </div>`;
 }
@@ -6475,7 +6475,7 @@ document.addEventListener('click', e => {
     S.player = {club:$('#pl-club').value, team:$('#pl-team').value, pos:$('#pl-pos').value, nr:Math.max(1, Math.min(99, parseInt($('#pl-nr').value, 10) || 8))};
     S.playerOk = true; render(); toast('Spielerprofil angelegt. Fans können dir folgen.');
   }
-  else if (a === 'netcat'){ S.netCat = b.dataset.c; render(); }
+  else if (a === 'netcat'){ S.netCat = S.netCat === b.dataset.c ? null : b.dataset.c; render(); }
   else if (a === 'p-gif'){ S.postGif = !S.postGif; keepRender(); }
   else if (a === 'gif'){ const s = b.querySelector('svg'); if (s.animationsPaused()){ s.unpauseAnimations(); b.classList.remove('paused'); } else { s.pauseAnimations(); b.classList.add('paused'); } }
   else if (a === 'p-photo'){ S.postPhoto = !S.postPhoto; keepRender(); }
