@@ -872,6 +872,7 @@ button.lnk span.fb-ic,.fb-ic{display:inline-flex;vertical-align:-2px;margin-left
 .pk{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .pk .jer{width:34px;height:34px;font-size:13px}
 .pk .tx{flex:1;min-width:0}
+.fol-o{display:flex;gap:10px;align-items:center;flex:1;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .pk .tx b{display:block;font-size:14px}
 .pk .tx span{display:block;font-size:13px;color:var(--mute)}
 .pk .pts{font:800 15px var(--f-head);font-variant-numeric:tabular-nums;min-width:30px;text-align:right}
@@ -2235,7 +2236,7 @@ const TOPSP = {
   cl13f:{a:'Borussia Dortmund', b:'FC Bayern', r:'1:2', w:'Champions League 2013 · Finale', o:'London'}};
 const STARS = ['Lionel Messi', 'Cristiano Ronaldo', 'Thomas Müller', 'Manuel Neuer', 'Toni Kroos', 'Jamal Musiala', 'Florian Wirtz', 'Harry Kane'];
 const PF0 = {cov:'stadion', col:'', satz:'Seit der E-Jugend am Wasen. Bratwurst mit Senf, nie mit Ketchup.', sp:'wenzel', band:'', vit:['t0','tipp-rank'], erf:['Torschützenkönig in der Jugend 2013', 'Aufstieg mit der Zweiten 2017'], lvv:['Eintracht Frankfurt']};
-const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:{}, clubSel:'svf', team:'1', elfMode:'punkt', kdSwap:null, kader:null, kaderOut:[], kaderSe:null, kdRm:null, pkNext:false, pkN:null, pkM:null, leg:[0,1,2,3,4,7], legPick:null, legK:null, legOut:[], legKSe:null, lkRm:null, lkSwap:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
+const S = {ort:null, tips:{}, fc:{}, vg:{}, solo:{}, bud:{}, sda:{}, rate:{}, postTkt:null, postRide:null, postAud:'Alle', tktWeg:{}, vvA:{}, kaTab:'sticker', konto:null, altKonto:null, loginOpen:false, regVia:null, regOpen:false, regEdit:false, regDel:false, cmOpen:{}, kudos:{}, mine:null, sk:null, cAuto:'voll', cAutoOk:false, filter:'Alle', joined:{nov:true, friend:false, away:true}, follow:Object.fromEntries(['fu1','fu2','fu3','mb5', 'p:lang','p:becker','p:schmitt','p:dorn','p:huber','p:kuehn','p:pohl','p:wolf','p:simon','p:arslan', 'g:auswaerts', 'lena','tobi','kai','nina','paul','ines'].map(k => [k, true])), clubSel:'svf', team:'1', elfMode:'punkt', kdSwap:null, kader:null, kaderOut:[], kaderSe:null, kdRm:null, pkNext:false, pkN:null, pkM:null, leg:[0,1,2,3,4,7], legPick:null, legK:null, legOut:[], legKSe:null, lkRm:null, lkSwap:null, pfAll:{}, albTab:'sticker', sdsOn:true, luOpen:{}, siegP:false, liveG:null, liveQ:'', push:null, pushNein:false, pq:{}, pqNo:{}, role:'admin', clubFol:false,  antrTab:'freunde', fReq:{nina:'in', paul:'in', ines:'in', mia:'out'}, arenaK:null, arenaCat:null, wx:{spieler:{st:'zu', liga:'Kreisliga', km:'30', ab:'Sommer 2027', f:'Mittelfeld'}, trainer:{st:'zu', liga:'Kreisklasse', km:'30', ab:'Sommer 2027', f:'Herren'}}, lfForm:null, erfForm:null, lfN:3,
   lauf:[{id:'l1', r:'spieler', club:'FC Kickers Kirchzell', team:'Jugend und 1. Mannschaft', von:2007, bis:2015, liga:'Kreisklasse', sp:112, g:31}, {id:'l2', r:'spieler', club:'VfL Mönchberg 1920', team:'2. Mannschaft', von:2015, bis:2019, liga:'A-Klasse', sp:64, g:12}],
   erf:[{t:'Meister', st:'l1', y:2012}, {t:'Torschützenkönig', st:'l1', y:2013}, {t:'Aufstieg', st:'l2', y:2017}], kelf:{}, kelfPick:null, kev:null, bingo:{}, tblL:'freunde', usug:{}, polls:[], pollTpl:'sieg', pollForm:false, trainer:null, trZu:{}, carTab:'saison', grz:null, tip:null, vote:null, replies:0,
   foe:{art:'tor', amt:2, cap:100, on:false}, foeCfg:{},
@@ -3876,18 +3877,26 @@ function ncard(x){
 }
 // Suche im Netzwerk: alle Vereine, Sportler, Gruppen und Fans, nicht nur die Vorschläge
 const netPool = () => [...NET.vereine, ...Object.keys(CLUBS).filter(k => !NET.vereine.some(x => x.k === k)).map(k => ({id:k, k, sub:(SP[clubSp(k) || 'fussball'] || {}).n || '', mut:''})),
-  ...NET.sportler, ...NET.gruppen, ...NET.fans, ...Object.keys(PEOPLE).filter(k => k !== 'du' && !NET.fans.some(x => x.p === k)).map(k => ({id:k, p:k, n:PEOPLE[k].n, sub:PEOPLE[k].h || '', mut:''}))];
+  ...NET.sportler, ...PL.filter(x => !/^Spieler \d/.test(x.n) && !NET.sportler.some(y => y.id === 'p:' + x.id)).map(x => ({id:'p:' + x.id, pl:x.id, n:x.n, c:CLUBS[x.club].c1, sub:`${({TW:'Tor', ABW:'Abwehr', MF:'Mittelfeld', ST:'Sturm'})[x.pos]} · ${CLUBS[x.club].s}`, mut:''})), ...NET.gruppen, ...NET.fans, ...Object.keys(PEOPLE).filter(k => k !== 'du' && !NET.fans.some(x => x.p === k)).map(k => ({id:k, p:k, n:PEOPLE[k].n, sub:PEOPLE[k].h || '', mut:''}))];
 const netHits = q => netPool().filter(x => ((x.k ? CLUBS[x.k].n + ' ' + CLUBS[x.k].s : x.n) + ' ' + x.sub).toLowerCase().includes(q));
+// Netzwerk: Kästchen öffnet „Folge ich“ (Zahl = Länge der Liste), darunter Vorschläge ohne die, denen du schon folgst
+const folIds = c => c === 'vereine' ? ['svf', ...Object.keys(CLUBS).filter(k => k !== 'svf' && S.follow[k])]
+  : c === 'sportler' ? Object.keys(S.follow).filter(k => S.follow[k] && k.startsWith('p:'))
+  : c === 'gruppen' ? NET.gruppen.filter(g => S.follow[g.id] || g.mine).map(g => g.id)
+  : Object.keys(PEOPLE).filter(k => k !== 'du' && S.follow[k]);
+const folRow = x => { const grp = x.id.startsWith('g:'), home = x.id === 'svf', pid = x.pl || (x.id.startsWith('p:') && PLD[x.id.slice(2)] ? x.id.slice(2) : null);
+  const open = x.k ? `data-act="open-club" data-k="${x.k}"` : grp ? `data-act="open-grp" data-id="${x.id}"` : pid ? `data-act="pstk" data-id="${pid}"` : '';
+  const pic = x.k ? crest(x.k,40) : x.p ? av(x.p,40) : grp ? gthumb(x) : ini(x.n, x.c, 40);
+  return `<div class="pk">${open ? `<button class="fol-o" ${open}>` : '<span class="fol-o">'}${pic}<span class="tx"><b>${x.k ? CLUBS[x.k].n : esc(x.n)}</b><span>${esc(x.sub || '')}</span></span>${open ? '</button>' : '</span>'}<button class="fol" data-act="follow" data-id="${x.id}" aria-pressed="true"${home ? ' disabled' : ''}>${ic('check',14)}${grp ? 'Mitglied' : 'Folge ich'}</button></div>`; };
 function netzScreen(){
-  const n = pre => Object.keys(S.follow).filter(k => S.follow[k] && k.startsWith(pre)).length;
-  const clubs = Object.keys(CLUBS).filter(k => S.follow[k]).length;
   const cats = [['vereine','Vereine'],['sportler','Sportler'],['gruppen','Gruppen'],['fans','Fans']];
   const q = (S.netQ || '').trim().toLowerCase(), hits = q ? netHits(q) : [];
-  const N = {vereine: 6 + clubs, sportler: 12 + n('p:'), gruppen: 1 + n('g:'), fans: 31 + Object.keys(PEOPLE).filter(k => k !== 'du' && (PEOPLE[k].f || S.follow[k])).length};
+  const pool = netPool(), byId = id => id === 'svf' ? {id, k:'svf', sub:'Dein Verein'} : CLUBS[id] ? {id, k:id, sub:(z => `${z.n} · ${z.lg}`)(SP[clubSp(id) || 'fussball'])} : pool.find(x => x.id === id), F = Object.fromEntries(cats.map(([k]) => [k, folIds(k).map(byId).filter(Boolean)])), N = Object.fromEntries(cats.map(([k]) => [k, F[k].length]));
+  const vor = NET[S.netCat].filter(x => !(S.follow[x.id] || x.mine));
   const intro = {vereine:'Vereine aus deiner Region', sportler:'Sportler, die du live gesehen hast oder kennen könntest', gruppen:'Gruppen zu deinen Vereinen und Hobbys', fans:'Fans, die oft am selben Platz sind wie du'}[S.netCat];
   return `<div class="stack">${S.role === 'admin' ? wxAdmin() : ''}
     <section class="card pad"><h2 class="sec-t">Dein Netzwerk</h2>
-      <div class="counts" role="group" aria-label="Kategorie wählen">${cats.map(([k,l]) => `<button data-act="netcat" data-c="${k}" aria-pressed="${S.netCat === k}"><b>${N[k]}</b><span>${l}</span></button>`).join('')}</div>
+      <div class="counts" role="group" aria-label="Kategorie wählen">${cats.map(([k,l]) => `<button data-act="netcat" data-c="${k}" aria-pressed="${S.netCat === k}"><b>${N[k]}</b><span>${N[k] === 1 ? {vereine:'Verein', sportler:'Sportler', gruppen:'Gruppe', fans:'Fan'}[k] : l}</span></button>`).join('')}</div>
       ${Object.keys(ARTISTS).filter(artFol).map(k => { const x = ARTISTS[k], nx = x.dates.find(d => d[0] >= C_TODAY);
         return `<a class="ev" href="#kuenstler" data-act="art-go" data-k="${k}"><span class="art-av sm" style="background:${x.c}">${ic('music',18)}</span><div class="tx"><b>${x.n}</b><span>Künstler · ${nx ? 'nächstes Konzert ' + cDate(nx[0])[2] + ' in ' + nx[1] : 'gerade keine Termine'}</span></div>${ic('chev',18)}</a>`; }).join('')}
     </section>
@@ -3895,7 +3904,7 @@ function netzScreen(){
 
       
       <label class="inbox-s net-s">${ic('search',18)}<input id="net-q" type="search" placeholder="Vereine, Sportler, Gruppen, Fans" value="${esc(S.netQ || '')}" autocomplete="off" aria-label="Netzwerk durchsuchen"></label>
-      ${q ? `<p class="sr-h">${hits.length ? hits.length + ' Treffer' : 'Keine Treffer'}</p>` : S.netCat === 'gruppen' ? '<a class="btn ng-new" href="#gruppe-neu">+ Gruppe gründen</a>' : ''}<div class="ngrid">${(q ? hits : NET[S.netCat]).map(ncard).join('')}</div>
+      ${q ? `<p class="sr-h">${hits.length ? hits.length + ' Treffer' : 'Keine Treffer'}</p>` : S.netCat === 'gruppen' ? '<a class="btn ng-new" href="#gruppe-neu">+ Gruppe gründen</a>' : ''}${q ? `<div class="ngrid">${hits.map(ncard).join('')}</div>` : `<p class="eyebrow" style="margin-top:14px">Folge ich · ${N[S.netCat]}</p>${F[S.netCat].map(folRow).join('')}${vor.length ? `<p class="eyebrow" style="margin-top:18px">Vorschläge</p><div class="ngrid">${vor.map(ncard).join('')}</div>` : ''}`}
     </section>
   </div>`;
 }
