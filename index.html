@@ -3398,8 +3398,7 @@ function evSheet(s){
   const [, l, who] = EVK().find(x => x[0] === s.k), club = s.side === 'h' ? sp().h : sp().g;
   return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${l}"><div class="grab"></div><h3>${evIc(s.k)} ${l.replace(' melden', '')} · ${sp().clock(s.min)}</h3>
     <div class="seg" role="tablist" aria-label="Mannschaft">${[['h', sp().h], ['g', sp().g]].map(([q, c]) => `<button role="tab" aria-selected="${s.side === q}" data-act="ev-side" data-s="${q}">${crest(c,20)} ${CLUBS[c].s}</button>`).join('')}</div>
-    <div class="form" style="margin-top:12px"><label for="ev-name">${who}<input id="ev-name" list="ev-pl" placeholder="Name eingeben, z. B. ${PL.find(x => x.club === club) ? PL.find(x => x.club === club).n : 'Nachname'}" autocomplete="off" maxlength="40"></label>
-      <datalist id="ev-pl">${PL.filter(x => x.club === club).map(x => `<option value="${x.n}">`).join('')}</datalist>
+    <div class="form" style="margin-top:12px">${(pl => `<label for="ev-name">${who}${pl.length ? `<select id="ev-name"><option value="">Spieler unbekannt</option>${pl.map(x => `<option>${x.n}</option>`).join('')}</select>` : `<input id="ev-name" placeholder="Name eingeben" autocomplete="off" maxlength="40">`}</label>`)(PL.filter(x => x.club === club))}
       <button class="btn" data-act="ev-send">Melden · ${sp().clock(s.min)}</button></div>
     </div>`;
 }
@@ -6032,7 +6031,7 @@ function tick(){
   R.min++; simEv(); repAuto();
   if (S.ld && S.ld.st === 'run'){ ldAuto(); ldCheck(); }
   if (R.min >= 90){ R.min = 90; R.ev.push([90,'Abpfiff']); stopRec(); return; }
-  if (['aufzeichnen','spiel'].includes(current())) keepRender(); else updLiveBar();
+  if (!S.sheet && ['aufzeichnen','spiel'].includes(current())) keepRender(); else updLiveBar();
 }
 function stopRec(){ clearInterval(R.iv); R.iv = null; R.st = 'save'; if (S.siegP && R.h > R.g){ S.siegP = false; kGive('du', 10, 'kasse'); setTimeout(() => toast('Sieg! Deine 10 € gehen in die Mannschaftskasse'), 400); } if (S.ld && S.ld.st !== 'done'){ if (S.ld.st === 'run') ldEnd(); else S.ld = null; } if (['aufzeichnen','spiel'].includes(current())) keepRender(); updLiveBar(); }
 // Neu zeichnen, ohne dass halb getippte Eingaben verloren gehen
