@@ -3800,8 +3800,9 @@ function clubScreen(){
         </div>
       ${spHead()}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
+      ${['tab', 'statistik'].includes(ct) ? (se => `<label for="tm-se" style="margin-top:10px">Saison<select id="tm-se">${ct === 'statistik' ? `<option value="alle"${se === 'alle' ? ' selected' : ''}>Alle Saisons seit ${SEAS[0]}</option>` : ''}${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>`)(S.rlSe || CUR_SE) : ''}
       <div class="seg sc" role="tablist" aria-label="Bereiche">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="club-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
-    ${LGT.some(t => t[0] === ct) ? `<section class="card pad">${lgBody(sk, ct, key)}</section>` : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limTabs() : ''}${ct === 'spiele' && S.role === 'admin' ? fbClub() : ''}
+    ${LGT.some(t => t[0] === ct) ? `<section class="card pad">${lgBody(sk, ct, key, 1)}</section>` : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limTabs() : ''}${ct === 'spiele' && S.role === 'admin' ? fbClub() : ''}
     ${ct !== 'spiele' ? '' : `<section class="card pad"><h2 class="sec-t">Events</h2>
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = tm => ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${tm ? TEAMS.find(t => t[0] === e.tm)[1] + ' · ' : ''}${e.s} · ${e.km}</span></div></div>`;
@@ -4758,11 +4759,11 @@ const lgZus = k => lgTable(k).map(r => { if (k === 'fussball' && ZUS_FIX[r.k]) r
 const zusBody = (k, me) => `<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Schnitt</th><th>Rekord</th></tr></thead><tbody>
   ${lgZus(k).map((r, i) => `<tr class="${r.k === me ? 'me' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td><b>${r.avg.toLocaleString('de-DE')}</b></td><td>${r.max.toLocaleString('de-DE')}</td></tr>`).join('')}</tbody></table>
   <p class="note">Zuschauer im Schnitt je Heimspiel, Saison 2026/27.</p>`;
-function lgBody(k, t, me){
+function lgBody(k, t, me, noSe){
   const L = LG[k], md = S.lgMd;
   let body;
   if (t === 'tab'){ const rows = lgOld(k) ? lgPast(S.lgSe) : lgTable(k), n = rows.length, bb = k === 'basketball' || k === 'tennis', se = S.lgSe || CUR_SE;
-    body = `${k === 'fussball' ? `<label class="tor-f" for="lg-se">Saison<select id="lg-se">${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>` : ''}<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th class="xs">S</th>${bb ? '' : '<th class="xs">U</th>'}<th class="xs">N</th><th class="xs">${L.col || 'Tore'}</th><th>Diff</th><th>${bb ? 'Pkt' : 'Pkt'}</th></tr></thead><tbody>
+    body = `${k === 'fussball' && !noSe ? `<label class="tor-f" for="lg-se">Saison<select id="lg-se">${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>` : ''}<table class="lb lg-t"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th class="xs">S</th>${bb ? '' : '<th class="xs">U</th>'}<th class="xs">N</th><th class="xs">${L.col || 'Tore'}</th><th>Diff</th><th>${bb ? 'Pkt' : 'Pkt'}</th></tr></thead><tbody>
       ${rows.map((r, i) => `<tr class="${r.k === me ? 'me ' : ''}${i === 0 ? 'up' : i >= n - 2 ? 'down' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td>${r.sp}</td><td class="xs">${r.w}</td>${bb ? '' : `<td class="xs">${r.d}</td>`}<td class="xs">${r.l}</td><td class="xs">${r.gf}:${r.ga}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</tbody></table>
       <p class="sub lg-key"><span class="up"></span>Aufstieg <span class="down"></span>Abstieg · ${lgOld(k) ? 'Abschlusstabelle' : 'Stand: bfv.de, Dezember 2026'}</p>`; }
   else if (t === 'tor' && k === 'fussball'){ let rk = 0; const tc = S.torC || '', rows = TOR.map((x, i) => { if (i === 0 || TOR[i - 1][1] !== x[1]) rk = i + 1; return [...x, rk]; }).filter(x => !tc || x[0] === tc);
@@ -5501,14 +5502,13 @@ function topElfCard(k){
   const P = awPool().filter(p => PLD[p.id] && p.club === k).map(p => { const R = carOf(p).rows.filter(x => x.k === k && (all || x.se === se)), f = g => R.reduce((t, x) => t + g(x), 0);
     const o = {p, sp:f(x => x.sp), g:f(x => x.g), z:f(x => x.z), y:f(x => x.y), r:f(x => x.r)};
     o.w = o.sp + 4 * o.g + (['TW','ABW'].includes(p.pos) ? 2 * o.z : 0) - o.y - 3 * o.r; return o; });
-  const sel = `<label class="tor-f" for="rl-se" style="margin-top:10px">Saison<select id="rl-se"><option value="alle"${all ? ' selected' : ''}>Alle Saisons seit 2019</option>${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>`;
   const slot = o => { const x = PLD[o.p.id];
     return `<button class="sl" data-act="pstk" data-id="${x.id}" aria-label="${x.n}, ${POS[x.pos]}, ${CLUBS[x.club].s}"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}${hasFb(x.id) ? `<span class="fb-b" aria-label="Spielerfragebogen">${ic('comment',11)}</span>` : ''}</span><b>${x.n.split(' ').pop()}</b><i>${o.g && o.p.pos !== 'TW' ? o.g + ' Tore' : o.sp + ' Spiele'}</i></button>`; };
   const rows = TE_F.map(([pos, n]) => P.filter(o => o.p.pos === pos).sort((A, B) => B.w - A.w || A.p.n.localeCompare(B.p.n)).slice(0, n));
   const elf = rows.flat();
   const bank = P.filter(o => !elf.includes(o)).sort((A, B) => TE_F.findIndex(f => f[0] === B.p.pos) - TE_F.findIndex(f => f[0] === A.p.pos) || B.w - A.w);
   const mehr = TOR.filter(x => x[0] === k && !PL.some(p => p.club === k && p.n === x[2])), tr = trAll().filter(t => t.k === k);
-  return `<section class="card pad"><h2 class="sec-t">Kader</h2>${sel}
+  return `<section class="card pad"><h2 class="sec-t">Kader</h2>
     <div class="pitch fussball te-p">${rows.map(r => `<div class="prow">${r.map(slot).join('')}</div>`).join('')}</div>
     ${bank.length || mehr.length ? '<p class="eyebrow" style="margin-top:14px">Auswechselspieler</p>' : ''}${bank.map(o => { const x = PLD[o.p.id];
       return `<div class="pk"><span class="jer" style="background:${CLUBS[x.club].c1};color:${CLUBS[x.club].c2}">${x.nr}</span><div class="tx"><b>${plLnk(x)}</b><span>${POS[x.pos]} · ${o.sp} Spiele${o.g ? ' · ' + o.g + ' Tore' : ''}</span></div></div>`; }).join('')}
@@ -6655,6 +6655,7 @@ document.addEventListener('change', e => {
   if (/^pf-(satz|sp|band)$/.test(e.target.id)){ pfSync(); return; }
   if (e.target.dataset.dnx && S.sheet){ S.sheet.pick = e.target.value || null; if (S.sheet.pick !== 't') { S.sheet.txt = ''; const t = $('#dn-t'); if (t) t.value = ''; } return; }
   if (e.target.id === 'tm-sel'){ S.team = e.target.value; render(); return; }
+  if (e.target.id === 'tm-se'){ S.rlSe = e.target.value; S.lgSe = S.rlSe === 'alle' ? CUR_SE : S.rlSe; render(); return; }
   if (e.target.id === 'fcn-tm'){ S.fcnTeam = e.target.value; render(); return; }
   if (e.target.dataset.nx){ const d = S.duels.find(x => x.id === e.target.dataset.nx); d.pick = e.target.value || null; if (d.pick !== 't') d.txt = ''; keepRender(); return; }
   if (e.target.id !== 'heft-up' || !e.target.files || !e.target.files.length) return;
