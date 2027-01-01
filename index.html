@@ -3747,7 +3747,7 @@ function fcnClub(){
       : lt === 'tor' ? `<table class="lb lg-t"><thead><tr><th>#</th><th>Spieler</th><th>Tore</th></tr></thead><tbody>${FCN_K.filter(x => x.t).sort((a, b) => b.t - a.t).map((x, i) => `<tr class="me"><td>${i + 1}</td><td>${crest('fcn',20)}<span class="lg-n">${x.n}<small>${POSN[x.pos]}${x.nr ? ', Nr. ' + x.nr : ''}</small></span></td><td><b>${x.t}</b></td></tr>`).join('')}</tbody></table>`
       : (H => `<div class="tot"><div><span>Schnitt</span><b>${Math.round(H.reduce((n, g) => n + g.z, 0) / H.length).toLocaleString('de-DE')}</b><span>pro Heimspiel</span></div><div><span>Höchster Wert</span><b>${Math.max(...H.map(g => g.z)).toLocaleString('de-DE')}</b><span>Zuschauer</span></div></div>
           <table class="lb lg-t" style="margin-top:12px"><thead><tr><th>Spieltag</th><th>Gegner</th><th>Zuschauer</th></tr></thead><tbody>${H.map(g => `<tr><td>${g.md}.</td><td>${crest(g.k,20)}<span class="lg-n">${CLUBS[g.k].s}</span></td><td><b>${g.z.toLocaleString('de-DE')}</b></td></tr>`).join('')}</tbody></table>`)(G.filter(g => g.h && g.z));
-    body = `<section class="card pad"><h2 class="sec-t">Liga</h2>
+    body = `<section class="card pad">
       <div class="seg s4" role="tablist" aria-label="Ansicht">${[['tab','Tabelle'],['tag','Spieltag'],['tor','Torschützen'],['zus','Zuschauer']].map(([q, l]) => `<button role="tab" aria-selected="${lt === q}" data-act="fcn-lg" data-t="${q}">${l}</button>`).join('')}</div>${inner}</section>`;
   }
   if (ct === 'statistik') body = `<section class="card pad"><h2 class="sec-t">Kader</h2>
@@ -3802,7 +3802,7 @@ function clubScreen(){
       ${spHead()}${S.clubFol ? `<div class="fol-p"><span class="avs">${frs.map(k => av(k,26)).join('')}</span><p class="sub">${frs.map(first).join(', ')} und ${(fol - frs.length).toLocaleString('de-DE')} weitere folgen ${A ? 'der Abteilung' : 'dem Verein'}.</p>${folBtn(key)}</div>` : ''}</div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
       <div class="seg sc" role="tablist" aria-label="Bereiche">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="club-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
-    ${ct === 'tabelle' ? clubStats(sk, key) : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limTabs() : ''}${ct === 'spiele' && S.role === 'admin' ? fbClub() : ''}
+    ${ct === 'tabelle' ? clubStats(sk, key, 0) : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limTabs() : ''}${ct === 'spiele' && S.role === 'admin' ? fbClub() : ''}
     ${ct !== 'spiele' ? '' : `<section class="card pad"><h2 class="sec-t">Events</h2>
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = tm => ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${tm ? TEAMS.find(t => t[0] === e.tm)[1] + ' · ' : ''}${e.s} · ${e.km}</span></div></div>`;
@@ -4785,7 +4785,7 @@ function lgBody(k, t, me){
   return body;
 }
 const lgSeg = k => { const L = LG[k]; return `<div class="seg s4" role="tablist" aria-label="Ansicht">${[['tab','Tabelle'],['tag','Spieltag'],['tor', L.u === 'Tore' ? 'Torschützen' : L.lab],['zus','Zuschauer']].map(([q, l]) => `<button role="tab" aria-selected="${S.lgTab === q}" data-act="lg-tab" data-t="${q}">${l}</button>`).join('')}</div>`; };
-const clubStats = (k, me) => `<section class="card pad"><h2 class="sec-t">Liga</h2>${lgSeg(k)}${lgBody(k, S.lgTab, me)}</section>`;
+const clubStats = (k, me, t = 1) => `<section class="card pad">${t ? '<h2 class="sec-t">Liga</h2>' : ''}${lgSeg(k)}${lgBody(k, S.lgTab, me)}</section>`;
 function tabelleScreen(){
   const k = S.lgSp || S.sport, L = LG[k], me = SP[k].h, t = S.lgTab, md = S.lgMd;
   const chips = lgChips(k);
