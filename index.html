@@ -5903,7 +5903,7 @@ function voCard(){
         : fern() ? `<p class="vo-ok off">${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
         : `${hm2m(NOW_HM) - hm2m(t) > 150 ? '<p class="vo-ok off">Vorbei</p>' : ''}`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
   return `<div class="vo-m"><section class="card pad">${box}
-    <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="ci-go" aria-pressed="${ci}"${ci ? ' disabled' : ''}>${ic(ci ? 'check' : 'pin',16)} ${ci ? 'Eingecheckt' : 'Check-in'}</button><button class="pill" data-act="lv-chat" aria-pressed="${!!S.lvChat}">${ic('comment',16)} Platz-Chat</button>${admCog('geo')}</div></section></div>`;
+    <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="ci-go" aria-pressed="${ci}"${ci ? ' disabled' : ''}>${ic(ci ? 'check' : 'pin',16)} ${ci ? 'Eingecheckt' : 'Check-in'}</button>${admCog('geo')}</div></section></div>`;
 }
 // Live-Zentrale: Spiele aus Vereinen und Ligen in einem Modell, jedes Spiel genau einmal
 // ponytail: Spielplan des Tages fest; fremde Kreisklasse-Spiele laufen nach Uhrzeit mit Endständen aus lgRes0 und ohne Ereignisse, bis echte Liveticker angebunden sind
@@ -6012,14 +6012,10 @@ function recScreen(){
   const G = lvGames().find(x => x.id === S.liveG);
   if (!G){ S.liveG = null; return liveList(); }
   if (G.id !== 0) return liveBack() + otherCard(G) + frBar(G) + lvTabs(G);
-  const top = liveBack() + voCard(), chat = S.lvChat ? `<div class="vo-chat">${chatCard()}</div>` : lvTabs(G), more = R.st === 'save' && !fern() ? '' : liveMore();
+  const top = liveBack() + voCard(), chat = `<div class="vo-chat">${chatCard()}</div>` + lvTabs(G), more = R.st === 'save' && !fern() ? '' : liveMore();
   if (R.st === 'idle') return top + chat + more;
   if (fern()) return top + chat + (R.st === 'save' ? '<div class="rec-panel pad"><button class="btn ghost" data-act="discard">Schließen</button></div>' : '') + more;
-  if (R.st === 'live') return top + `<div class="rec-panel pad">
-      ${evBtns()}
-    </div>${chat}<div class="rec-panel pad">
-      <button class="pill photo-btn" data-act="photo" style="margin-inline:auto">${ic('camera',18)} Foto (${R.ph})</button>
-    </div>` + more;
+  if (R.st === 'live') return top + chat + `<div class="rec-panel pad">${evBtns()}</div>` + more;
   const def = R.h > R.g ? 'Heimsieg am Wasen' : R.h < R.g ? 'Bitterer Sonntag am Wasen' : 'Punkteteilung am Wasen';
   return `<div class="rec-panel pad">
     <div class="form">
@@ -6859,7 +6855,7 @@ document.addEventListener('submit', e => {
   setTimeout(() => { S.chat.push([...r, hm]); if (current() === 'spiel') keepRender(); }, 1400);
 });
 CSUG().filter(x => S.auto[x.k] && !CHAT_ONLY.includes(x.k)).forEach(x => csToChat(x, '14:30')); const tm = m => m[0] === '$' ? m[5] : m[0] === '#' ? m[3] : m[0] === '?' ? m[2] : m[4]; S.chat.sort((a, b) => tm(a).localeCompare(tm(b)));
-window.addEventListener('hashchange', () => { S.sheet = null; if (current() !== 'aufzeichnen') S.liveG = null; const m = $('#main'); m.classList.add('enter'); render(); window.scrollTo(0,0); setTimeout(() => m.classList.remove('enter'), 320); });
+window.addEventListener('hashchange', () => { S.sheet = null; if (current() !== 'aufzeichnen' && (S.role === 'admin' ? TABS_A : TABS).some(t => t[0] === current())) S.liveG = null; const m = $('#main'); m.classList.add('enter'); render(); window.scrollTo(0,0); setTimeout(() => m.classList.remove('enter'), 320); });
 // VfL-Spiel läuft beim Öffnen schon (Anpfiff laut Spielplan, Demo-Uhr NOW_HM), danach eine Spielminute je echter Minute
 function liveAuto(){ const m = Math.min(89, hm2m(NOW_HM) - hm2m(sp().time.split(' · ')[1]));
   if (R.st !== 'idle' || S.mine || S.sport !== 'fussball' || m <= 0) return;
