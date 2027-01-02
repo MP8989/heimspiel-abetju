@@ -1724,6 +1724,7 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 @media (prefers-reduced-motion:reduce){.stk.glitz .art::after{animation:none;background-position:40% 0}.stk-big.pop{animation:none}}
 /* Saison-Rückblick als Story */
 .toast{z-index:70}
+.cf{position:fixed;left:12px;right:12px;max-width:496px;margin-inline:auto;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:69;display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden}.cf[hidden]{display:none}.cf-i{flex:none;display:flex}.cf-t{flex:1;min-width:0;display:flex;flex-direction:column}.cf-t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cf-t small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cf .btn{flex:none}.cf-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);transform-origin:left}.cf.run .cf-bar{animation:cfb 8s linear forwards}@keyframes cfb{to{transform:scaleX(0)}}body.has-lb .cf{bottom:calc(134px + env(safe-area-inset-bottom,0px))}body:has(.ev-dock) .cf{bottom:calc(150px + env(safe-area-inset-bottom,0px))}body:has(.cf:not([hidden])) .toast{transform:translate(-50%,-76px)}
 [hidden]{display:none !important}
 #rb{position:fixed;inset:0;z-index:60;background:#000;display:flex;justify-content:center}
 .rb{--rbi:#fff;position:relative;width:100%;max-width:480px;height:100%;color:var(--rbi);overflow:hidden;display:flex;flex-direction:column;
@@ -1778,6 +1779,7 @@ label.up{display:flex;align-items:center;justify-content:center;gap:6px;cursor:p
 <div id="lbar"></div>
 <div id="goal" hidden aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="cf" id="cf" role="alert" hidden></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -3738,8 +3740,7 @@ const myClubs = () => ['svf', 'fcn', ...NET.vereine.map(x => x.k).filter(k => S.
 function myBar(){
   const L = [...new Set([...myClubs(), S.clubSel])];
   return `<div class="sportbar" role="group" aria-label="Deine Vereine">${L.map(k => `<button class="chip" data-act="my-club" data-k="${k}" aria-pressed="${S.clubSel === k}">${crest(k,18)}${CLUBS[k].s}</button>`).join('')}
-    ${Object.keys(ARTISTS).filter(artFol).map(k => `<a class="chip" href="#kuenstler" data-act="art-go" data-k="${k}"><span class="art-dot" style="background:${ARTISTS[k].c}">${ic('music',11)}</span>${ARTISTS[k].n}</a>`).join('')}
-    <a class="chip" href="#netzwerk" data-act="netcat" data-c="vereine">${ic('plus',15)}Mehr folgen</a></div>`;
+    ${Object.keys(ARTISTS).filter(artFol).map(k => `<a class="chip" href="#kuenstler" data-act="art-go" data-k="${k}"><span class="art-dot" style="background:${ARTISTS[k].c}">${ic('music',11)}</span>${ARTISTS[k].n}</a>`).join('')}</div>`;
 }
 const LGT = [['tab','Tabelle'], ['tag','Spieltag'], ['tor','Torschützen'], ['zus','Zuschauer']];
 function fcnClub(){
@@ -6103,15 +6104,26 @@ function simEv(quiet){
   if (S.sport !== 'fussball') return;
   SIM_EV.filter(e => e[0] === R.min).forEach(([min, k, side]) => {
     const club = side === 'h' ? sp().h : sp().g, Q = PL.filter(x => x.club === club && x.pos !== 'TW'), n = Q.length ? Q[(min * 7) % Q.length].n : '';
-    const wait = ['gelb','rot'].includes(k), r = {k, side, n, min, cl:sp().clock(min), u:k === 'tor' ? sp().unit : EVN.fussball.find(x => x[0] === k)[1], hk:sp().h, gk:sp().g, conf:wait ? 2 : 3, ok:!wait, by:'fan', who:SIM_WHO[min % SIM_WHO.length], at:Date.now()};
-    if (k === 'tor'){ side === 'h' ? R.h++ : R.g++; r.sc = R.h + ':' + R.g; }
+    const wait = ['gelb','rot'].includes(k) || k === 'tor' && !quiet, r = {k, side, n, min, cl:sp().clock(min), u:k === 'tor' ? sp().unit : EVN.fussball.find(x => x[0] === k)[1], hk:sp().h, gk:sp().g, conf:wait ? 2 : 3, ok:!wait, by:'fan', who:SIM_WHO[min % SIM_WHO.length], at:Date.now()};
+    if (!wait) repGoal(r, true);
     S.reports.unshift(r); repChat(r);
     if (k === 'chance') S.chance = r;
-    if (k === 'tor' && !quiet){ clubGoal(side, n); celebrate(side); }
+    if (wait) cfShow(r);
   });
 }
 // Wartende Meldungen anderer Fans gelten nach zwei Spielminuten als bestätigt
-const repAuto = () => S.reports.forEach(r => { if (!r.ok && r.who && R.min - r.min >= 2){ r.conf = 3; r.ok = true; } });
+const repAuto = () => S.reports.forEach(r => { if (!r.ok && r.who && R.min - r.min >= 2){ r.conf = 3; r.ok = true; repGoal(r); } });
+// Bestätigtes Fan-Tor zählt für den Spielstand
+const repGoal = (r, quiet) => { if (r.k !== 'tor' || r.sc) return; r.side === 'h' ? R.h++ : R.g++; r.sc = R.h + ':' + R.g; if (!quiet){ clubGoal(r.side, r.n); celebrate(r.side); } };
+// Wie ein Verkehrshinweis: neue Meldung kurz allen Fans am Platz zeigen, Ja bestätigt, Nein oder Nichtstun nicht
+let cfT;
+const cfHide = () => { const el = $('#cf'); el.hidden = true; el.classList.remove('run'); };
+function cfShow(r){
+  if (S.role === 'admin' || !checkedIn() || r.me || r.mine) return;
+  const el = $('#cf'), t = r.side === 'h' ? r.hk : r.gk;
+  el.innerHTML = `<span class="cf-i">${evIc(r.k)}</span><span class="cf-t"><b>${r.cl} · ${r.u} ${CLUBS[t].s}</b><small>${r.n ? esc(r.n) + ' · ' : ''}Stimmt das?</small></span><button class="btn sm" data-act="cf-ja" data-id="${r.id}">Ja</button><button class="btn sm ghost" data-act="cf-nein">Nein</button><i class="cf-bar"></i>`;
+  el.hidden = false; el.classList.remove('run'); void el.offsetWidth; el.classList.add('run'); clearTimeout(cfT); cfT = setTimeout(cfHide, 8000);
+}
 function tick(){
   if (S.ld && S.ld.st === 'run'){ ldCheck(); if (ldWaiting()) return; }
   R.min++; simEv(); repAuto();
@@ -6333,9 +6345,10 @@ document.addEventListener('click', e => {
   else if (a === 'frci-go'){ const G = lvGames().find(x => x.id === S.sheet.g), b2 = [+$('#fr-h').value, +$('#fr-g').value]; S.sheet = null; if (G) frIn(G, b2); }
   else if (a === 'fr-out'){ S.fr = null; render(); toast('Ausgecheckt'); }
   else if (a === 'evrep' && (R.st !== 'live' || !checkedIn())) toast(R.st !== 'live' ? 'Gerade läuft kein Spiel' : 'Melden geht nur am Platz. Erst einchecken.');
-  else if (a === 'rep-ok'){ const r = S.reports.find(x => x.id === +b.dataset.id); if (!r || r.ok) return;
+  else if (a === 'cf-nein'){ cfHide(); }
+  else if (a === 'rep-ok' || a === 'cf-ja'){ if (a === 'cf-ja') cfHide(); const r = S.reports.find(x => x.id === +b.dataset.id); if (!r || r.ok) return;
     if (!checkedIn()) return toast('Bestätigen geht nur am Platz. Erst einchecken.');
-    r.me = true; r.conf++; if (r.conf >= 3){ r.ok = true; R.ev.push([r.min, `${r.u} ${CLUBS[r.side === 'h' ? r.hk : r.gk].s} · ${r.n}, von 3 Fans bestätigt`]); }
+    r.me = true; r.conf++; if (r.conf >= 3){ r.ok = true; repGoal(r); R.ev.push([r.min, `${r.u} ${CLUBS[r.side === 'h' ? r.hk : r.gk].s} · ${r.n}, von 3 Fans bestätigt`]); }
     S.reporter += 1; keepRender(); toast(r.ok ? `${r.u} bestätigt · steht jetzt bei den Ereignissen` : 'Bestätigt'); }
   else if (a === 'evrep'){ S.sheet = {t:'ev', id:b.dataset.k + R.min, k:b.dataset.k, side:'h', min:R.min}; render(); }
   else if (a === 'ev-side'){ S.sheet.side = b.dataset.s; keepRender(); }
