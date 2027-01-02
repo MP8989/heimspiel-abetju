@@ -156,7 +156,7 @@ h2,h3{text-wrap:balance}
 .evr .hint{margin:0}
 .ev-stop{justify-content:center;margin:0}
 .cd{display:inline-block;width:12px;height:16px;border-radius:2px;vertical-align:-3px}
-.cd.y{background:#F2C230}.cd.r{background:#D32F2F}
+.cd.y{background:#F2C230}.cd.r{background:#D32F2F}.cd.yr{background:linear-gradient(135deg,#F2C230 50%,#D32F2F 50%)}
 .vo-m{padding-top:8px}
 .vo-b{padding:20px 14px 14px;background:var(--bg);border-radius:14px}
 .vo-i{margin:0;text-align:center}.vo-i b{display:block;font-size:16px}
@@ -1317,7 +1317,17 @@ a.ev{text-decoration:none;color:inherit}
 .msg.me{justify-content:flex-end}
 .msg.me .bub{background:var(--soft);border-radius:14px 14px 4px 14px}
 .chat-f{display:flex;gap:8px;margin-top:12px}
-.chat-ev{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+.chat-ev{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.lc{display:block;width:100%;text-align:left;border:0;font:inherit;color:var(--ink);cursor:pointer;padding:10px 12px}.lc.me{box-shadow:inset 0 0 0 2px var(--accent)}.lc.hot{box-shadow:inset 5px 0 0 #F2C230}.lc.me.hot{box-shadow:inset 0 0 0 2px var(--accent),inset 7px 0 0 #F2C230}
+.lc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}.lc-h small{min-width:0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lc-s{flex:none;display:flex;align-items:center;gap:5px;font-size:12px;padding:3px 9px;border-radius:999px;background:var(--bg);color:var(--ink)}.lc-s.live{background:var(--accent);color:var(--accent-ink,#fff)}.lc-s.ht,.lc-s.int{background:#F2C230;color:#1a1a1a}
+.lc-t{display:flex;align-items:center;gap:8px;padding:3px 0}.lc-t span{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-t b{min-width:20px;text-align:right;font:800 17px var(--f-head,inherit)}
+.lc-e{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:13px}.lc-e>span{display:flex;align-items:center;gap:5px}.lc-e b{color:var(--mute)}
+.lc-n{display:flex;align-items:center;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.lv-f .seg{margin-top:0}.lv-f .seg button{font-size:13px;padding-inline:2px}.vo-m .gbtns{flex-wrap:wrap}.vo-m .gbtns .pill{flex:1 0 auto;white-space:nowrap}.lv-f .chips{margin-top:10px}.lv-f .inbox-s{margin-top:10px}.lv-g{margin-top:14px}.lv-g .lv-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+.lv-abo{border:0;background:none;color:var(--mute);padding:4px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.lv-abo[aria-pressed="true"]{color:var(--accent)}.lv-abo[aria-pressed="true"] svg{fill:currentColor}
+.lst-h{display:grid;grid-template-columns:40px 1fr 40px;margin-top:14px}.lst-h>:last-child{justify-self:end}.lst-r{position:relative;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.lst-r span{text-align:center;color:var(--mute)}.lst-r b:last-of-type{text-align:right}
+.lst-r i{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}.lst-z{margin-top:12px;font-size:14px;color:var(--mute)}.lst-z b{color:var(--ink)}
 .chat-ev button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:700 12px/1.1 var(--f-body);cursor:pointer;min-width:0}
 .chat-ev button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat-ev button:active{background:var(--soft)}
@@ -3382,15 +3392,22 @@ function spendeCard(club){
 // Was Fans am Platz melden können; die Spielminute trägt die App ein
 const EVK = () => [['tor', sp().unit + ' melden', sp().unit === 'Tor' ? 'Torschütze' : 'Spieler'],
   ...(EVN[S.sport] || []).map(([k, l]) => [k, l, k === 'elf' ? 'Schütze' : 'Spieler'])];
-const EVN = {fussball:[['chance','Riesenchance'], ['gelb','Gelbe Karte'], ['rot','Rote Karte'], ['elf','Elfmeter']]};
-const evIc = k => k === 'chance' ? ic('flame',18) : k === 'gelb' ? '<span class="cd y"></span>' : k === 'rot' ? '<span class="cd r"></span>' : ic(k === 'tor' ? 'goal' : 'flag', 18);
+const EVN = {fussball:[['chance','Riesenchance'], ['gelb','Gelbe Karte'], ['rot','Rote Karte'], ['elf','Elfmeter'], ['wechsel','Wechsel'], ['int','Unterbrechung']]};
+// Alle Ereignisarten im Spielverlauf: Symbol und Bezeichnung
+const EVT = {tor:['goal','Tor'], et:['goal','Eigentor'], elf:['goal','Tor (Elfmeter)'], elfx:['flag','Elfmeter verschossen'], gelb:['','Gelbe Karte'], gr:['','Gelb-Rote Karte'], rot:['','Rote Karte'],
+  wechsel:['users','Wechsel'], int:['clock','Unterbrechung'], chance:['flame','Riesenchance'], kick:['flag','Anpfiff'], ht:['clock','Halbzeit'], end:['flag','Abpfiff']};
+// Varianten im Meldefenster
+const EVV = {tor:[['tor','Tor'], ['et','Eigentor']], gelb:[['gelb','Gelb'], ['gr','Gelb-Rot']], elf:[['elf','Verwandelt'], ['elfx','Verschossen']]};
+const evIc = k => k === 'gelb' ? '<span class="cd y"></span>' : k === 'rot' ? '<span class="cd r"></span>' : k === 'gr' ? '<span class="cd yr"></span>' : ic((EVT[k] || ['flag'])[0], 18);
 const evBtns = () => `<div class="evr"><button class="pill ev-stop" data-act="rec-stop">${ic('check',16)} Abpfiff · beenden</button></div>`;
 const evDock = () => `<div class="ev-dock" role="toolbar" aria-label="Spielereignis melden · ${sp().clock(R.min)}"><div class="ev-dock-in">${EVK().map(([k, l]) => `<button data-act="evrep" data-k="${k}">${evIc(k)}<span>${k === 'chance' ? 'Chance' : l.replace(' melden', '')}</span></button>`).join('')}</div></div>`;
 function evSheet(s){
-  const [, l, who] = EVK().find(x => x[0] === s.k), club = s.side === 'h' ? sp().h : sp().g;
-  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${l}"><div class="grab"></div><h3>${evIc(s.k)} ${l.replace(' melden', '')} · ${sp().clock(s.min)}</h3>
-    <div class="seg" role="tablist" aria-label="Mannschaft">${[['h', sp().h], ['g', sp().g]].map(([q, c]) => `<button role="tab" aria-selected="${s.side === q}" data-act="ev-side" data-s="${q}">${crest(c,20)} ${CLUBS[c].s}</button>`).join('')}</div>
-    <div class="form" style="margin-top:12px">${(pl => `<label for="ev-name">${who}${pl.length ? `<select id="ev-name"><option value="">Spieler unbekannt</option>${pl.map(x => `<option>${x.n}</option>`).join('')}</select>` : `<input id="ev-name" placeholder="Name eingeben" autocomplete="off" maxlength="40">`}</label>`)(PL.filter(x => x.club === club))}
+  const v = s.v || s.k, [, l, who] = EVK().find(x => x[0] === s.k), club = (s.side === 'h') !== (v === 'et') ? sp().h : sp().g, pl = PL.filter(x => x.club === club);
+  const fld = (id, lab) => `<label for="${id}">${lab}${pl.length ? `<select id="${id}"><option value="">Spieler unbekannt</option>${pl.map(x => `<option>${x.n}</option>`).join('')}</select>` : `<input id="${id}" placeholder="Name eingeben" autocomplete="off" maxlength="40">`}</label>`;
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${l}"><div class="grab"></div><h3>${evIc(v)} ${EVT[v] ? EVT[v][1] : l.replace(' melden', '')} · ${sp().clock(s.min)}</h3>
+    ${EVV[s.k] ? `<div class="seg" role="tablist" aria-label="Art">${EVV[s.k].map(([q, t]) => `<button role="tab" aria-selected="${v === q}" data-act="ev-v" data-v="${q}">${t}</button>`).join('')}</div>` : ''}
+    ${v === 'int' ? '' : `<div class="seg" role="tablist" aria-label="Mannschaft">${[['h', sp().h], ['g', sp().g]].map(([q, c]) => `<button role="tab" aria-selected="${s.side === q}" data-act="ev-side" data-s="${q}">${crest(c,20)} ${CLUBS[c].s}</button>`).join('')}</div>`}
+    <div class="form" style="margin-top:12px">${v === 'int' ? '' : v === 'wechsel' ? fld('ev-name', 'Eingewechselt') + fld('ev-name2', 'Ausgewechselt') : fld('ev-name', who)}
       <button class="btn" data-act="ev-send">Melden · ${sp().clock(s.min)}</button></div>
     </div>`;
 }
@@ -3400,7 +3417,7 @@ const repChat = r => { r.id = ++REP_N; S.chat.push(['!', r]); };
 const repReset = () => { S.reports = []; S.chat = S.chat.filter(m => m[0] !== '!'); };
 const repMsg = r => { const t = r.side === 'h' ? r.hk : r.gk, who = r.mine ? 'Du' : r.who ? PEOPLE[r.who].n : 'Fan am Platz', can = !r.ok && !r.mine && !r.me && S.role !== 'admin';
   return `<div class="msg rep${r.ok ? ' ok' : ''}"><span class="rep-i">${evIc(r.k)}</span><div class="bub"><div class="mh"><b>${r.cl} · ${r.u}</b>${crest(t,16)}<span>${CLUBS[t].s}</span></div><p>${r.n ? esc(r.n) : 'Spieler unbekannt'}${r.sc ? ' · ' + r.sc : ''}</p><small>${who} · ${r.k === 'chance' ? 'gemeldet' : r.ok ? `${ic('check',13)} bestätigt von ${r.conf} Fans` : `${r.conf} von 3 bestätigt`}</small>${can ? `<button class="btn sm ghost rep-ok" data-act="rep-ok" data-id="${r.id}">${ic('check',15)} Bestätigen</button>` : ''}</div></div>`; };
-const chatEv = () => S.role === 'admin' ? '' : `<div class="chat-ev" role="toolbar" aria-label="Spielereignis melden">${EVK().map(([k, l]) => `<button data-act="evrep" data-k="${k}">${evIc(k)}<span>${({chance:'Chance', gelb:'Gelb', rot:'Rot'})[k] || l.replace(' melden', '')}</span></button>`).join('')}</div>`;
+const chatEv = () => S.role === 'admin' ? '' : `<div class="chat-ev" role="toolbar" aria-label="Spielereignis melden">${EVK().map(([k, l]) => `<button data-act="evrep" data-k="${k}">${k === 'elf' ? ic('flag',18) : evIc(k)}<span>${({chance:'Chance', gelb:'Gelb', rot:'Rot', int:'Unterbr.'})[k] || l.replace(' melden', '')}</span></button>`).join('')}</div>`;
 const repList = () => `<div class="reps">
   ${S.reports.filter(r => !r.by).map(r => `<div class="rp${r.ok ? ' ok' : ''}">${crest(r.side === 'h' ? r.hk : r.gk, 26)}<div class="tx"><b>${r.cl} · ${r.u} ${CLUBS[r.side === 'h' ? r.hk : r.gk].ab} · ${esc(r.n)}</b><span>${r.k === 'chance' ? 'Oben im Platz-Chat' : r.ok ? 'Bestätigt von 3 Fans, steht im Liveticker' : `Wartet auf Bestätigung (${r.conf} von 3)`}</span></div>${r.k === 'chance' ? '' : r.ok ? '<span class="pts">+3</span>' : `<span class="dots">${[1,2,3].map(i => `<i class="${i <= r.conf ? 'on' : ''}"></i>`).join('')}</span>`}</div>`).join('')}</div>`;
 function tickerCard(){
@@ -3544,11 +3561,9 @@ const admHead = (t, k) => `<div class="adm-h"><p class="eyebrow">${t}</p>${admCo
 const chanceNow = () => R.st !== 'idle' && S.chance && Date.now() - S.chance.at < 45000 && !S.reports.some(r => r.ok && r !== S.chance && r.min > S.chance.min) ? S.chance : null;
 const chanceBan = ch => `<div class="cs-ch" role="status">${ic('flame',20)}<b>Riesenchance</b>${crest(ch.side === 'h' ? ch.hk : ch.gk, 20)}<span>${CLUBS[ch.side === 'h' ? ch.hk : ch.gk].s}${ch.n ? ' · ' + esc(ch.n) : ''} · ${ch.cl}</span></div>`;
 const levs = () => [...S.reports.filter(r => r.ok), ...(R.st !== 'idle' && R.kick ? [{k:'kick', min:0, cl:sp().clock(0), u:'Anpfiff'}] : []),
+  ...(R.st !== 'idle' && R.kick && (R.min > 45 || R.st === 'save') ? [{k:'ht', min:45.5, cl:'HZ', u:'Halbzeit'}] : []),
   ...(R.st === 'save' ? [{k:'end', min:999, cl:sp().clock(90), u:'Abpfiff'}] : [])].sort((a, b) => b.min - a.min || (b.at || 0) - (a.at || 0));
-const levRow = r => `<li${r.k === 'chance' ? ' class="ch"' : ''}><b class="m">${r.cl}</b><span class="i">${r.k === 'kick' || r.k === 'end' ? ic('flag',16) : evIc(r.k)}</span>${r.hk ? crest(r.side === 'h' ? r.hk : r.gk, 18) : ''}<span class="t">${r.u}${r.n ? ' · ' + esc(r.n) : ''}</span></li>`;
-const evList = () => { const ch = chanceNow(), L = levs();
-  return `${ch ? chanceBan(ch) : ''}
-    ${L.length ? `<p class="eyebrow lv-ev">Ereignisse</p><ul class="cs-ev">${L.map(levRow).join('')}</ul>${L.some(r => r.by) ? '' : ''}` : ''}`; };
+const levRow = r => `<li${r.k === 'chance' ? ' class="ch"' : ''}><b class="m">${r.cl}</b><span class="i">${evIc(r.k)}</span>${r.hk && r.k !== 'int' ? crest(r.side === 'h' ? r.hk : r.gk, 18) : ''}<span class="t">${r.u || EVT[r.k][1]}${r.n ? ' · ' + esc(r.n) : ''}${r.sc ? ` <b>${r.sc}</b>` : ''}</span></li>`;
 const chatCard = () => `<section class="card pad">${admHead(`Platz-Chat · ${fansSvf() + 41} am Platz · ${63 + (checkedIn() ? 0 : 1)} unterwegs`, 'poll')}
       ${(C => `${C.length > 8 && !S.chatAll ? `<button class="lnk-r" data-act="chat-all" style="margin:10px 0 0">${ic('chev',16)} ${C.length - 8} ältere Nachrichten</button>` : ''}<div class="chat">${S.chatAll || C.length <= 8 ? tipMsg() : ''}${(S.chatAll ? C : C.slice(-8)).map(msg).join('')}</div>`)(S.chat.filter(chatOk))}
       ${chatEv()}
@@ -5868,43 +5883,93 @@ function voCard(){
         : fern() ? `<p class="vo-ok off">${m.live ? '<span class="pulse"></span>' : ''}${m.st}</p>`
         : `${hm2m(NOW_HM) - hm2m(t) > 150 ? '<p class="vo-ok off">Vorbei</p>' : ''}`}${!R.kick && R.st !== 'save' && (open || ci) ? `<button class="btn kick-go" data-act="kick">${ic('flag',18)} Spiel geht los</button>` : ''}</div>`;
   return `<div class="vo-m"><section class="card pad">${box}
-    <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="ci-go" aria-pressed="${ci}"${ci ? ' disabled' : ''}>${ic(ci ? 'check' : 'pin',16)} ${ci ? 'Eingecheckt' : 'Check-in'}</button>${admCog('geo')}</div>${evList()}</section></div>`;
+    <div class="gbtns">${ortBtn(sp().venue, 'Stadion')}<button class="pill" data-act="heft" data-h="${sp().h}" data-g="${sp().g}" data-d="${sp().time} · ${sp().venue}">${ic('book',16)} Stadionheft</button><button class="pill" data-act="ci-go" aria-pressed="${ci}"${ci ? ' disabled' : ''}>${ic(ci ? 'check' : 'pin',16)} ${ci ? 'Eingecheckt' : 'Check-in'}</button><button class="pill" data-act="lv-chat" aria-pressed="${!!S.lvChat}">${ic('comment',16)} Platz-Chat</button>${admCog('geo')}</div></section></div>`;
 }
-// Live: heutiger Spieltag der Liga deiner Mannschaft, beim Zuschauen die Liga dieses Spiels (Demo: beides Kreisklasse)
-// ponytail: Spielplan des Tages fest; fremde Spiele laufen nach Uhrzeit mit Endständen aus lgRes0, bis echte Liveticker angebunden sind
-const LIVE_MD = [['svf','asv'], ['tsk','mb2','14:00'], ['mb5','fu1','14:30'], ['fu3','mb1','15:00'], ['fu4','fu5','15:00'], ['mb6','fu2','14:00'], ['mb4','fu6','14:30'], ['djk','mb3','15:30']];
+// Live-Zentrale: Spiele aus Vereinen und Ligen in einem Modell, jedes Spiel genau einmal
+// ponytail: Spielplan des Tages fest; fremde Kreisklasse-Spiele laufen nach Uhrzeit mit Endständen aus lgRes0 und ohne Ereignisse, bis echte Liveticker angebunden sind
+const LIVE_MD = [['svf','asv'], ['tsk','mb2','13:00'], ['mb5','fu1','14:45'], ['fu3','mb1','15:00'], ['fu4','fu5','16:00'], ['mb6','fu2','14:00','x'], ['mb4','fu6','14:30'], ['djk','mb3','15:30']];
+const LV_KK = 'Kreisklasse', LV_BL = '2. Bundesliga', LV_COMP = [LV_KK, LV_BL];
 const ortOf = k => 'Sportplatz ' + CLUBS[k].n.split(' ').pop().split('/')[0].replace(/\u200b/g, '');
-const liveG = i => { if (!i) return sp(); const [h, g, t] = LIVE_MD[i], min = Math.min(90, hm2m(NOW_HM) + Math.floor((Date.now() - T0) / 60000) - hm2m(t)), r = lgRes0('fussball', 19, h, g);
-  return {h, g, t, venue:ortOf(h), lg:'Kreisklasse', n:'Fußball', min, s:min > 0 ? r.map(x => Math.floor(x * min / 90)) : null}; };
-const liveRow = i => { const x = liveG(i), own = !i, m = own ? matchState() : null, t = own ? x.time.split(' · ')[1] : x.t;
-  const st = own ? (checkedIn() ? 'Dabei' : fern() ? sp().clock(R.min) : t) : x.s ? (x.min >= 90 ? 'Ende' : x.min + "'") : t, on = own ? R.st !== 'idle' : !!x.s;
-  const sc = own ? (R.st !== 'idle' ? `${m.h}:${m.g}` : '') : x.s ? x.s.join(':') : '';
-  const tm = k => `<span class="lv-t">${crest(k,44)}<b>${CLUBS[k].s}</b></span>`;
-  return `<button class="card lv-r${own ? ' me' : ''}" data-act="live-g" data-i="${i}">${tm(x.h)}<span class="lv-m">${sc ? `<b class="lv-sc">${sc}</b>` : ''}<b class="nx-s${on ? '' : ' off'}">${st}</b></span>${tm(x.g)}<small class="lv-o">${x.venue}</small></button>`; };
-function liveList(){
-  const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q);
-  const L = LIVE_MD.map((_, i) => i).filter(i => !q || has(LIVE_MD[i][0]) || has(LIVE_MD[i][1]));
-  const ohne = q ? Object.keys(CLUBS).filter(k => has(k) && !LIVE_MD.some(x => x[0] === k || x[1] === k)) : [];
-  return `<section class="card pad"><label class="inbox-s">${ic('search',18)}<input id="live-q" type="search" placeholder="Mannschaft suchen" value="${esc(S.liveQ || '')}" autocomplete="off" aria-label="Mannschaft suchen"></label></section>
-    <p class="eyebrow lv-h">${checkedIn() ? 'Du schaust zu · ' : ''}${sp().lg} · 19. Spieltag · Heute</p>
-    <div class="stack lv-l">${L.map(liveRow).join('')}${ohne.map(k => `<div class="card pad nx-k"><span class="nx-c">${crest(k,30)}</span><span class="tx"><b>${CLUBS[k].n}</b><small>Heute kein Spiel</small></span></div>`).join('')}${L.length || ohne.length ? '' : '<p class="note">Keine Treffer</p>'}</div>`;
+// Spielzeit aus der Uhr: 45 Minuten, 15 Minuten Halbzeit, 45 Minuten
+const lvStat = e => e <= 0 ? ['pre', 0] : e <= 45 ? ['live', e] : e <= 60 ? ['ht', 45] : e <= 105 ? ['live', e - 15] : ['ft', 90];
+// Nürnberg: Tore des letzten Spiels aus FCN_LAST (sportschau.de); Karten und Wechsel liegen nicht vor
+const fcnEv = (h, g) => { const E = [];
+  FCN_LAST.t.split(' · ').forEach((part, i) => { let n = ''; const sd = (h === 'fcn') === (i === 0) ? 'h' : 'g';
+    part.split(', ').forEach(tok => { const mm = tok.match(/^(.*?)\s*(\d+)\.(\s*\(FE\))?$/); if (!mm) return; if (mm[1]) n = mm[1];
+      E.push({k:mm[3] ? 'elf' : 'tor', side:sd, n, min:+mm[2], cl:mm[2] + "'", hk:h, gk:g}); }); });
+  E.sort((a, b) => a.min - b.min); let a = 0, b = 0; E.forEach(e => { e.side === 'h' ? a++ : b++; e.sc = a + ':' + b; });
+  return [...E, {k:'ht', min:45.5, cl:'HZ'}, {k:'end', min:999, cl:"90'"}].sort((x, y) => y.min - x.min); };
+function lvGames(){
+  const x = sp(), m = matchState(), st = R.st === 'live' && R.kick ? 'live' : R.st === 'save' || S.mine ? 'ft' : 'pre', now = hm2m(NOW_HM) + Math.floor((Date.now() - T0) / 60000);
+  const G = [{id:0, h:x.h, g:x.g, comp:LV_KK, md:'19. Spieltag', d:'Heute', t:x.time.split(' · ')[1], venue:x.venue, st, min:R.min, s:st === 'pre' ? null : [m.h, m.g], ev:levs(), src:'Fan-Meldungen'}];
+  LIVE_MD.slice(1).forEach(([h, g, t, nd], i) => { const [q, min] = lvStat(now - hm2m(t)), r = lgRes0('fussball', 19, h, g);
+    G.push({id:i + 1, h, g, comp:LV_KK, md:'19. Spieltag', d:'Heute', t, venue:ortOf(h), st:q, min, s:q === 'pre' || nd ? null : r.map(v => Math.floor(v * min / 90)), ev:null, nd:!!nd && q !== 'pre'}); });
+  const L = FCN_G.filter(q => q.r).pop(), N = FCN_G.find(q => !q.r), two = q => q.h ? ['fcn', q.k] : [q.k, 'fcn'];
+  if (L){ const [h, g] = two(L); G.push({id:'f1', h, g, comp:LV_BL, md:L.md + '. Spieltag', d:L.d, st:'ft', min:90, s:L.h ? L.r : [L.r[1], L.r[0]], ev:FCN_LAST.d === L.d ? fcnEv(h, g) : null, z:L.z}); }
+  if (N){ const [h, g] = two(N); G.push({id:'f2', h, g, comp:LV_BL, md:N.md + '. Spieltag', d:N.d, st:'pre', min:0, s:null, ev:null}); }
+  return G;
 }
-const liveBack = () => `<button class="lnk lv-back" data-act="live-g" data-i="">${ic('chev',16)} Spieltag</button>`;
-const otherCard = x => { const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`;
-  return `<div class="vo-m"><section class="card pad"><div class="vo-b"><p class="vo-i"><b>${x.n} · ${x.lg} · ${x.t}</b><span>${ic('pin',15)} ${x.venue}</span></p>
-    <div class="score">${tm(x.h)}<div class="res">${x.s ? `${x.s[0]}<i>:</i>${x.s[1]}` : '<small>gegen</small>'}</div>${tm(x.g)}</div>
-    <p class="vo-ok off">${x.s ? (x.min >= 90 ? 'Abpfiff' : `<span class="pulse"></span>${x.min}'`) : `${ic('clock',18)} Anpfiff ${x.t} Uhr`}</p></div></section></div>`; };
+const lvFav = G => myClubs().includes(G.h) || myClubs().includes(G.g);
+const ligAbo = () => S.ligAbo || (S.ligAbo = (() => { try { return JSON.parse(localStorage.getItem('stpmb-liga')); } catch (e){ return null; } })() || {[LV_KK]:true, [LV_BL]:true});
+const lvRk = G => ({live:0, int:0, ht:0, pre:G.d === 'Heute' ? 1 : 4, ft:G.d === 'Heute' ? 2 : 3})[G.st];
+const lvSt = G => G.st === 'live' ? `<span class="pulse"></span>${G.min}'` : G.st === 'ht' ? 'Halbzeit' : G.st === 'int' ? 'Unterbrochen' : G.st === 'ft' ? (G.d === 'Heute' ? 'Ende' : G.d + ' · Ende') : G.d === 'Heute' ? G.t : G.d + (G.t ? ' · ' + G.t : '');
+const lvKey = e => EVT[e.k] && !['kick', 'ht', 'end'].includes(e.k);
+const lvHot = G => G.st === 'live' && !!G.ev && G.ev.some(e => lvKey(e) && G.min - e.min <= 3);
+const lvCard = G => { const ev = (G.ev || []).filter(lvKey).slice(0, 2), sc = i => G.s ? G.s[i] : G.st === 'pre' ? '' : '–';
+  const tm = (k, v) => `<span class="lc-t">${crest(k,24)}<span>${CLUBS[k].s}</span><b>${v}</b></span>`;
+  return `<button class="card lc${lvHot(G) ? ' hot' : ''}${G.id === 0 ? ' me' : ''}" data-act="live-g" data-i="${G.id}"><span class="lc-h"><small>${G.comp} · ${G.md}</small><b class="lc-s ${G.st}">${lvSt(G)}</b></span>${tm(G.h, sc(0))}${tm(G.g, sc(1))}${ev.length
+    ? `<span class="lc-e">${ev.map(e => `<span>${evIc(e.k)}<b>${e.cl}</b>${e.n && e.k !== 'wechsel' ? esc(e.n.split(' ').pop()) : EVT[e.k][1]}</span>`).join('')}</span>`
+    : G.st === 'pre' ? (G.venue ? `<span class="lc-n">${ic('pin',13)} ${G.venue}</span>` : '') : `<span class="lc-n">${G.nd ? 'Keine Live-Daten' : G.ev ? 'Noch keine Ereignisse' : 'Keine Ereignisdaten'}</span>`}</button>`; };
+function liveList(){
+  const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q), F = S.lvF || 'alle', C = S.lvC || '', A = ligAbo();
+  const G = lvGames().filter(x => (!q || has(x.h) || has(x.g)) && (!C || x.comp === C)).sort((a, b) => lvRk(a) - lvRk(b) || (a.t || '').localeCompare(b.t || ''));
+  const fav = G.filter(lvFav), seen = new Set();
+  const grp = (t, L, c) => { L = L.filter(x => !seen.has(x.id) && seen.add(x.id)); return L.length ? `<div class="lv-g"><p class="lv-h"><span>${t}</span>${c ? `<button class="lv-abo" data-act="lv-abo" data-c="${c}" aria-pressed="${!!A[c]}" aria-label="${c} ${A[c] ? 'nicht mehr folgen' : 'folgen'}">${ic('star',18)}</button>` : ''}</p><div class="stack">${L.map(lvCard).join('')}</div></div>` : ''; };
+  let body = F === 'liga' ? '' : grp('Meine Vereine', fav);
+  if (F !== 'verein') body += LV_COMP.filter(c => F === 'alle' || A[c]).map(c => grp(c, [...fav, ...G].filter(x => x.comp === c), c)).join('');
+  const ohne = q ? Object.keys(CLUBS).filter(k => has(k) && !lvGames().some(x => x.h === k || x.g === k)) : [];
+  const off = F === 'liga' ? LV_COMP.filter(c => !A[c]) : [], none = F === 'liga' && off.length === LV_COMP.length ? '<p class="note">Keine Liga abonniert</p>' : '<p class="note">Keine Spiele</p>';
+  const abo = off.length ? `<div class="chips wrap" style="margin-top:14px">${off.map(c => `<button class="chip" data-act="lv-abo" data-c="${c}">${ic('star',15)} ${c} folgen</button>`).join('')}</div>` : '';
+  return `<section class="card pad lv-f"><div class="seg s3" role="tablist" aria-label="Spiele">${[['verein','Meine Vereine'], ['liga','Meine Ligen'], ['alle','Alle Spiele']].map(([k, l]) => `<button role="tab" aria-selected="${F === k}" data-act="lv-f" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="chips" role="group" aria-label="Wettbewerb">${[['', 'Alle Wettbewerbe'], ...LV_COMP.map(c => [c, c])].map(([c, l]) => `<button class="chip" data-act="lv-c" data-c="${c}" aria-pressed="${C === c}">${l}</button>`).join('')}</div>
+    <label class="inbox-s">${ic('search',18)}<input id="live-q" type="search" placeholder="Mannschaft suchen" value="${esc(S.liveQ || '')}" autocomplete="off" aria-label="Mannschaft suchen"></label></section>
+    ${body || (ohne.length ? '' : none)}${abo}${ohne.map(k => `<div class="card pad nx-k" style="margin-top:10px"><span class="nx-c">${crest(k,30)}</span><span class="tx"><b>${CLUBS[k].n}</b><small>Heute kein Spiel</small></span></div>`).join('')}`;
+}
+const liveBack = () => `<button class="lnk lv-back" data-act="live-g" data-i="">${ic('chev',16)} Alle Spiele</button>`;
+const otherCard = G => { const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`;
+  return `<div class="vo-m"><section class="card pad"><div class="vo-b"><p class="vo-i"><b>${G.comp} · ${G.md}</b>${G.venue ? `<span>${ic('pin',15)} ${G.venue}</span>` : ''}</p>
+    <div class="score">${tm(G.h)}<div class="res">${G.s ? `${G.s[0]}<i>:</i>${G.s[1]}` : G.st === 'pre' ? '<small>gegen</small>' : '–<i>:</i>–'}</div>${tm(G.g)}</div>
+    <p class="vo-ok off">${G.st === 'pre' ? `${ic('clock',18)} Anpfiff ${G.d === 'Heute' ? G.t + ' Uhr' : G.d}` : lvSt(G)}</p></div></section></div>`; };
+// Spielansicht: Verlauf, Aufstellung, Statistik, Tabelle; fehlende Daten heißen „nicht verfügbar“
+const LVT = [['ev','Verlauf'], ['auf','Aufstellung'], ['st','Statistik'], ['tab','Tabelle']];
+function lvStats(G){
+  if (G.st === 'pre') return '';
+  const E = G.ev || [], c = (ks, sd) => E.filter(e => ks.includes(e.k) && e.side === sd).length;
+  const L = [...(G.s ? [['Tore', G.s[0], G.s[1]]] : []), ...(G.src ? [['Riesenchancen', ['chance']], ['Gelbe Karten', ['gelb', 'gr']], ['Rote Karten', ['rot', 'gr']], ['Wechsel', ['wechsel']]].map(([l, ks]) => [l, c(ks, 'h'), c(ks, 'g')]) : [])];
+  if (!L.length && !G.z) return '';
+  return `<div class="lst-h">${crest(G.h,24)}<span></span>${crest(G.g,24)}</div>${L.map(([l, a, b]) => { const t = (+a || 0) + (+b || 0), pc = t ? Math.round(a / t * 100) : 50;
+    return `<div class="lst-r"><b>${a}</b><span>${l}</span><b>${b}</b><i style="--p:${pc}%"></i></div>`; }).join('')}${G.z ? `<p class="lst-z">Zuschauer <b>${G.z.toLocaleString('de-DE')}</b></p>` : ''}${G.src ? `<p class="lg-key sub">Quelle: ${G.src}</p>` : ''}`;
+}
+const lvTable = G => { const L = G.comp === LV_BL ? BL2 : lgTable('fussball');
+  return `<table class="lb lg-t" style="margin-top:12px"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${L.map((r, i) => `<tr class="${[G.h, G.g].includes(r.k) ? 'me' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</tbody></table><p class="sub lg-key">${G.comp} · ${G.md}</p>`; };
+function lvTabs(G){
+  const t = LVT.some(x => x[0] === S.lvT) ? S.lvT : 'ev', na = l => `<p class="note">${l} nicht verfügbar</p>`, ch = G.id === 0 ? chanceNow() : null;
+  const b = t === 'ev' ? (G.st === 'pre' ? `<p class="note">Anpfiff ${G.d === 'Heute' ? G.t + ' Uhr' : G.d}</p>` : (ch ? chanceBan(ch) : '') + (G.ev ? (G.ev.length ? `<ul class="cs-ev">${G.ev.map(levRow).join('')}</ul>` : '<p class="note">Noch keine Ereignisse</p>') : na(G.nd ? 'Live-Daten' : 'Ereignisdaten')))
+    : t === 'auf' ? na('Aufstellung') : t === 'st' ? lvStats(G) || na('Statistik') : lvTable(G);
+  return `<section class="card pad lv-d"><div class="seg s4" role="tablist" aria-label="Spiel">${LVT.map(([k, l]) => `<button role="tab" aria-selected="${t === k}" data-act="lv-t" data-k="${k}">${l}</button>`).join('')}</div>${b}</section>`;
+}
 function recScreen(){
   if (S.liveG == null) return liveList();
-  if (S.liveG > 0) return liveBack() + otherCard(liveG(S.liveG));
-  const top = liveBack() + voCard(), chat = `<div class="vo-chat">${chatCard()}</div>`, more = R.st === 'save' && !fern() ? '' : liveMore();
+  const G = lvGames().find(x => x.id === S.liveG);
+  if (!G){ S.liveG = null; return liveList(); }
+  if (G.id !== 0) return liveBack() + otherCard(G) + lvTabs(G);
+  const top = liveBack() + voCard(), chat = S.lvChat ? `<div class="vo-chat">${chatCard()}</div>` : lvTabs(G), more = R.st === 'save' && !fern() ? '' : liveMore();
   if (R.st === 'idle') return top + chat + more;
   if (fern()) return top + chat + (R.st === 'save' ? '<div class="rec-panel pad"><button class="btn ghost" data-act="discard">Schließen</button></div>' : '') + more;
   if (R.st === 'live') return top + `<div class="rec-panel pad">
       ${evBtns()}
     </div>${chat}<div class="rec-panel pad">
       <button class="pill photo-btn" data-act="photo" style="margin-inline:auto">${ic('camera',18)} Foto (${R.ph})</button>
-      ${R.ev.length ? `<ul class="log">${R.ev.slice().reverse().map(([m,t]) => `<li><b>${m}'</b>${t}</li>`).join('')}</ul>` : '<p class="hint">Demo: eine Spielminute dauert hier eine Drittelsekunde.</p>'}
     </div>` + more;
   const def = R.h > R.g ? 'Heimsieg am Wasen' : R.h < R.g ? 'Bitterer Sonntag am Wasen' : 'Punkteteilung am Wasen';
   return `<div class="rec-panel pad">
@@ -6233,19 +6298,21 @@ document.addEventListener('click', e => {
     S.reporter += 1; keepRender(); toast(r.ok ? `${r.u} bestätigt · steht jetzt bei den Ereignissen` : 'Bestätigt'); }
   else if (a === 'evrep'){ S.sheet = {t:'ev', id:b.dataset.k + R.min, k:b.dataset.k, side:'h', min:R.min}; render(); }
   else if (a === 'ev-side'){ S.sheet.side = b.dataset.s; keepRender(); }
+  else if (a === 'ev-v'){ S.sheet.v = b.dataset.v; keepRender(); }
   else if (a === 'ev-send' && S.sheet.k === 'chance'){
     const s = S.sheet, r = {k:'chance', side:s.side, n:($('#ev-name').value || '').trim(), min:s.min, cl:sp().clock(s.min), u:'Riesenchance', hk:sp().h, gk:sp().g, conf:3, ok:true, at:Date.now()};
     r.mine = true; S.sheet = null; S.reports.unshift(r); repChat(r); S.chance = r; R.ev.push([r.min, `Riesenchance ${CLUBS[r.side === 'h' ? r.hk : r.gk].s}${r.n ? ' · ' + r.n : ''}`]); render(); updLiveBar(); toast('Riesenchance gemeldet');
   }
-  else if (a === 'ev-send' && S.sheet.k !== 'tor'){
-    const s = S.sheet, l = EVK().find(x => x[0] === s.k)[1], r = {k:s.k, side:s.side, n:($('#ev-name').value || '').trim() || 'Spieler unbekannt', min:s.min, cl:sp().clock(s.min), u:l, hk:sp().h, gk:sp().g, conf:1, ok:false};
+  else if (a === 'ev-send' && !['tor','et','elf'].includes(S.sheet.v || S.sheet.k)){
+    const s = S.sheet, v = s.v || s.k, l = EVT[v][1], n1 = (($('#ev-name') || {}).value || '').trim(), n2 = (($('#ev-name2') || {}).value || '').trim();
+    const r = {k:v, side:s.side, n:v === 'int' ? '' : v === 'wechsel' ? `${n1 || 'Spieler unbekannt'} für ${n2 || 'Spieler unbekannt'}` : n1 || 'Spieler unbekannt', min:s.min, cl:sp().clock(s.min), u:l, hk:sp().h, gk:sp().g, conf:1, ok:false};
     r.mine = true; S.sheet = null; S.reports.unshift(r); repChat(r); render(); toast(`${l} gemeldet. Zwei Fans müssen bestätigen.`);
     const again = () => { if (['aufzeichnen','spiel','liga'].includes(current())) keepRender(); };
     setTimeout(() => { r.conf = 2; again(); }, 1600);
     setTimeout(() => { r.conf = 3; r.ok = true; S.reporter += 3; R.ev.push([r.min, `${l} ${CLUBS[r.side === 'h' ? r.hk : r.gk].s} · ${r.n}, von 3 Fans bestätigt`]); again(); toast(`${l} bestätigt: +3 Live-Reporter-Punkte`); }, 3400);
   }
   else if (a === 'ev-send'){
-    const s = S.sheet, r = {k:'tor', side:s.side, n:($('#ev-name').value || '').trim() || sp().nob || 'Torschütze unbekannt', min:s.min, cl:sp().clock(s.min), u:sp().unit, pts:sp().pts, hk:sp().h, gk:sp().g, conf:1, ok:false};
+    const s = S.sheet, v = s.v || s.k, r = {k:v, side:s.side, n:($('#ev-name').value || '').trim() || sp().nob || 'Torschütze unbekannt', min:s.min, cl:sp().clock(s.min), u:v === 'tor' ? sp().unit : EVT[v][1], pts:sp().pts, hk:sp().h, gk:sp().g, conf:1, ok:false};
     r.mine = true; S.sheet = null; S.reports.unshift(r); repChat(r); render(); toast(`${sp().unit} gemeldet. Zwei Fans müssen bestätigen.`);
     const again = () => { if (['aufzeichnen','spiel','liga'].includes(current())) keepRender(); };
     setTimeout(() => { r.conf = 2; again(); }, 1600);
@@ -6263,7 +6330,12 @@ document.addEventListener('click', e => {
   else if (a === 'bier'){ S.sheet = {t:'bier'}; render(); }
   else if (a === 'bier-give'){ const n = +b.dataset.n; kGive('du', n, 'bier'); S.sheet = null; render(); toast(`Danke für ${n} €! Prost an die Mannschaft.`); }
   else if (a === 'sieg-p'){ S.siegP = !S.siegP; render(); toast(S.siegP ? `Zugesagt: 10 € bei Sieg ${CLUBS[sp().h].s}` : 'Siegprämie zurückgenommen'); }
-  else if (a === 'live-g'){ S.liveG = b.dataset.i === '' ? null : +b.dataset.i; if (current() !== 'aufzeichnen') location.hash = 'aufzeichnen'; else { render(); scrollTo(0, 0); } }
+  else if (a === 'lv-f'){ S.lvF = b.dataset.k; render(); }
+  else if (a === 'lv-c'){ S.lvC = b.dataset.c; render(); }
+  else if (a === 'lv-t'){ S.lvT = b.dataset.k; render(); }
+  else if (a === 'lv-chat'){ S.lvChat = !S.lvChat; render(); }
+  else if (a === 'lv-abo'){ const A = ligAbo(), c = b.dataset.c; A[c] = !A[c]; try { localStorage.setItem('stpmb-liga', JSON.stringify(A)); } catch (e){} render(); toast(A[c] ? `Du folgst der ${c}` : `${c} entfernt`); }
+  else if (a === 'live-g'){ const d = b.dataset.i; S.liveG = d === '' ? null : /^\d+$/.test(d) ? +d : d; S.lvT = 'ev'; S.lvChat = false; if (current() !== 'aufzeichnen') location.hash = 'aufzeichnen'; else { render(); scrollTo(0, 0); } }
   else if (a === 'pu-ja'){ S.push = null; ciStart('platz', true); }
   else if (a === 'ci-go'){ if (!checkedIn()) ciStart('platz', true); }
   else if (a === 'pu-nein'){ S.push = null; S.pushNein = true; render(); }
