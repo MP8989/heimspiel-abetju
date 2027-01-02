@@ -1169,7 +1169,7 @@ button:active,.pill:active,.qn:active,.chip:active{transform:scale(.97)}
 .tor-f + .lg-t th:first-child,.tor-f + .lg-t td:first-child{width:32px}
 .tm-bar label{display:flex;align-items:center;gap:12px;font-weight:700}
 @media (max-width:560px){.tm-bar label{flex-direction:column;align-items:stretch;gap:6px}}
-.tm-bar select{flex:1;min-width:0;font:600 15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tm-bar select{flex:none;width:100%;height:44px;box-sizing:border-box;min-width:0;font:600 15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .nx-f{margin-top:10px}
 .tick b.m{width:auto;min-width:34px}
 
@@ -1324,7 +1324,7 @@ a.ev{text-decoration:none;color:inherit}
 .lc-t{display:flex;align-items:center;gap:8px;padding:3px 0}.lc-t span{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-t b{min-width:20px;text-align:right;font:800 17px var(--f-head,inherit)}
 .lc-e{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:13px}.lc-e>span{display:flex;align-items:center;gap:5px}.lc-e b{color:var(--mute)}
 .lc-n{display:flex;align-items:center;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
-.lv-f .seg{margin-top:0}.lv-f .seg button{font-size:13px;padding-inline:2px}.vo-m .gbtns{flex-wrap:wrap}.vo-m .gbtns .pill{flex:1 0 auto;white-space:nowrap}.lv-s{display:flex;gap:8px;margin-top:10px}.lv-s .inbox-s{flex:1;min-width:0}.lv-s select{flex:none;font:600 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 12px}.lv-g{margin-top:14px}.lv-g .lv-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+.lv-f .seg{margin-top:0}.fr-b{margin-top:12px}.fr-b .lv-h{margin:0 0 4px}.fr-p{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:13px;color:var(--mute)}.fr-s{display:grid;gap:10px}.fr-s label{display:flex;align-items:center;gap:8px;font-weight:600}.fr-s label span{flex:1;min-width:0}.fr-s select{width:64px}.lv-f .seg button{font-size:13px;padding-inline:2px}.vo-m .gbtns{flex-wrap:wrap}.vo-m .gbtns .pill{flex:1 0 auto;white-space:nowrap}.lv-s{display:flex;gap:8px;margin-top:10px}.lv-s .inbox-s{flex:1;min-width:0}.lv-s select{flex:none;font:600 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 12px}.lv-g{margin-top:14px}.lv-g .lv-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
 .lv-abo{border:0;background:none;color:var(--mute);padding:4px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.lv-abo[aria-pressed="true"]{color:var(--accent)}.lv-abo[aria-pressed="true"] svg{fill:currentColor}
 .lst-h{display:grid;grid-template-columns:40px 1fr 40px;margin-top:14px}.lst-h>:last-child{justify-self:end}.lst-r{position:relative;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.lst-r span{text-align:center;color:var(--mute)}.lst-r b:last-of-type{text-align:right}
 .lst-r i{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}.lst-z{margin-top:12px;font-size:14px;color:var(--mute)}.lst-z b{color:var(--ink)}
@@ -3093,6 +3093,7 @@ const CMTS = [['lena','Was für ein Nachmittag! Block B war heute überragend.',
 function sheetHTML(){
   const s = S.sheet; if (!s) return '';
   if (s.t === 'ev') return evSheet(s);
+  if (s.t === 'frci') return frSheet(s);
   if (s.t === 'bier') return bierSheet();
   if (['k-bingo','k-fc','k-vb','k-elf'].includes(s.t)) return kGameSheet(s);
   if (s.t === 'fclub') return fclubSheet(s);
@@ -3402,13 +3403,14 @@ const evIc = k => k === 'gelb' ? '<span class="cd y"></span>' : k === 'rot' ? '<
 const evBtns = () => `<div class="evr"><button class="pill ev-stop" data-act="rec-stop">${ic('check',16)} Abpfiff · beenden</button></div>`;
 const evDock = () => `<div class="ev-dock" role="toolbar" aria-label="Spielereignis melden · ${sp().clock(R.min)}"><div class="ev-dock-in">${EVK().map(([k, l]) => `<button data-act="evrep" data-k="${k}">${evIc(k)}<span>${k === 'chance' ? 'Chance' : l.replace(' melden', '')}</span></button>`).join('')}</div></div>`;
 function evSheet(s){
-  const v = s.v || s.k, [, l, who] = EVK().find(x => x[0] === s.k), club = (s.side === 'h') !== (v === 'et') ? sp().h : sp().g, pl = PL.filter(x => x.club === club);
-  const fld = (id, lab) => `<label for="${id}">${lab}${pl.length ? `<select id="${id}"><option value="">Spieler unbekannt</option>${pl.map(x => `<option>${x.n}</option>`).join('')}</select>` : `<input id="${id}" placeholder="Name eingeben" autocomplete="off" maxlength="40">`}</label>`;
-  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${l}"><div class="grab"></div><h3>${evIc(v)} ${EVT[v] ? EVT[v][1] : l.replace(' melden', '')} · ${sp().clock(s.min)}</h3>
+  const H = s.hk || sp().h, A = s.gk || sp().g, clk = m => s.hk ? m + "'" : sp().clock(m), jg = /^U/.test(s.tm || '');
+  const v = s.v || s.k, [, l, who] = EVK().find(x => x[0] === s.k), club = (s.side === 'h') !== (v === 'et') ? H : A, pl = s.tm ? [] : PL.filter(x => x.club === club);
+  const fld = (id, lab) => jg ? '' : `<label for="${id}">${lab}${pl.length ? `<select id="${id}"><option value="">Spieler unbekannt</option>${pl.map(x => `<option>${x.n}</option>`).join('')}</select>` : `<input id="${id}" placeholder="Name eingeben" autocomplete="off" maxlength="40">`}</label>`;
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="${l}"><div class="grab"></div><h3>${evIc(v)} ${EVT[v] ? EVT[v][1] : l.replace(' melden', '')} · ${clk(s.min)}</h3>
     ${EVV[s.k] ? `<div class="seg" role="tablist" aria-label="Art">${EVV[s.k].map(([q, t]) => `<button role="tab" aria-selected="${v === q}" data-act="ev-v" data-v="${q}">${t}</button>`).join('')}</div>` : ''}
-    ${v === 'int' ? '' : `<div class="seg" role="tablist" aria-label="Mannschaft">${[['h', sp().h], ['g', sp().g]].map(([q, c]) => `<button role="tab" aria-selected="${s.side === q}" data-act="ev-side" data-s="${q}">${crest(c,20)} ${CLUBS[c].s}</button>`).join('')}</div>`}
+    ${v === 'int' ? '' : `<div class="seg" role="tablist" aria-label="Mannschaft">${[['h', H], ['g', A]].map(([q, c]) => `<button role="tab" aria-selected="${s.side === q}" data-act="ev-side" data-s="${q}">${crest(c,20)} ${CLUBS[c].s}</button>`).join('')}</div>`}
     <div class="form" style="margin-top:12px">${v === 'int' ? '' : v === 'wechsel' ? fld('ev-name', 'Eingewechselt') + fld('ev-name2', 'Ausgewechselt') : fld('ev-name', who)}
-      <button class="btn" data-act="ev-send">Melden · ${sp().clock(s.min)}</button></div>
+      <button class="btn" data-act="ev-send">Melden · ${clk(s.min)}</button></div>
     </div>`;
 }
 // Spielmeldungen stehen als eigene Nachricht im Platz-Chat; Fans am Platz bestätigen, der Verein nicht
@@ -3742,7 +3744,7 @@ function myBar(){
 const LGT = [['tab','Tabelle'], ['tag','Spieltag'], ['tor','Torschützen'], ['zus','Zuschauer']];
 function fcnClub(){
   const c = CLUBS.fcn, rk = BL2.findIndex(r => r.k === 'fcn') + 1, T = FCN_TEAMS.find(t => t[0] === S.fcnTeam) || FCN_TEAMS[0], fol = 18400;
-  const CT = [...(T[0] === '1' ? [...LGT, ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.fcnTab) ? S.fcnTab : CT[0][0];
+  const CT = [...(T[0] === '1' ? [...LGT, ['statistik','Kader']] : []), ['spiele','Termine'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.fcnTab) ? S.fcnTab : CT[0][0];
   const lt = ct, frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f), G = FCN_G.filter(g => g.r), res = g => g.h ? g.r : [g.r[1], g.r[0]];
   const POSN = {TW:'Tor', ABW:'Abwehr', MF:'Mittelfeld', ST:'Sturm'};
   let body = '';
@@ -3760,7 +3762,7 @@ function fcnClub(){
   if (ct === 'statistik') body = `<section class="card pad"><h2 class="sec-t">Kader</h2>
     <div class="tl">${ic('user',18)}<div class="tx"><b>Miroslav Klose</b><span>Cheftrainer</span></div></div>
     ${Object.entries(POSN).map(([pk, pl]) => `<p class="eyebrow" style="margin-top:14px">${pl}</p>${FCN_K.filter(x => x.pos === pk).map(x => `<div class="tl"><b style="width:26px">${x.nr || '–'}</b><div class="tx"><b>${x.n}${x.n === 'Jan Reichert' ? ' (C)' : ''}</b><span>${x.e} Einsätze${x.t ? ' · ' + x.t + (x.t === 1 ? ' Tor' : ' Tore') : ''}</span></div></div>`).join('')}`).join('')}</section>`;
-  if (ct === 'spiele') body = `<section class="card pad"><h2 class="sec-t">Events</h2>
+  if (ct === 'spiele') body = `<section class="card pad"><h2 class="sec-t">Termine</h2>
     ${FCN_EV[T[0]].map(([mo, d, t, sub]) => `<div class="ev"><div class="date"><small>${mo}</small><b>${d}</b></div><div class="tx"><b>${t}</b><span>${sub}</span></div></div>`).join('')}</section>`;
   if (ct === 'ausz'){ const lim = S.fcnLim === 'fans' ? 'fans' : 'spieler';
     body = `<section class="card pad"><h2 class="sec-t">Ranglisten</h2><div class="seg" role="tablist" aria-label="Ranglisten">${[['spieler','Spieler'],['fans','Fans']].map(([v, l]) => `<button role="tab" data-act="fcn-lim" data-v="${v}" aria-selected="${lim === v}">${l}</button>`).join('')}</div>
@@ -3800,7 +3802,7 @@ function clubScreen(){
   const day = m => m.l.split(' · ')[1], fol = A ? A.fans : ABT.reduce((n, x) => n + x.fans, 0);
   const helf = !A || A.s === 'fussball';
   const frs = Object.keys(PEOPLE).filter(k => PEOPLE[k].f);
-  const CT = [...(S.team === '1' ? [...LGT, ['statistik','Kader']] : []), ['spiele','Events'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : CT[0][0];
+  const CT = [...(S.team === '1' ? [...LGT, ['statistik','Kader']] : []), ['spiele','Termine'], ['helfer','Helfer'], ['spenden','Spenden'], ['ausz','Ranglisten']], ct = CT.some(t => t[0] === S.clubTab) ? S.clubTab : CT[0][0];
   return `<div class="stack">${myBar()}
     <section class="card" style="padding-top:0;overflow:hidden"><div class="gband${A ? '' : ' club-band'}"${A ? ` style="background:linear-gradient(120deg, ${c.c1} 0 58%, ${c.c2 === '#FFFFFF' ? `color-mix(in srgb, ${c.c1} 60%, #000)` : c.c2} 58.2%)"` : ''}></div>
       <div class="pad"><div class="ghead">${crest(key,64)}<div><h2>${A ? c.n : 'VfL Mönchberg 1920 e.V.'}</h2><p class="sub">${A ? `${SP[sk].n} · ${SP[sk].lg}` : 'Sportverein'} · ${fol.toLocaleString('de-DE')} Follower</p></div></div>
@@ -3808,17 +3810,18 @@ function clubScreen(){
         </div>
       </div></section>
     <section class="card pad tm-bar"><label for="tm-sel">Mannschaft<select id="tm-sel">${TEAMS.map(([k, n, l]) => `<option value="${k}"${S.team === k ? ' selected' : ''}>${n} · ${l}</option>`).join('')}</select></label>
-      ${['tab', 'statistik'].includes(ct) ? (se => `<label for="tm-se" style="margin-top:10px">Saison<select id="tm-se">${ct === 'statistik' ? `<option value="alle"${se === 'alle' ? ' selected' : ''}>Alle Saisons seit ${SEAS[0]}</option>` : ''}${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>Saison ${x}${x === CUR_SE ? ' (läuft)' : ''}</option>`).join('')}</select></label>`)(S.rlSe || CUR_SE) : ''}
+      ${['tab', 'statistik'].includes(ct) ? (se => `<label for="tm-se" style="margin-top:10px">Saison<select id="tm-se">${ct === 'statistik' ? `<option value="alle"${se === 'alle' ? ' selected' : ''}>Alle seit ${SEAS[0]}</option>` : ''}${[...SEAS].reverse().map(x => `<option value="${x}"${x === se ? ' selected' : ''}>${x}</option>`).join('')}</select></label>`)(S.rlSe || CUR_SE) : ''}
       <div class="seg sc" role="tablist" aria-label="Bereiche">${CT.map(([k, l]) => `<button role="tab" aria-selected="${ct === k}" data-act="club-tab" data-k="${k}">${l}</button>`).join('')}</div></section>
     ${LGT.some(t => t[0] === ct) ? `<section class="card pad">${lgBody(sk, ct, key, 1)}</section>` : ''}${ct === 'statistik' ? statTabs(key) : ''}${ct === 'ausz' ? limTabs() : ''}${ct === 'spiele' && S.role === 'admin' ? fbClub() : ''}
-    ${ct !== 'spiele' ? '' : `<section class="card pad"><h2 class="sec-t">Events</h2>${spHead()}
+    ${ct === 'spenden' ? `<section class="card pad"><h2 class="sec-t">Spenden</h2>${spHead()}</section>` : ''}
+    ${ct !== 'spiele' ? '' : `<section class="card pad"><h2 class="sec-t">Termine</h2>
       ${(() => { const L = EVENTS.map((e, i) => [e, i]).filter(([e]) => e.tm).sort(([a], [b]) => evDay(a) - evDay(b)),
         row = tm => ([e, i]) => `<div class="ev"><div class="date"><small>${e.d}</small><b>${e.n}</b></div><div class="tx"><b>${e.t}</b><span>${tm ? TEAMS.find(t => t[0] === e.tm)[1] + ' · ' : ''}${e.s} · ${e.km}</span></div></div>`;
         // Oben die gewählte Mannschaft, die übrigen eingeklappt
         const rest = L.filter(([e]) => e.tm !== T[0]);
         return L.filter(([e]) => e.tm === T[0]).map(row(false)).join('') + (rest.length ? `<details class="ev-old"><summary>${ic('chev',16)} Andere Mannschaften (${rest.length})</summary>${rest.map(row(true)).join('')}</details>` : ''); })()}
       <div class="ev"><div class="date"><small>DEZ</small><b>12</b></div><div class="tx"><b>Jahreshauptversammlung</b><span>Sportheim am Wasen · 19:30 · für alle Mitglieder</span></div></div></section>`}
-    ${helf && ct === 'spiele' ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}${helferRows(false)}
+    ${helf && ct === 'helfer' ? `<section class="card pad">${admHead(`Helfer gesucht · ${HELF_SPIEL}`, 'helfer')}${helferRows(false)}
       ${HEV.length ? `<p class="eyebrow" style="margin-top:16px">Weitere Helfer-Einsätze</p>${hevRows(false)}` : ''}
       ${S.role === 'admin' ? '<button class="btn ghost" style="margin-top:12px" data-act="adm" data-k="helfer">+ Helfer-Event einstellen</button>' : ''}
       <button class="lnk-r" data-act="pf-all" data-k="helfC" aria-expanded="${!!S.pfAll.helfC}">${ic('check',16)} Deine Helferstunden: ${hstSum('ok')} Std. bestätigt${S.hstReq.length ? ` · ${S.hstReq.length} Anfrage zum Bestätigen` : ''}</button></section>${S.pfAll.helfC ? helfCard() : ''}` : ''}
@@ -4043,6 +4046,7 @@ function pushHTML(k){
   return `<div class="push" role="alertdialog" aria-label="Mitteilung von Heimspiel"><div class="pu-h">${crest(s_.h,22)}<b>Heimspiel</b><small>jetzt</small></div>${body}</div>`;
 }
 function ciStart(via = 'platz', auto = false){
+  if (via !== 'fern') S.fr = null;
   const ok = via === 'fern' ? 'Anpfiff! Die Spielminute läuft.' : 'Du bist dabei · ' + sp().venue;
   if (R.st === 'live'){  // Wechsel während des Spiels
     R.via = via; R.ev.push([R.min, via === 'fern' ? 'Unterwegs' : 'Am Platz']);
@@ -5918,8 +5922,25 @@ function lvGames(){
   const L = FCN_G.filter(q => q.r).pop(), N = FCN_G.find(q => !q.r), two = q => q.h ? ['fcn', q.k] : [q.k, 'fcn'];
   if (L){ const [h, g] = two(L); G.push({id:'f1', h, g, comp:LV_BL, md:L.md + '. Spieltag', d:L.d, st:'ft', min:90, s:L.h ? L.r : [L.r[1], L.r[0]], ev:FCN_LAST.d === L.d ? fcnEv(h, g) : null, z:L.z}); }
   if (N){ const [h, g] = two(N); G.push({id:'f2', h, g, comp:LV_BL, md:N.md + '. Spieltag', d:N.d, st:'pre', min:0, s:null, ev:null}); }
+  // Fan-Reporter: Stand beim Check-in plus bestätigte Tore; Verlauf nur aus bestätigten Meldungen
+  const F = S.fr, y = F && G.find(q => q.id === F.id);
+  if (y){ const ok = F.ev.filter(r => r.ok).sort((a, b) => b.min - a.min || b.at - a.at), gl = sd => ok.filter(r => ['tor','et','elf'].includes(r.k) && r.side === sd).length;
+    Object.assign(y, {ev:ok, src:'Fan-Meldungen', nd:false, s:y.st === 'pre' ? null : [F.b[0] + gl('h'), F.b[1] + gl('g')]}); }
   return G;
 }
+// Einchecken und melden geht bei jedem Spiel im Umkreis, außer Kinderfußball ohne Ergebnis
+const frCan = G => G.id !== 0 && G.km != null && !G.fp && G.st !== 'ft';
+const frIn = (G, b) => { if (R.st === 'live' && checkedIn()) ciStart('fern'); S.fr = {id:G.id, b, ev:[]}; render(); toast('Du bist dabei · ' + G.venue); };
+const frBar = G => { const me = S.fr && S.fr.id === G.id;
+  if (S.role === 'admin' || !me && !frCan(G)) return '';
+  if (!me) return `<div class="gbtns fr-b"><button class="pill" data-act="fr-ci" data-i="${G.id}">${ic('pin',16)} Check-in · Reporter</button></div>`;
+  return `<section class="card pad fr-b"><p class="lv-h"><span>${ic('pin',16)} Reporter · ${G.venue}</span><button class="lnk" data-act="fr-out">Auschecken</button></p>
+    ${G.st === 'live' ? chatEv() : `<p class="note">${G.st === 'pre' ? 'Melden ab Anpfiff' : lvSt(G)}</p>`}
+    ${S.fr.ev.filter(r => !r.ok).map(r => `<p class="fr-p">${evIc(r.k)} ${r.cl} · ${r.u} · ${r.conf} von 3 bestätigt</p>`).join('')}</section>`; };
+const frSheet = s => { const G = lvGames().find(x => x.id === s.g), o = [...Array(10).keys()].map(i => `<option>${i}</option>`).join('');
+  return `<div class="sheet" role="dialog" aria-modal="true" aria-label="Stand jetzt"><div class="grab"></div><h3>Stand jetzt · ${G.min}'</h3>
+    <div class="fr-s">${[['fr-h', G.h], ['fr-g', G.g]].map(([id, k]) => `<label for="${id}">${crest(k,26)}<span>${lvN(G, k)}</span><select id="${id}">${o}</select></label>`).join('')}</div>
+    <div class="form" style="margin-top:12px"><button class="btn" data-act="frci-go">Einchecken</button></div></div>`; };
 const lvFav = G => myClubs().includes(G.h) || myClubs().includes(G.g);
 const ligAbo = () => S.ligAbo || (S.ligAbo = (() => { try { return JSON.parse(localStorage.getItem('stpmb-liga')); } catch (e){ return null; } })() || {[LV_KK]:true, [LV_BL]:true});
 const lvRk = G => ({live:0, int:0, ht:0, pre:G.d === 'Heute' ? 1 : 4, ft:G.d === 'Heute' ? 2 : 3})[G.st];
@@ -5931,7 +5952,7 @@ const lvCard = G => { const ev = (G.ev || []).filter(lvKey).slice(0, 2), sc = i 
   const tm = (k, v) => `<span class="lc-t">${crest(k,24)}<span>${lvN(G, k)}</span><b>${v}</b></span>`;
   return `<button class="card lc${lvHot(G) ? ' hot' : ''}${G.id === 0 ? ' me' : ''}" data-act="live-g" data-i="${G.id}"><span class="lc-h"><small>${[G.comp, G.md, lvKmT(G)].filter(Boolean).join(' · ')}</small><b class="lc-s ${G.st}">${lvSt(G)}</b></span>${tm(G.h, sc(0))}${tm(G.g, sc(1))}${ev.length
     ? `<span class="lc-e">${ev.map(e => `<span>${evIc(e.k)}<b>${e.cl}</b>${e.n && e.k !== 'wechsel' ? esc(e.n.split(' ').pop()) : EVT[e.k][1]}</span>`).join('')}</span>`
-    : G.st === 'pre' ? (G.venue ? `<span class="lc-n">${ic('pin',13)} ${G.venue}</span>` : '') : `<span class="lc-n">${G.fp ? 'Ohne Ergebnis · Fair-Play-Liga' : G.nd ? 'Keine Live-Daten' : G.ev ? 'Noch keine Ereignisse' : 'Keine Ereignisdaten'}</span>`}</button>`; };
+    : G.st === 'pre' ? (G.venue ? `<span class="lc-n">${ic('pin',13)} ${G.venue}</span>` : '') : `<span class="lc-n">${G.fp ? 'Ohne Ergebnis · Fair-Play-Liga' : (G.nd ? 'Keine Live-Daten' : G.ev ? 'Noch keine Ereignisse' : 'Keine Ereignisdaten') + (frCan(G) && !G.ev ? ' · Reporter gesucht' : '')}</span>`}</button>`; };
 function liveList(){
   const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q), F = S.lvF || 'alle', A = ligAbo(), rad = S.lvKm || 25;
   const G = lvGames().filter(x => !q || has(x.h) || has(x.g)).sort((a, b) => lvRk(a) - lvRk(b) || lvFav(b) - lvFav(a) || (a.t || '').localeCompare(b.t || ''));
@@ -5974,7 +5995,7 @@ function recScreen(){
   if (S.liveG == null) return liveList();
   const G = lvGames().find(x => x.id === S.liveG);
   if (!G){ S.liveG = null; return liveList(); }
-  if (G.id !== 0) return liveBack() + otherCard(G) + lvTabs(G);
+  if (G.id !== 0) return liveBack() + otherCard(G) + frBar(G) + lvTabs(G);
   const top = liveBack() + voCard(), chat = S.lvChat ? `<div class="vo-chat">${chatCard()}</div>` : lvTabs(G), more = R.st === 'save' && !fern() ? '' : liveMore();
   if (R.st === 'idle') return top + chat + more;
   if (fern()) return top + chat + (R.st === 'save' ? '<div class="rec-panel pad"><button class="btn ghost" data-act="discard">Schließen</button></div>' : '') + more;
@@ -6303,6 +6324,14 @@ document.addEventListener('click', e => {
   else if (a === 'tips') toast('Kommt bald');
   else if (a === 'geo-sim'){ S.geo.sim = b.dataset.k || null; S.pushNein = false; keepRender(); askCi(); }
   else if (a === 'kick'){ if (R.st === 'idle') return ciStart('fern', true); R.kick = true; R.ev.push(['0', 'Anpfiff, gemeldet von dir']); R.iv = setInterval(tick, 333); render(); toast('Anpfiff gemeldet. Die Spielminute läuft.'); }
+  else if (a === 'evrep' && S.fr && S.liveG === S.fr.id){ const G = lvGames().find(x => x.id === S.fr.id);
+    if (!G || G.st !== 'live') return toast('Gerade läuft kein Spiel');
+    S.sheet = {t:'ev', id:b.dataset.k + G.min, k:b.dataset.k, side:'h', min:G.min, g:G.id, hk:G.h, gk:G.g, tm:G.tm}; render(); }
+  else if (a === 'fr-ci'){ const G = lvGames().find(x => String(x.id) === b.dataset.i); if (!G) return;
+    if (G.s || G.st === 'pre') return frIn(G, G.s ? [...G.s] : [0, 0]);
+    S.sheet = {t:'frci', g:G.id}; render(); }
+  else if (a === 'frci-go'){ const G = lvGames().find(x => x.id === S.sheet.g), b2 = [+$('#fr-h').value, +$('#fr-g').value]; S.sheet = null; if (G) frIn(G, b2); }
+  else if (a === 'fr-out'){ S.fr = null; render(); toast('Ausgecheckt'); }
   else if (a === 'evrep' && (R.st !== 'live' || !checkedIn())) toast(R.st !== 'live' ? 'Gerade läuft kein Spiel' : 'Melden geht nur am Platz. Erst einchecken.');
   else if (a === 'rep-ok'){ const r = S.reports.find(x => x.id === +b.dataset.id); if (!r || r.ok) return;
     if (!checkedIn()) return toast('Bestätigen geht nur am Platz. Erst einchecken.');
@@ -6311,6 +6340,18 @@ document.addEventListener('click', e => {
   else if (a === 'evrep'){ S.sheet = {t:'ev', id:b.dataset.k + R.min, k:b.dataset.k, side:'h', min:R.min}; render(); }
   else if (a === 'ev-side'){ S.sheet.side = b.dataset.s; keepRender(); }
   else if (a === 'ev-v'){ S.sheet.v = b.dataset.v; keepRender(); }
+  else if (a === 'ev-send' && S.sheet.g != null){
+    const s = S.sheet, v = s.v || s.k, jg = /^U/.test(s.tm || ''), val = id => (($('#' + id) || {}).value || '').trim(), goal = ['tor','et','elf'].includes(v), F = S.fr;
+    const n = v === 'int' || jg ? '' : v === 'wechsel' ? `${val('ev-name') || 'Spieler unbekannt'} für ${val('ev-name2') || 'Spieler unbekannt'}` : val('ev-name') || (v === 'chance' ? '' : goal ? 'Torschütze unbekannt' : 'Spieler unbekannt');
+    const r = {k:v, side:s.side, n, min:s.min, cl:s.min + "'", u:EVT[v][1], hk:s.hk, gk:s.gk, conf:v === 'chance' ? 3 : 1, ok:v === 'chance', at:Date.now(), mine:true};
+    S.sheet = null; F.ev.unshift(r); render(); if (r.ok) return toast('Riesenchance gemeldet');
+    toast(`${r.u} gemeldet. Zwei Fans müssen bestätigen.`);
+    const again = () => { if (current() === 'aufzeichnen') keepRender(); };
+    setTimeout(() => { r.conf = 2; again(); }, 1600);
+    setTimeout(() => { if (S.fr !== F) return; r.conf = 3; r.ok = true; S.reporter += 3;
+      if (goal){ const x = lvGames().find(q => q.id === F.id); if (x && x.s) r.sc = x.s.join(':'); }
+      again(); toast(`${r.u} bestätigt: +3 Live-Reporter-Punkte`); }, 3400);
+  }
   else if (a === 'ev-send' && S.sheet.k === 'chance'){
     const s = S.sheet, r = {k:'chance', side:s.side, n:($('#ev-name').value || '').trim(), min:s.min, cl:sp().clock(s.min), u:'Riesenchance', hk:sp().h, gk:sp().g, conf:3, ok:true, at:Date.now()};
     r.mine = true; S.sheet = null; S.reports.unshift(r); repChat(r); S.chance = r; R.ev.push([r.min, `Riesenchance ${CLUBS[r.side === 'h' ? r.hk : r.gk].s}${r.n ? ' · ' + r.n : ''}`]); render(); updLiveBar(); toast('Riesenchance gemeldet');
