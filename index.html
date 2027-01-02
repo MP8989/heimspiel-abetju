@@ -339,7 +339,7 @@ hr.hr{border:0;border-top:1px solid var(--line);margin:12px 0}
 .gfx .big{font:800 46px/1 var(--f-head);font-variant-numeric:tabular-nums}
 .gfx .sc{font-size:13px;opacity:.9;margin-top:10px}
 .us-s{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:16px;margin:12px -16px -2px;padding:0 16px 4px;scrollbar-width:none}.us-s::-webkit-scrollbar{display:none}
-.us-s .us-t{flex:0 0 78%;max-width:290px;margin:0;scroll-snap-align:start}.us-s.solo .us-t{flex-basis:100%;max-width:none}
+.us-s .us-t{flex:0 0 78%;max-width:290px;margin:0;scroll-snap-align:start}.us-s .ps-c{flex:0 0 84%;max-width:300px;scroll-snap-align:start;display:flex;flex-direction:column}.us-s.solo .ps-c{flex-basis:100%;max-width:none}.ps-c .us-t,.ps-c .sk{flex:1;max-width:none;margin:0}.ps-c .gbtns{margin-top:10px}.us-s.solo .us-t{flex-basis:100%;max-width:none}
 .us-t{position:relative;overflow:hidden;margin-top:12px;padding:16px;border-radius:16px;color:#fff;background:linear-gradient(140deg,var(--c))}
 .us-w{position:absolute;right:-18px;top:14px;opacity:.16;pointer-events:none;transform:rotate(-10deg)}
 .us-t small{display:block;position:relative;font:600 13px/1.2 var(--f-body);opacity:.9}
@@ -2315,13 +2315,6 @@ function kudosRow(p){
   </div>`;
 }
 const folBtn = id => `<button class="fol" data-act="follow" data-id="${id}" aria-pressed="${!!S.follow[id]}">${S.follow[id] ? ic('check',14) + 'Folge ich' : ic('plus',14) + 'Folgen'}</button>`;
-const composer = () => S.role === 'admin' ? `<section class="card pad compose">
-  <div class="c-row">${crest('svf',44)}<a class="c-in" href="#posten" style="text-decoration:none">Was gibt es Neues vom Verein?</a></div>
-  <div class="c-acts"><a class="i2" href="#posten">${ic('camera',20)} Foto</a><a class="i1" href="#spiel">${ic('ball',20)} Spieltag</a><button class="i3" data-act="adm" data-k="posts">${ic('star',20)} Vorschläge</button></div>
-</section>` : `<section class="card pad compose">
-  <div class="c-row">${av('du',44)}<a class="c-in" href="#posten" style="text-decoration:none">Was hast du erlebt?</a></div>
-  <div class="c-acts"><a class="i2" href="#posten">${ic('camera',20)} Foto</a><button class="i3" data-act="p-ev-go">${ic('calendar',20)} Event</button></div>
-</section>`;
 const miniProfile = () => S.role === 'admin' ? `<section class="card mini"><a href="#verein"><div class="band"></div><div class="in">${crest('svf',64)}<h3>VfL Mönchberg 1920</h3><p>Du bist als Verein unterwegs</p></div></a>
   <dl class="pad" style="padding-inline:12px"><dt>Follower</dt><dd>1.386</dd><dt>Fans am Platz</dt><dd>${fansSvf()}</dd><dt>Stammfans</dt><dd>38</dd></dl></section>` : `<section class="card mini"><a href="#du"><div class="band"></div><div class="in">${av('du',64)}<h3>${PEOPLE.du.n}</h3><p>${PEOPLE.du.h}</p></div></a>
   <dl class="pad" style="padding-inline:12px"><dt>Events 2026</dt><dd>${P.games}</dd><dt>Fan-Kilometer</dt><dd>${km(P.km)}</dd><dt>Profilaufrufe</dt><dd>38</dd></dl></section>`;
@@ -3912,8 +3905,15 @@ function postScreen(){
       <button class="chip" data-act="p-poll" aria-pressed="${S.postPoll}">${ic('star',16)} Umfrage</button>
     </div>
     <button class="btn" style="margin-top:16px" data-act="p-send">Posten</button>
-  </section>
-  <section class="card pad"></section></div>`;
+  </section>${postSug()}</div>`;
+}
+// Vorschläge in der Beitragsansicht: Fans wischen durch fertige Karten, der Verein bekommt seine Highlights
+function postSug(){
+  if (S.role === 'admin') return cSugAdmin();
+  const btns = (p, x, k) => `<div class="gbtns"><button class="btn sm" data-act="${p}" data-k="${k}">${ic('share',15)} Posten</button><button class="btn sm ghost" data-act="${x}" data-k="${k}">Nicht jetzt</button></div>`;
+  const L = [...(S.sk ? [] : [`<div class="ps-c">${skCard(0)}${btns('auto-share', 'auto-skip', 'spieltag')}</div>`]),
+    ...USUG().filter(x => !S.usug[x.k]).map(x => `<div class="ps-c">${usGfx(x)}${btns('us-post', 'us-x', x.k)}</div>`)];
+  return L.length ? `<section class="card pad"><h2 class="sec-t">Vorschläge</h2><div class="us-s${L.length === 1 ? ' solo' : ''}">${L.join('')}</div></section>` : '';
 }
 const NET = {
   vereine:[
@@ -4647,14 +4647,6 @@ const USUG = () => { const got = Object.values(STK).filter(vis).length, rk = ALB
     rk && {k:'album', i:'star', c:'#3C1A78,#7A43C8', l:'Stadion-Album', big:rk[1], t:'Neuer Rang', v:`<i class="us-bar"><u style="width:${Math.round(got / Object.keys(STK).length * 100)}%"></u></i>${got}/${Object.keys(STK).length}`}].filter(Boolean); };
 // btn: Schließen und Posten; im Beitrag und im Profil steht das Ticket ohne Knöpfe
 const usGfx = (x, btn = '') => `<div class="us-t" style="--c:${x.c}">${x.i ? `<span class="us-w">${ic(x.i,120)}</span>` : ''}<small>${x.l}</small><div class="us-n">${x.big}</div><b class="us-l">${x.t}</b><div class="us-v">${x.v}</div>${btn}</div>`;
-function usugCard(){
-  // eine Zeile im Eingabefeld: der Spieltag aus dem Check-in zuerst, dann die übrigen Vorschläge nacheinander
-  const L = [...(S.sk ? [] : [{k:'spieltag', i:'ball', l:'Dein Spieltag', n:`${SKD.s[0]}:${SKD.s[1]}`}]), ...USUG().filter(x => !S.usug[x.k]).map(x => ({...x, n:`${x.big} ${x.t}`}))];
-  if (!L.length) return '';
-  const x = L[0], sk = x.k === 'spieltag';
-  return `<div class="us-1">${ic(x.i || 'star',18)}<span><b>${x.l}</b> ${x.n}</span><button class="us-p" data-act="${sk ? 'auto-share' : 'us-post'}" data-k="${x.k}">Posten</button><button class="us-x1" data-act="${sk ? 'auto-skip' : 'us-x'}" data-k="${x.k}" aria-label="${x.l}: nicht jetzt">×</button></div>`;
-}
-
 const uSugPosts = () => USUG().filter(x => S.usug[x.k] === 'posted').map(x => `<article class="card"><div class="act-h pad">${av('du',40)}<div class="who"><b>${PEOPLE.du.n}</b><span>Gerade eben</span></div></div>
   <div class="pad">${usGfx(x)}</div>${kudosRow({id:'us-' + x.k, kudos:4, com:0, likers:['lena','tobi']})}</article>`).join('');
 /* ---------- Konzerte statt Tabelle ---------- */
@@ -5001,12 +4993,12 @@ const SCREENS = {
       + (more ? `<button class="btn ghost feed-more" data-act="feed-more">${more} weitere Beiträge</button>` : '');
     if (S.role === 'admin') return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${heuteCard()}${fansCard()}${composer()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>${spielPost()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · 1. FC Nürnberg echt (sportschau.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${heuteCard()}${fansCard()}<section class="card pad">${admHead('Beiträge vom Verein', 'posts')}</section>${spielPost()}${cSugPosts()}${fbList().map(fbPost).join('')}${S.posts.map(textCard).join('')}<p class="td-g" style="margin:8px 16px 0">Was eure Fans posten</p>${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · 1. FC Nürnberg echt (sportschau.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${composer().replace(/<\/section>\s*$/, usugCard() + '</section>')}${fbInbox()}${sortBar()}${vOk ? spielPost() + fcnPost() + cSugPosts() + fbList().map(fbPost).join('') + S.posts.map(textCard).join('') : ''}${fOk ? uSugPosts() + autoPost() + own : ''}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · 1. FC Nürnberg echt (sportschau.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${fbInbox()}${sortBar()}${vOk ? spielPost() + fcnPost() + cSugPosts() + fbList().map(fbPost).join('') + S.posts.map(textCard).join('') : ''}${fOk ? uSugPosts() + autoPost() + own : ''}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · 1. FC Nürnberg echt (sportschau.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
   }},
@@ -5021,7 +5013,7 @@ const SCREENS = {
   pokal:{title:'Fan-Pokal', render: pokalScreen},
   platz:{title:'Steckbrief', render: platzScreen},
   fahrten:{title:'Mitfahren', render: rideScreen},
-  posten:{title:'Beitrag erstellen', render: postScreen},
+  posten:{title:'Beitrag', render: postScreen},
   netzwerk:{title:'Netzwerk', render: netzScreen},
   gruppen:{title:'Gruppen', render(){
     const CH = [
@@ -5946,7 +5938,7 @@ function render(){
   $('#top').classList.toggle('top-feed', k !== 'suche' && !(k === 'nachrichten' && S.conv));
   const bar = () => `<a class="me-btn" href="${S.role === 'admin' ? '#club' : '#du'}" aria-label="${S.role === 'admin' ? 'Vereinsseite' : 'Dein Profil'}">${S.role === 'admin' ? crest('svf',34) : av('du',34)}</a><div class="rl-sw" role="group" aria-label="Ansicht wechseln"><button data-act="rl-sw" data-v="fan" aria-pressed="${S.role !== 'admin'}">Ich</button><button data-act="rl-sw" data-v="admin" aria-pressed="${S.role === 'admin'}">${ic('cog',14)}Admin</button></div>${k === 'feed' ? '' : `<h1 class="vh">${SCREENS[k].title}</h1>`}
     <span class="top-sp"></span>
-    ${big() ? msgBtn() : ''}${bellBtn()}`;
+    ${k === 'feed' ? `<a class="ib" href="#posten" aria-label="Beitrag erstellen">${ic('plus')}</a>` : ''}${big() ? msgBtn() : ''}${bellBtn()}`;
   const tabK = (S.role === 'admin' ? TABS_A : TABS).some(t => t[0] === k), tt = k === 'du' ? 'Dein Profil' : SCREENS[k].title;
   if (k === 'feed') $('#top').innerHTML = bar();
   else if (k === 'suche') $('#top').innerHTML = `<button class="ib back" data-act="back" aria-label="Zurück">${ic('chev')}</button>
@@ -6570,7 +6562,6 @@ document.addEventListener('click', e => {
   else if (a === 'tkt-weg'){ S.tktWeg[b.dataset.id] = !S.tktWeg[b.dataset.id]; render(); }
   else if (a === 'tkt-msg') toast(`Nachricht an ${first(b.dataset.k)}: Bezahlt wird bei der Übergabe, nicht vorher`);
   else if (a === 'tkt-grp'){ S.grp = 'g:konzert'; location.hash = 'gruppe'; }
-  else if (a === 'p-ev-go'){ S.postEv = true; location.hash = 'posten'; }
   else if (a === 'p-ev'){ S.postAud = $('#post-aud').value; S.postEv = !S.postEv; keepRender(); if (S.postEv) $('#ev-t').focus(); }
   else if (a === 'p-poll'){ S.postPoll = !S.postPoll; keepRender(); if (S.postPoll) $('#pp-q').focus(); }
   else if (a === 'pp-v'){ const P = S.posts.find(x => x.id === b.dataset.id).poll; if (P.mine != null) return; P.mine = +b.dataset.i; P.v[P.mine]++; S.luOpen['p' + b.dataset.p] = true; keepRender(); toast('Danke für deine Stimme'); }
