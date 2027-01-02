@@ -3854,9 +3854,6 @@ const TODO = [['Vor dem Spiel', [['heft','Stadionheft hochladen', () => !!S.heft
   ['Während des Spiels', [['poll','Umfrage im Platz-Chat starten', () => S.polls.length > 0], ['sds','Spieler des Spiels freigeben', () => !!S.sdsOn]]],
   ['Nach dem Spiel', [['posts','Ergebnis-Beitrag posten'], ['danke','Danke an die Fans posten', () => S.posts.some(p => p.verein)]]]];
 const todoOk = ([k,, f]) => !!(S.todo || {})[k] || (f ? f() : false);
-// Start: das nächste Spiel als eine Zeile, führt zur Live-Seite
-const spielKarte = () => { const m = matchState(), x = sp(), st = checkedIn() ? 'Dabei' : fern() ? 'Live' : 'Zum Spiel';
-  return `<a class="card pad nx-k" href="#aufzeichnen" data-act="live-g" data-i="0"><span class="nx-c">${crest(x.h,30)}${crest(x.g,30)}</span><span class="tx"><b>${CLUBS[x.h].s} – ${CLUBS[x.g].s}</b><small>${m.live ? `<span class="pulse"></span>${m.st} · ${m.h}:${m.g}` : x.time + ' · ' + x.venue}</small></span><b class="nx-s">${st}</b></a>`; };
 function heuteCard(){
   const all = TODO.flatMap(g => g[1]), n = all.filter(todoOk).length;
   return `<section class="card pad"><p class="eyebrow">Heute zu tun · ${n} von ${all.length} erledigt</p><h2 class="sec-t">${CLUBS[sp().h].s} – ${CLUBS[sp().g].s}</h2>
@@ -5009,7 +5006,7 @@ const SCREENS = {
     </div>`;
     return `<div class="lay pad">
       <aside>${miniProfile()}</aside>
-      <div class="stack">${spielKarte()}${composer().replace(/<\/section>\s*$/, usugCard() + '</section>')}${fbInbox()}${sortBar()}${vOk ? spielPost() + fcnPost() + cSugPosts() + fbList().map(fbPost).join('') + S.posts.map(textCard).join('') : ''}${fOk ? uSugPosts() + autoPost() + own : ''}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · 1. FC Nürnberg echt (sportschau.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
+      <div class="stack">${composer().replace(/<\/section>\s*$/, usugCard() + '</section>')}${fbInbox()}${sortBar()}${vOk ? spielPost() + fcnPost() + cSugPosts() + fbList().map(fbPost).join('') + S.posts.map(textCard).join('') : ''}${fOk ? uSugPosts() + autoPost() + own : ''}${posts}<p class="proto-end pad">Prototyp · Verein, Gegner, Tabelle und 18. Spieltag echt (bfv.de) · 1. FC Nürnberg echt (sportschau.de) · Fans, Spieler und übrige Zahlen erfunden</p></div>
       <aside>${big() ? evSide() + grpSide() : slimSide()}</aside>
     </div>`;
   }},
@@ -5991,7 +5988,7 @@ function applyClubC(){
 }
 // Live-Leiste: nach dem Check-in auf allen Bildschirmen außer dem Spiel selbst
 function liveBarHTML(){
-  if (R.st !== 'live' || ['aufzeichnen','spiel'].includes(current())) return '';
+  if (R.st !== 'live' || ['aufzeichnen','spiel','feed'].includes(current())) return '';
   const x = sp(), L = S.ld && S.ld.st !== 'wait' ? S.ld : null, q = L && ldWaiting(), [a, b] = L ? ldScore() : [0, 0], ch = chanceNow();
   return `<a class="lbar${q || ch ? ' ask' : ''}" href="#aufzeichnen" data-act="live-g" data-i="0"><span class="lb-dot" aria-hidden="true"></span><span class="lb-s">${crest(x.h,20)}<b>${R.h}:${R.g}</b>${crest(x.g,20)}</span>
     <span class="lb-m">${x.clock(R.min)}</span>${ch ? `<span class="lb-d">${ic('flame',14)} Riesenchance ${CLUBS[ch.side === 'h' ? x.h : x.g].ab}</span>` : L ? `<span class="lb-d">${q ? 'Live-Duell: Frage offen' : `Live-Duell ${a}:${b}`}</span>` : `<span class="lb-d">${CLUBS[x.h].ab} gegen ${CLUBS[x.g].ab}</span>`}${ic('chev',16)}</a>`;
