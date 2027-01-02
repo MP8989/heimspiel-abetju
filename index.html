@@ -1324,7 +1324,7 @@ a.ev{text-decoration:none;color:inherit}
 .lc-t{display:flex;align-items:center;gap:8px;padding:3px 0}.lc-t span{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-t b{min-width:20px;text-align:right;font:800 17px var(--f-head,inherit)}
 .lc-e{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:13px}.lc-e>span{display:flex;align-items:center;gap:5px}.lc-e b{color:var(--mute)}
 .lc-n{display:flex;align-items:center;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
-.lv-f .seg{margin-top:0}.lv-f .seg button{font-size:13px;padding-inline:2px}.vo-m .gbtns{flex-wrap:wrap}.vo-m .gbtns .pill{flex:1 0 auto;white-space:nowrap}.lv-f .inbox-s{margin-top:10px}.lv-g{margin-top:14px}.lv-g .lv-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+.lv-f .seg{margin-top:0}.lv-f .seg button{font-size:13px;padding-inline:2px}.vo-m .gbtns{flex-wrap:wrap}.vo-m .gbtns .pill{flex:1 0 auto;white-space:nowrap}.lv-s{display:flex;gap:8px;margin-top:10px}.lv-s .inbox-s{flex:1;min-width:0}.lv-s select{flex:none;font:600 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 12px}.lv-g{margin-top:14px}.lv-g .lv-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
 .lv-abo{border:0;background:none;color:var(--mute);padding:4px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.lv-abo[aria-pressed="true"]{color:var(--accent)}.lv-abo[aria-pressed="true"] svg{fill:currentColor}
 .lst-h{display:grid;grid-template-columns:40px 1fr 40px;margin-top:14px}.lst-h>:last-child{justify-self:end}.lst-r{position:relative;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.lst-r span{text-align:center;color:var(--mute)}.lst-r b:last-of-type{text-align:right}
 .lst-r i{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}.lst-z{margin-top:12px;font-size:14px;color:var(--mute)}.lst-z b{color:var(--ink)}
@@ -5888,8 +5888,17 @@ function voCard(){
 // Live-Zentrale: Spiele aus Vereinen und Ligen in einem Modell, jedes Spiel genau einmal
 // ponytail: Spielplan des Tages fest; fremde Kreisklasse-Spiele laufen nach Uhrzeit mit Endständen aus lgRes0 und ohne Ereignisse, bis echte Liveticker angebunden sind
 const LIVE_MD = [['svf','asv'], ['tsk','mb2','13:00'], ['mb5','fu1','14:45'], ['fu3','mb1','15:00'], ['fu4','fu5','16:00'], ['mb6','fu2','14:00','x'], ['mb4','fu6','14:30'], ['djk','mb3','15:30']];
-const LV_KK = 'Kreisklasse', LV_BL = '2. Bundesliga', LV_COMP = [LV_KK, LV_BL];
-const ortOf = k => 'Sportplatz ' + CLUBS[k].n.split(' ').pop().split('/')[0].replace(/\u200b/g, '');
+const LV_KK = 'Kreisklasse', LV_BL = '2. Bundesliga';
+// Reihenfolge der Spielklassen: Profis, Herren, Reserve, Jugend nach Alter
+const LV_ORD = [LV_BL, LV_KK, 'A-Klasse', 'A-Jugend · Kreisliga', 'B-Jugend · Kreisliga', 'C-Jugend · Kreisliga', 'E-Jugend · Kreisgruppe'];
+// ponytail: Entfernung vom Wohnort (Mönchberg) zum Heimplatz fest hinterlegt; mit echtem Standort aus Koordinaten rechnen
+const LV_KM = {svf:0.4, asv:10.2, djk:7.9, tsk:24.5, fu1:24, fu2:15, fu3:18, fu4:6, fu5:11, fu6:27, mb1:14, mb2:23, mb3:5, mb4:28, mb5:13, mb6:14};
+// Weitere Spiele heute: 2. Mannschaften und Jugend, Dummy-Stände ohne Ereignisdaten; bis U11 ohne Ergebnis (Fair-Play-Liga)
+const LV_UM = [['svf','asv','A-Klasse','II','13:00'], ['svf','asv','A-Jugend · Kreisliga','U19','10:30'], ['djk','tsk','A-Klasse','II','15:00'], ['fu4','mb3','B-Jugend · Kreisliga','U17','14:30'],
+  ['mb5','fu2','C-Jugend · Kreisliga','U15','11:00'], ['fu5','mb1','E-Jugend · Kreisgruppe','U11','10:00'], ['fu3','mb6','A-Klasse','II','16:15']];
+const lvN = (G, k) => CLUBS[k].s + (G.tm ? ' ' + G.tm : '');
+const lvComps = L => LV_ORD.filter(c => L.some(x => x.comp === c));
+const ortOf = k => k === 'svf' ? SP.fussball.venue : 'Sportplatz ' + CLUBS[k].n.split(' ').pop().split('/')[0].replace(/\u200b/g, '');
 // Spielzeit aus der Uhr: 45 Minuten, 15 Minuten Halbzeit, 45 Minuten
 const lvStat = e => e <= 0 ? ['pre', 0] : e <= 45 ? ['live', e] : e <= 60 ? ['ht', 45] : e <= 105 ? ['live', e - 15] : ['ft', 90];
 // Nürnberg: Tore des letzten Spiels aus FCN_LAST (sportschau.de); Karten und Wechsel liegen nicht vor
@@ -5901,9 +5910,11 @@ const fcnEv = (h, g) => { const E = [];
   return [...E, {k:'ht', min:45.5, cl:'HZ'}, {k:'end', min:999, cl:"90'"}].sort((x, y) => y.min - x.min); };
 function lvGames(){
   const x = sp(), m = matchState(), st = R.st === 'live' && R.kick ? 'live' : R.st === 'save' || S.mine ? 'ft' : 'pre', now = hm2m(NOW_HM) + Math.floor((Date.now() - T0) / 60000);
-  const G = [{id:0, h:x.h, g:x.g, comp:LV_KK, md:'19. Spieltag', d:'Heute', t:x.time.split(' · ')[1], venue:x.venue, st, min:R.min, s:st === 'pre' ? null : [m.h, m.g], ev:levs(), src:'Fan-Meldungen'}];
+  const G = [{id:0, h:x.h, g:x.g, comp:LV_KK, md:'19. Spieltag', d:'Heute', t:x.time.split(' · ')[1], venue:x.venue, km:LV_KM[x.h], st, min:R.min, s:st === 'pre' ? null : [m.h, m.g], ev:levs(), src:'Fan-Meldungen'}];
   LIVE_MD.slice(1).forEach(([h, g, t, nd], i) => { const [q, min] = lvStat(now - hm2m(t)), r = lgRes0('fussball', 19, h, g);
-    G.push({id:i + 1, h, g, comp:LV_KK, md:'19. Spieltag', d:'Heute', t, venue:ortOf(h), st:q, min, s:q === 'pre' || nd ? null : r.map(v => Math.floor(v * min / 90)), ev:null, nd:!!nd && q !== 'pre'}); });
+    G.push({id:i + 1, h, g, comp:LV_KK, md:'19. Spieltag', d:'Heute', t, venue:ortOf(h), km:LV_KM[h], st:q, min, s:q === 'pre' || nd ? null : r.map(v => Math.floor(v * min / 90)), ev:null, nd:!!nd && q !== 'pre'}); });
+  LV_UM.forEach(([h, g, comp, tm, t], i) => { const [q, min] = lvStat(now - hm2m(t)), fp = /U(11|9|7)$/.test(tm), r = [h, g].map((c, j) => Math.floor(hsh(c + tm + j) * (j ? 3 : 4)));
+    G.push({id:'u' + i, h, g, tm, comp, md:'', d:'Heute', t, venue:ortOf(h), km:LV_KM[h], st:q, min, s:q === 'pre' || fp ? null : r.map(v => Math.floor(v * min / 90)), ev:null, fp}); });
   const L = FCN_G.filter(q => q.r).pop(), N = FCN_G.find(q => !q.r), two = q => q.h ? ['fcn', q.k] : [q.k, 'fcn'];
   if (L){ const [h, g] = two(L); G.push({id:'f1', h, g, comp:LV_BL, md:L.md + '. Spieltag', d:L.d, st:'ft', min:90, s:L.h ? L.r : [L.r[1], L.r[0]], ev:FCN_LAST.d === L.d ? fcnEv(h, g) : null, z:L.z}); }
   if (N){ const [h, g] = two(N); G.push({id:'f2', h, g, comp:LV_BL, md:N.md + '. Spieltag', d:N.d, st:'pre', min:0, s:null, ev:null}); }
@@ -5915,29 +5926,31 @@ const lvRk = G => ({live:0, int:0, ht:0, pre:G.d === 'Heute' ? 1 : 4, ft:G.d ===
 const lvSt = G => G.st === 'live' ? `<span class="pulse"></span>${G.min}'` : G.st === 'ht' ? 'Halbzeit' : G.st === 'int' ? 'Unterbrochen' : G.st === 'ft' ? (G.d === 'Heute' ? 'Ende' : G.d + ' · Ende') : G.d === 'Heute' ? G.t : G.d + (G.t ? ' · ' + G.t : '');
 const lvKey = e => EVT[e.k] && !['kick', 'ht', 'end'].includes(e.k);
 const lvHot = G => G.st === 'live' && !!G.ev && G.ev.some(e => lvKey(e) && G.min - e.min <= 3);
-const lvCard = G => { const ev = (G.ev || []).filter(lvKey).slice(0, 2), sc = i => G.s ? G.s[i] : G.st === 'pre' ? '' : '–';
-  const tm = (k, v) => `<span class="lc-t">${crest(k,24)}<span>${CLUBS[k].s}</span><b>${v}</b></span>`;
-  return `<button class="card lc${lvHot(G) ? ' hot' : ''}${G.id === 0 ? ' me' : ''}" data-act="live-g" data-i="${G.id}"><span class="lc-h"><small>${G.comp} · ${G.md}</small><b class="lc-s ${G.st}">${lvSt(G)}</b></span>${tm(G.h, sc(0))}${tm(G.g, sc(1))}${ev.length
+const lvKmT = G => G.km != null ? String(G.km).replace('.', ',') + ' km' : '';
+const lvCard = G => { const ev = (G.ev || []).filter(lvKey).slice(0, 2), sc = i => G.s ? G.s[i] : G.st === 'pre' || G.fp ? '' : '–';
+  const tm = (k, v) => `<span class="lc-t">${crest(k,24)}<span>${lvN(G, k)}</span><b>${v}</b></span>`;
+  return `<button class="card lc${lvHot(G) ? ' hot' : ''}${G.id === 0 ? ' me' : ''}" data-act="live-g" data-i="${G.id}"><span class="lc-h"><small>${[G.comp, G.md, lvKmT(G)].filter(Boolean).join(' · ')}</small><b class="lc-s ${G.st}">${lvSt(G)}</b></span>${tm(G.h, sc(0))}${tm(G.g, sc(1))}${ev.length
     ? `<span class="lc-e">${ev.map(e => `<span>${evIc(e.k)}<b>${e.cl}</b>${e.n && e.k !== 'wechsel' ? esc(e.n.split(' ').pop()) : EVT[e.k][1]}</span>`).join('')}</span>`
-    : G.st === 'pre' ? (G.venue ? `<span class="lc-n">${ic('pin',13)} ${G.venue}</span>` : '') : `<span class="lc-n">${G.nd ? 'Keine Live-Daten' : G.ev ? 'Noch keine Ereignisse' : 'Keine Ereignisdaten'}</span>`}</button>`; };
+    : G.st === 'pre' ? (G.venue ? `<span class="lc-n">${ic('pin',13)} ${G.venue}</span>` : '') : `<span class="lc-n">${G.fp ? 'Ohne Ergebnis · Fair-Play-Liga' : G.nd ? 'Keine Live-Daten' : G.ev ? 'Noch keine Ereignisse' : 'Keine Ereignisdaten'}</span>`}</button>`; };
 function liveList(){
-  const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q), F = S.lvF || 'alle', A = ligAbo();
-  const G = lvGames().filter(x => !q || has(x.h) || has(x.g)).sort((a, b) => lvRk(a) - lvRk(b) || (a.t || '').localeCompare(b.t || ''));
-  const fav = G.filter(lvFav), seen = new Set();
+  const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q), F = S.lvF || 'alle', A = ligAbo(), rad = S.lvKm || 25;
+  const G = lvGames().filter(x => !q || has(x.h) || has(x.g)).sort((a, b) => lvRk(a) - lvRk(b) || lvFav(b) - lvFav(a) || (a.t || '').localeCompare(b.t || ''));
+  const fav = G.filter(lvFav), near = G.filter(x => x.d === 'Heute' && x.km != null && x.km <= rad), seen = new Set();
   const grp = (t, L, c) => { L = L.filter(x => !seen.has(x.id) && seen.add(x.id)); return L.length ? `<div class="lv-g"><p class="lv-h"><span>${t}</span>${c ? `<button class="lv-abo" data-act="lv-abo" data-c="${c}" aria-pressed="${!!A[c]}" aria-label="${c} ${A[c] ? 'nicht mehr folgen' : 'folgen'}">${ic('star',18)}</button>` : ''}</p><div class="stack">${L.map(lvCard).join('')}</div></div>` : ''; };
-  let body = F === 'liga' ? '' : grp('Meine Vereine', fav);
-  if (F !== 'verein') body += LV_COMP.filter(c => F === 'alle' || A[c]).map(c => grp(c, [...fav, ...G].filter(x => x.comp === c), c)).join('');
-  const ohne = q ? Object.keys(CLUBS).filter(k => has(k) && !lvGames().some(x => x.h === k || x.g === k)) : [];
-  const off = F === 'liga' ? LV_COMP.filter(c => !A[c]) : [], none = F === 'liga' && off.length === LV_COMP.length ? '<p class="note">Keine Liga abonniert</p>' : '<p class="note">Keine Spiele</p>';
+  const body = F === 'verein' ? grp('Meine Vereine', fav)
+    : F === 'liga' ? lvComps(G).filter(c => A[c]).map(c => grp(c, [...fav, ...G].filter(x => x.comp === c), c)).join('')
+    : lvComps(near).map(c => grp(c, near.filter(x => x.comp === c), c)).join('');
+  const off = F === 'liga' ? lvComps(G).filter(c => !A[c]) : [], none = F === 'liga' && !lvComps(G).some(c => A[c]) ? '<p class="note">Keine Liga abonniert</p>' : '<p class="note">Keine Spiele</p>';
   const abo = off.length ? `<div class="chips wrap" style="margin-top:14px">${off.map(c => `<button class="chip" data-act="lv-abo" data-c="${c}">${ic('star',15)} ${c} folgen</button>`).join('')}</div>` : '';
+  const ohne = q ? Object.keys(CLUBS).filter(k => has(k) && !lvGames().some(x => x.h === k || x.g === k)) : [];
   return `<section class="card pad lv-f"><div class="seg s3" role="tablist" aria-label="Spiele">${[['verein','Meine Vereine'], ['liga','Meine Ligen'], ['alle','Alle Spiele']].map(([k, l]) => `<button role="tab" aria-selected="${F === k}" data-act="lv-f" data-k="${k}">${l}</button>`).join('')}</div>
-    <label class="inbox-s">${ic('search',18)}<input id="live-q" type="search" placeholder="Mannschaft suchen" value="${esc(S.liveQ || '')}" autocomplete="off" aria-label="Mannschaft suchen"></label></section>
+    <div class="lv-s"><label class="inbox-s">${ic('search',18)}<input id="live-q" type="search" placeholder="Mannschaft suchen" value="${esc(S.liveQ || '')}" autocomplete="off" aria-label="Mannschaft suchen"></label>${F === 'alle' ? `<select id="lv-km" aria-label="Umkreis">${[10, 25, 50].map(n => `<option value="${n}"${n === rad ? ' selected' : ''}>${n} km</option>`).join('')}</select>` : ''}</div></section>
     ${body || (ohne.length ? '' : none)}${abo}${ohne.map(k => `<div class="card pad nx-k" style="margin-top:10px"><span class="nx-c">${crest(k,30)}</span><span class="tx"><b>${CLUBS[k].n}</b><small>Heute kein Spiel</small></span></div>`).join('')}`;
 }
 const liveBack = () => `<button class="lnk lv-back" data-act="live-g" data-i="">${ic('chev',16)} Alle Spiele</button>`;
-const otherCard = G => { const tm = k => `<div class="tm">${crest(k,68)}<span>${CLUBS[k].s}</span></div>`;
-  return `<div class="vo-m"><section class="card pad"><div class="vo-b"><p class="vo-i"><b>${G.comp} · ${G.md}</b>${G.venue ? `<span>${ic('pin',15)} ${G.venue}</span>` : ''}</p>
-    <div class="score">${tm(G.h)}<div class="res">${G.s ? `${G.s[0]}<i>:</i>${G.s[1]}` : G.st === 'pre' ? '<small>gegen</small>' : '–<i>:</i>–'}</div>${tm(G.g)}</div>
+const otherCard = G => { const tm = k => `<div class="tm">${crest(k,68)}<span>${lvN(G, k)}</span></div>`;
+  return `<div class="vo-m"><section class="card pad"><div class="vo-b"><p class="vo-i"><b>${[G.comp, G.md].filter(Boolean).join(' · ')}</b>${G.venue ? `<span>${ic('pin',15)} ${G.venue}</span>` : ''}</p>
+    <div class="score">${tm(G.h)}<div class="res">${G.s ? `${G.s[0]}<i>:</i>${G.s[1]}` : G.st === 'pre' || G.fp ? '<small>gegen</small>' : '–<i>:</i>–'}</div>${tm(G.g)}</div>
     <p class="vo-ok off">${G.st === 'pre' ? `${ic('clock',18)} Anpfiff ${G.d === 'Heute' ? G.t + ' Uhr' : G.d}` : lvSt(G)}</p></div></section></div>`; };
 // Spielansicht: Verlauf, Aufstellung, Statistik, Tabelle; fehlende Daten heißen „nicht verfügbar“
 const LVT = [['ev','Verlauf'], ['auf','Aufstellung'], ['st','Statistik'], ['tab','Tabelle']];
@@ -5949,11 +5962,11 @@ function lvStats(G){
   return `<div class="lst-h">${crest(G.h,24)}<span></span>${crest(G.g,24)}</div>${L.map(([l, a, b]) => { const t = (+a || 0) + (+b || 0), pc = t ? Math.round(a / t * 100) : 50;
     return `<div class="lst-r"><b>${a}</b><span>${l}</span><b>${b}</b><i style="--p:${pc}%"></i></div>`; }).join('')}${G.z ? `<p class="lst-z">Zuschauer <b>${G.z.toLocaleString('de-DE')}</b></p>` : ''}${G.src ? `<p class="lg-key sub">Quelle: ${G.src}</p>` : ''}`;
 }
-const lvTable = G => { const L = G.comp === LV_BL ? BL2 : lgTable('fussball');
-  return `<table class="lb lg-t" style="margin-top:12px"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${L.map((r, i) => `<tr class="${[G.h, G.g].includes(r.k) ? 'me' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</tbody></table><p class="sub lg-key">${G.comp} · ${G.md}</p>`; };
+const lvTable = G => { if (![LV_BL, LV_KK].includes(G.comp)) return '<p class="note">Tabelle nicht verfügbar</p>'; const L = G.comp === LV_BL ? BL2 : lgTable('fussball');
+  return `<table class="lb lg-t" style="margin-top:12px"><thead><tr><th>#</th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr></thead><tbody>${L.map((r, i) => `<tr class="${[G.h, G.g].includes(r.k) ? 'me' : ''}"><td>${i + 1}</td><td>${crest(r.k,20)}<span class="lg-n">${CLUBS[r.k].s}</span></td><td>${r.sp}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><b>${r.p}</b></td></tr>`).join('')}</tbody></table><p class="sub lg-key">${[G.comp, G.md].filter(Boolean).join(' · ')}</p>`; };
 function lvTabs(G){
   const t = LVT.some(x => x[0] === S.lvT) ? S.lvT : 'ev', na = l => `<p class="note">${l} nicht verfügbar</p>`, ch = G.id === 0 ? chanceNow() : null;
-  const b = t === 'ev' ? (G.st === 'pre' ? `<p class="note">Anpfiff ${G.d === 'Heute' ? G.t + ' Uhr' : G.d}</p>` : (ch ? chanceBan(ch) : '') + (G.ev ? (G.ev.length ? `<ul class="cs-ev">${G.ev.map(levRow).join('')}</ul>` : '<p class="note">Noch keine Ereignisse</p>') : na(G.nd ? 'Live-Daten' : 'Ereignisdaten')))
+  const b = t === 'ev' ? (G.st === 'pre' ? `<p class="note">Anpfiff ${G.d === 'Heute' ? G.t + ' Uhr' : G.d}</p>` : (ch ? chanceBan(ch) : '') + (G.ev ? (G.ev.length ? `<ul class="cs-ev">${G.ev.map(levRow).join('')}</ul>` : '<p class="note">Noch keine Ereignisse</p>') : (G.fp ? '<p class="note">Ohne Ergebnis · Fair-Play-Liga</p>' : na(G.nd ? 'Live-Daten' : 'Ereignisdaten'))))
     : t === 'auf' ? na('Aufstellung') : t === 'st' ? lvStats(G) || na('Statistik') : lvTable(G);
   return `<section class="card pad lv-d"><div class="seg s4" role="tablist" aria-label="Spiel">${LVT.map(([k, l]) => `<button role="tab" aria-selected="${t === k}" data-act="lv-t" data-k="${k}">${l}</button>`).join('')}</div>${b}</section>`;
 }
@@ -6713,6 +6726,7 @@ document.addEventListener('change', e => {
   if (/^pf-(satz|sp|band)$/.test(e.target.id)){ pfSync(); return; }
   if (e.target.dataset.dnx && S.sheet){ S.sheet.pick = e.target.value || null; if (S.sheet.pick !== 't') { S.sheet.txt = ''; const t = $('#dn-t'); if (t) t.value = ''; } return; }
   if (e.target.id === 'tm-sel'){ S.team = e.target.value; render(); return; }
+  if (e.target.id === 'lv-km'){ S.lvKm = +e.target.value; render(); return; }
   if (e.target.id === 'tm-se'){ S.rlSe = e.target.value; S.lgSe = S.rlSe === 'alle' ? CUR_SE : S.rlSe; render(); return; }
   if (e.target.id === 'fcn-tm'){ S.fcnTeam = e.target.value; render(); return; }
   if (e.target.dataset.nx){ const d = S.duels.find(x => x.id === e.target.dataset.nx); d.pick = e.target.value || null; if (d.pick !== 't') d.txt = ''; keepRender(); return; }
