@@ -1324,7 +1324,7 @@ a.ev{text-decoration:none;color:inherit}
 .lc-t{display:flex;align-items:center;gap:8px;padding:3px 0}.lc-t span{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lc-t b{min-width:20px;text-align:right;font:800 17px var(--f-head,inherit)}
 .lc-e{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:13px}.lc-e>span{display:flex;align-items:center;gap:5px}.lc-e b{color:var(--mute)}
 .lc-n{display:flex;align-items:center;gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
-.lv-f .seg{margin-top:0}.lv-f .seg button{font-size:13px;padding-inline:2px}.vo-m .gbtns{flex-wrap:wrap}.vo-m .gbtns .pill{flex:1 0 auto;white-space:nowrap}.lv-f .chips{margin-top:10px}.lv-f .inbox-s{margin-top:10px}.lv-g{margin-top:14px}.lv-g .lv-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+.lv-f .seg{margin-top:0}.lv-f .seg button{font-size:13px;padding-inline:2px}.vo-m .gbtns{flex-wrap:wrap}.vo-m .gbtns .pill{flex:1 0 auto;white-space:nowrap}.lv-f .inbox-s{margin-top:10px}.lv-g{margin-top:14px}.lv-g .lv-h{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
 .lv-abo{border:0;background:none;color:var(--mute);padding:4px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.lv-abo[aria-pressed="true"]{color:var(--accent)}.lv-abo[aria-pressed="true"] svg{fill:currentColor}
 .lst-h{display:grid;grid-template-columns:40px 1fr 40px;margin-top:14px}.lst-h>:last-child{justify-self:end}.lst-r{position:relative;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.lst-r span{text-align:center;color:var(--mute)}.lst-r b:last-of-type{text-align:right}
 .lst-r i{position:absolute;left:0;right:0;bottom:-1px;height:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line) var(--p))}.lst-z{margin-top:12px;font-size:14px;color:var(--mute)}.lst-z b{color:var(--ink)}
@@ -5921,8 +5921,8 @@ const lvCard = G => { const ev = (G.ev || []).filter(lvKey).slice(0, 2), sc = i 
     ? `<span class="lc-e">${ev.map(e => `<span>${evIc(e.k)}<b>${e.cl}</b>${e.n && e.k !== 'wechsel' ? esc(e.n.split(' ').pop()) : EVT[e.k][1]}</span>`).join('')}</span>`
     : G.st === 'pre' ? (G.venue ? `<span class="lc-n">${ic('pin',13)} ${G.venue}</span>` : '') : `<span class="lc-n">${G.nd ? 'Keine Live-Daten' : G.ev ? 'Noch keine Ereignisse' : 'Keine Ereignisdaten'}</span>`}</button>`; };
 function liveList(){
-  const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q), F = S.lvF || 'alle', C = S.lvC || '', A = ligAbo();
-  const G = lvGames().filter(x => (!q || has(x.h) || has(x.g)) && (!C || x.comp === C)).sort((a, b) => lvRk(a) - lvRk(b) || (a.t || '').localeCompare(b.t || ''));
+  const q = (S.liveQ || '').trim().toLowerCase(), has = k => CLUBS[k].n.toLowerCase().includes(q), F = S.lvF || 'alle', A = ligAbo();
+  const G = lvGames().filter(x => !q || has(x.h) || has(x.g)).sort((a, b) => lvRk(a) - lvRk(b) || (a.t || '').localeCompare(b.t || ''));
   const fav = G.filter(lvFav), seen = new Set();
   const grp = (t, L, c) => { L = L.filter(x => !seen.has(x.id) && seen.add(x.id)); return L.length ? `<div class="lv-g"><p class="lv-h"><span>${t}</span>${c ? `<button class="lv-abo" data-act="lv-abo" data-c="${c}" aria-pressed="${!!A[c]}" aria-label="${c} ${A[c] ? 'nicht mehr folgen' : 'folgen'}">${ic('star',18)}</button>` : ''}</p><div class="stack">${L.map(lvCard).join('')}</div></div>` : ''; };
   let body = F === 'liga' ? '' : grp('Meine Vereine', fav);
@@ -5931,7 +5931,6 @@ function liveList(){
   const off = F === 'liga' ? LV_COMP.filter(c => !A[c]) : [], none = F === 'liga' && off.length === LV_COMP.length ? '<p class="note">Keine Liga abonniert</p>' : '<p class="note">Keine Spiele</p>';
   const abo = off.length ? `<div class="chips wrap" style="margin-top:14px">${off.map(c => `<button class="chip" data-act="lv-abo" data-c="${c}">${ic('star',15)} ${c} folgen</button>`).join('')}</div>` : '';
   return `<section class="card pad lv-f"><div class="seg s3" role="tablist" aria-label="Spiele">${[['verein','Meine Vereine'], ['liga','Meine Ligen'], ['alle','Alle Spiele']].map(([k, l]) => `<button role="tab" aria-selected="${F === k}" data-act="lv-f" data-k="${k}">${l}</button>`).join('')}</div>
-    <div class="chips" role="group" aria-label="Wettbewerb">${[['', 'Alle Wettbewerbe'], ...LV_COMP.map(c => [c, c])].map(([c, l]) => `<button class="chip" data-act="lv-c" data-c="${c}" aria-pressed="${C === c}">${l}</button>`).join('')}</div>
     <label class="inbox-s">${ic('search',18)}<input id="live-q" type="search" placeholder="Mannschaft suchen" value="${esc(S.liveQ || '')}" autocomplete="off" aria-label="Mannschaft suchen"></label></section>
     ${body || (ohne.length ? '' : none)}${abo}${ohne.map(k => `<div class="card pad nx-k" style="margin-top:10px"><span class="nx-c">${crest(k,30)}</span><span class="tx"><b>${CLUBS[k].n}</b><small>Heute kein Spiel</small></span></div>`).join('')}`;
 }
@@ -6331,7 +6330,6 @@ document.addEventListener('click', e => {
   else if (a === 'bier-give'){ const n = +b.dataset.n; kGive('du', n, 'bier'); S.sheet = null; render(); toast(`Danke für ${n} €! Prost an die Mannschaft.`); }
   else if (a === 'sieg-p'){ S.siegP = !S.siegP; render(); toast(S.siegP ? `Zugesagt: 10 € bei Sieg ${CLUBS[sp().h].s}` : 'Siegprämie zurückgenommen'); }
   else if (a === 'lv-f'){ S.lvF = b.dataset.k; render(); }
-  else if (a === 'lv-c'){ S.lvC = b.dataset.c; render(); }
   else if (a === 'lv-t'){ S.lvT = b.dataset.k; render(); }
   else if (a === 'lv-chat'){ S.lvChat = !S.lvChat; render(); }
   else if (a === 'lv-abo'){ const A = ligAbo(), c = b.dataset.c; A[c] = !A[c]; try { localStorage.setItem('stpmb-liga', JSON.stringify(A)); } catch (e){} render(); toast(A[c] ? `Du folgst der ${c}` : `${c} entfernt`); }
