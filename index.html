@@ -6012,7 +6012,7 @@ function recScreen(){
   const G = lvGames().find(x => x.id === S.liveG);
   if (!G){ S.liveG = null; return liveList(); }
   if (G.id !== 0) return liveBack() + otherCard(G) + frBar(G) + lvTabs(G);
-  const top = liveBack() + voCard(), chat = `<div class="vo-chat">${chatCard()}</div>` + lvTabs(G), more = R.st === 'save' && !fern() ? '' : liveMore();
+  const top = liveBack() + voCard(), chat = lvTabs(G) + `<div class="vo-chat">${chatCard()}</div>`, more = R.st === 'save' && !fern() ? '' : liveMore();
   if (R.st === 'idle') return top + chat + more;
   if (fern()) return top + chat + (R.st === 'save' ? '<div class="rec-panel pad"><button class="btn ghost" data-act="discard">Schließen</button></div>' : '') + more;
   if (R.st === 'live') return top + chat + `<div class="rec-panel pad">${evBtns()}</div>` + more;
